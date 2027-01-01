@@ -159,6 +159,13 @@ public class BigGlobeMod {
 			};
 			currentResourceManager = new DelegatingResourceManager(server::getResourceManager);
 		});
+		NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event) -> {
+			if (MIXIN_AUDIT) {
+				LOGGER.info("Performing audit...");
+				org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+				LOGGER.info("Audit complete.");
+			}
+		});
 		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
 			currentServer = null;
 			currentRegistries = null;

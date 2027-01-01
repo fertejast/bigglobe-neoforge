@@ -18,11 +18,18 @@ neoForge {
 	mods {
 		bigglobe { sourceSet sourceSets.main }
 	}
+	runs {
+		gameTestServer {
+			type = 'gameTestServer'
+			systemProperty 'bigglobe.mixinAudit', 'true'
+		}
+	}
 }
 
 dependencies {
 	implementation('builderb0y:autocodec:6.0.3') { transitive = false }
 	jarJar('builderb0y:autocodec:[6.0.3,7)')
+	additionalRuntimeClasspath 'builderb0y:autocodec:6.0.3'
 	compileOnly 'me.shedaniel.cloth:cloth-config-neoforge:15.0.140'
 }
 
@@ -30,3 +37,5 @@ tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 	options.compilerArgs += ['-parameters', '-Xmaxerrs', '20000']
 }
+
+tasks.named('jar') { from('LICENSE.txt') }

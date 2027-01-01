@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "CC BY-NC 4.0"
+issueTrackerURL = "https://github.com/fertejast/bigglobe-neoforge/issues"
+
+[[mods]]
+modId = "bigglobe"
+version = "5.3.2-neoforge.1"
+displayName = "Big Globe (unofficial NeoForge port)"
+authors = "Builderb0y (original mod)"
+credits = "Unofficial NeoForge port of Big Globe by Builderb0y. Not endorsed by the original author."
+description = "Round earth is a hoax invented by Big Globe to sell more globes!"
+
+[[mixins]]
+config = "bigglobe.mixins.json"
+
+[[dependencies.bigglobe]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.bigglobe]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.bigglobe]]
+modId = "cloth_config"
+type = "optional"
+versionRange = "[15,)"
+ordering = "AFTER"
+side = "CLIENT"

@@ -18,5 +18,9 @@ jobs:
           find ~/.m2/repository/builderb0y
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace
+      - name: Smoke test (game test server)
+        run: |
+          timeout 600 ./gradlew runGameTestServer --no-daemon > smoke.log 2>&1 || echo "exit $?"
+          grep -nE "ERROR|FATAL|Exception|Caused by|Mixin|Done \(|Performing audit|Audit complete|BUILD" smoke.log | head -150 || true
       - uses: actions/upload-artifact@v4
         with: { name: jar, path: build/libs/*.jar }
