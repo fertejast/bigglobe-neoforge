@@ -3,7 +3,6 @@ package builderb0y.bigglobe.chunkgen.scripted;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.core.Holder;
 import org.objectweb.asm.Type;
 import builderb0y.autocodec.annotations.DefaultEmpty;
 import builderb0y.autocodec.annotations.VerifyNullable;
