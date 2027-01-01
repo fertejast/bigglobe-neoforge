@@ -1,6 +1,6 @@
 package builderb0y.bigglobe.structures;
 
-import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.Structure;
 
 /** implemented by {@link Structure} via mixin. */
 public interface SizedStructure {

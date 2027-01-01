@@ -2,11 +2,8 @@ package builderb0y.bigglobe.columns.scripted.decisionTrees.conditions;
 
 import java.util.HashSet;
 import java.util.Set;
-
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseCoder;
 import builderb0y.bigglobe.BigGlobeMod;
@@ -35,7 +32,7 @@ public interface DecisionTreeCondition extends CoderRegistryTyped<DecisionTreeCo
 	}};
 
 	public abstract ConditionTree createCondition(
-		RegistryEntry<DecisionTreeSettings> selfEntry,
+		Holder<DecisionTreeSettings> selfEntry,
 		long selfSeed,
 		DataCompileContext context,
 		@Nullable InsnTree loadY
@@ -44,10 +41,10 @@ public interface DecisionTreeCondition extends CoderRegistryTyped<DecisionTreeCo
 
 	public static abstract class Impl implements DecisionTreeCondition, SetBasedMutableDependencyView {
 
-		public final transient Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>();
+		public final transient Set<Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 		@Override
-		public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+		public Set<Holder<? extends DependencyView>> getDependencies() {
 			return this.dependencies;
 		}
 	}

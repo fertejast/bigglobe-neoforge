@@ -10,13 +10,11 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import com.mojang.serialization.Codec;
-
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtEnd;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.EndTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
-
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import builderb0y.autocodec.reflection.reification.ReifiedType;
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.BigGlobeMod;
@@ -37,7 +35,7 @@ public class DataHelper<T_Owner> {
 
 	public void read(
 		T_Owner owner,
-			NbtCompound data
+			CompoundTag data
 	) {
 		for (Entry<?> entry : this.entries) {
 			entry.read(owner, data);
@@ -46,7 +44,7 @@ public class DataHelper<T_Owner> {
 
 	public void write(
 		T_Owner owner,
-			NbtCompound data
+			CompoundTag data
 	) {
 		for (Entry<?> entry : this.entries) {
 			entry.write(owner, data);
@@ -66,15 +64,15 @@ public class DataHelper<T_Owner> {
 		}
 
 
-			public void read(T_Owner owner, NbtCompound nbt) {
-				NbtElement input = nbt.get(this.name);
-				if (input == null) input = NbtEnd.INSTANCE;
-				this.accessor.set(owner, this.codec.parse(RegistryOps.of(NbtOps.INSTANCE, BigGlobeMod.getCurrentServer().getRegistryManager()), input).resultOrPartial(BigGlobeMod.LOGGER::error).orElse(null));
+			public void read(T_Owner owner, CompoundTag nbt) {
+				Tag input = nbt.get(this.name);
+				if (input == null) input = EndTag.INSTANCE;
+				this.accessor.set(owner, this.codec.parse(RegistryOps.create(NbtOps.INSTANCE, BigGlobeMod.getCurrentServer().registryAccess()), input).resultOrPartial(BigGlobeMod.LOGGER::error).orElse(null));
 			}
 
-			public void write(T_Owner owner, NbtCompound nbt) {
+			public void write(T_Owner owner, CompoundTag nbt) {
 				T_Component component = this.accessor.get(owner);
-				if (component != null) nbt.put(this.name, this.codec.encodeStart(RegistryOps.of(NbtOps.INSTANCE, BigGlobeMod.getCurrentServer().getRegistryManager()), component).resultOrPartial(BigGlobeMod.LOGGER::error).orElse(null));
+				if (component != null) nbt.put(this.name, this.codec.encodeStart(RegistryOps.create(NbtOps.INSTANCE, BigGlobeMod.getCurrentServer().registryAccess()), component).resultOrPartial(BigGlobeMod.LOGGER::error).orElse(null));
 			}
 
 	}

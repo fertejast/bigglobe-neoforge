@@ -3,13 +3,11 @@ package builderb0y.bigglobe.rendering.lods;
 import java.util.Optional;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.ReentrantLock;
-
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.ChunkPos;
-
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import builderb0y.bigglobe.chunkgen.scripted.BlockSegmentList;
 import builderb0y.bigglobe.compat.voxy.DistanceGraph;
 import builderb0y.bigglobe.config.BigGlobeConfig;
@@ -22,8 +20,8 @@ import builderb0y.bigglobe.versions.NbtVersions;
 public class LodChunkCache implements SafeCloseable {
 
 	public final LodGenerator generator;
-	public final ServerWorld world;
-		public final net.minecraft.server.world.ServerChunkLoadingManager loader;
+	public final ServerLevel world;
+		public final net.minecraft.server.level.ChunkMap loader;
 	public final TimestampedComputingCache<ChunkPos, LightweightChunk> chunks;
 	/**
 	querying whether or not a chunk exists is slow,
@@ -43,10 +41,10 @@ public class LodChunkCache implements SafeCloseable {
 		return thread;
 	});
 
-	public LodChunkCache(LodGenerator generator, ServerWorld world) {
+	public LodChunkCache(LodGenerator generator, ServerLevel world) {
 		this.generator = generator;
 		this.world = world;
-			this.loader = world.getChunkManager().chunkLoadingManager;
+			this.loader = world.getChunkSource().chunkMap;
 		this.chunks = new TimestampedComputingCache<>(Units.seconds(10.0D), Units.gigabytes(1.0D));
 		this.dirtyChunks = new ConcurrentLinkedQueue<>();
 	}
@@ -84,9 +82,9 @@ public class LodChunkCache implements SafeCloseable {
 			this.presentChunksLock.unlock();
 		}
 		return this.chunks.computeIfUnknown(chunkPos, (ChunkPos chunkPos_) -> {
-			Optional<NbtCompound> nbt;
+			Optional<CompoundTag> nbt;
 			try {
-				nbt = this.loader.getUpdatedChunkNbt(chunkPos_).join();
+				nbt = this.loader.readChunk(chunkPos_).join();
 			}
 			catch (CancellationException exception) {
 				return null;
@@ -108,15 +106,15 @@ public class LodChunkCache implements SafeCloseable {
 		});
 	}
 
-	public LightweightChunk convertChunk(ChunkPos chunkPos, NbtCompound root) {
+	public LightweightChunk convertChunk(ChunkPos chunkPos, CompoundTag root) {
 		if (
-			root.get("Status") instanceof NbtString string &&
+			root.get("Status") instanceof StringTag string &&
 			NbtVersions.stringValue(string).equals("minecraft:full") &&
-			root.get("sections") instanceof NbtList sectionsNbt
+			root.get("sections") instanceof ListTag sectionsNbt
 		) {
 			BlockSegmentList[] cullingData = (
 				BigGlobeConfig.INSTANCE.get().lodRendering.caveCullingDepth >= 0
-				&& !this.world.getDimension().hasCeiling()
+				&& !this.world.dimensionType().hasCeiling()
 				? this.generator.generateCullingChunk(chunkPos)
 				: null
 			);
@@ -148,8 +146,8 @@ public class LodChunkCache implements SafeCloseable {
 							chunks[index] = holder.value;
 						}
 						else {
-							futures[index] = this.loader.getUpdatedChunkNbt(chunkPos).thenApplyAsync(
-								(Optional<NbtCompound> optional) -> {
+							futures[index] = this.loader.readChunk(chunkPos).thenApplyAsync(
+								(Optional<CompoundTag> optional) -> {
 									if (optional.isEmpty()) {
 										//remember: this lambda runs in the ingester thread,
 										//not the thread that called getChunks().

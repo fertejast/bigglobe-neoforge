@@ -6,13 +6,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
+import net.minecraft.resources.ResourceLocation;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.util.Identifier;
-
 import builderb0y.bigglobe.columns.scripted.ColumnValueHolder.ColumnValueInfo.Mutability;
 import builderb0y.bigglobe.columns.scripted.ColumnValueHolder.UnresolvedColumnValueInfo;
 import builderb0y.bigglobe.columns.scripted.ScriptColumnEntryParser;
@@ -85,7 +82,7 @@ public abstract class DataCompileContext {
 		this.children.forEach(DataCompileContext::prepareForCompile);
 	}
 
-	public static String internalName(Identifier selfID, int fieldIndex) {
+	public static String internalName(ResourceLocation selfID, int fieldIndex) {
 		StringBuilder builder = (
 			new StringBuilder(selfID.getNamespace().length() + selfID.getPath().length() + 16)
 			.append(selfID.getNamespace())
@@ -112,7 +109,7 @@ public abstract class DataCompileContext {
 		ScriptUsage script,
 		boolean includeY,
 		MutableDependencyView dependencies,
-		@Nullable Identifier caller,
+		@Nullable ResourceLocation caller,
 		int parserFlags
 	)
 	throws ScriptParsingException {

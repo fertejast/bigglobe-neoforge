@@ -1,12 +1,10 @@
 package builderb0y.bigglobe.features;
 
 import com.mojang.serialization.Codec;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.util.collection.PaletteStorage;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.ChunkSection;
-
+import net.minecraft.util.BitStorage;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import builderb0y.autocodec.annotations.VerifyFloatRange;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 import builderb0y.bigglobe.chunkgen.SectionGenerationContext;
@@ -40,7 +38,7 @@ public class RockLayerFeature extends DummyFeature<RockLayerFeature.Config> impl
 	}
 
 	@Override
-	public void replaceRocks(BigGlobeScriptedChunkGenerator generator, WorldWrapper worldWrapper, Chunk chunk, int minSection, int maxSection, Config config) {
+	public void replaceRocks(BigGlobeScriptedChunkGenerator generator, WorldWrapper worldWrapper, ChunkAccess chunk, int minSection, int maxSection, Config config) {
 		int totalSections = maxSection - minSection;
 		int threads = Math.min(Runtime.getRuntime().availableProcessors(), totalSections);
 		//floorDivide(a + b - 1, b) == ceilDivide(a, b)
@@ -54,8 +52,8 @@ public class RockLayerFeature extends DummyFeature<RockLayerFeature.Config> impl
 				NumberArray columnMaxYs      = NumberArray.allocateIntsDirect(256);
 			) {
 				long configSeed   = config.seed.xor(generator.columnSeed);
-				int  startX       = chunk.getPos().getStartX();
-				int  startZ       = chunk.getPos().getStartZ();
+				int  startX       = chunk.getPos().getMinBlockX();
+				int  startZ       = chunk.getPos().getMinBlockZ();
 				int  startSection =          sectionsPerThread *  thread      + minSection             ;
 				int  endSection   = Math.min(sectionsPerThread * (thread + 1) + minSection, maxSection);
 				int  minThreadY   = startSection << 4;
@@ -86,11 +84,11 @@ public class RockLayerFeature extends DummyFeature<RockLayerFeature.Config> impl
 						int layerSectionMinY = Math.max(layerMinY >> 4, startSection);
 						int layerSectionMaxY = Math.min(layerMaxY >> 4, endSection - 1);
 						for (int layerSectionY = layerSectionMinY; layerSectionY <= layerSectionMaxY; layerSectionY++) {
-							ChunkSection section = chunk.getSection(chunk.sectionCoordToIndex(layerSectionY));
+							LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(layerSectionY));
 							SectionGenerationContext context = SectionGenerationContext.forSectionCoord(chunk, section, layerSectionY);
 							PaletteIdReplacer replacer = entry.getReplacer(context);
 							if (replacer != null) {
-								PaletteStorage storage = context.storage();
+								BitStorage storage = context.storage();
 								int sectionMinY = context.startY();
 								int sectionMaxY = sectionMinY | 15;
 

@@ -1,15 +1,11 @@
 package builderb0y.bigglobe.blocks;
 
 import com.mojang.serialization.MapCodec;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
 /**
@@ -24,25 +20,25 @@ public class HiddenLavaBlock extends Block {
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
-		public MapCodec getCodec() {
+		public MapCodec codec() {
 			return CODEC;
 		}
 
-	public HiddenLavaBlock(Settings settings) {
+	public HiddenLavaBlock(Properties settings) {
 		super(settings);
 	}
 
 	@Override
 	@Deprecated
 	@SuppressWarnings("deprecation")
-	public BlockState getStateForNeighborUpdate(
+	public BlockState updateShape(
 			BlockState state,
 			Direction direction,
 			BlockState neighborState,
-			WorldAccess world,
+			LevelAccessor world,
 			BlockPos pos,
 			BlockPos neighborPos
 	) {
-		return Block.isShapeFullCube(neighborState.getCullingShape( world, pos )) ? state : BlockStates.LAVA;
+		return Block.isShapeFullBlock(neighborState.getOcclusionShape( world, pos )) ? state : BlockStates.LAVA;
 	}
 }

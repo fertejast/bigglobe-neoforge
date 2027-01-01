@@ -4,21 +4,15 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate.Sampler;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.registry.entry.RegistryEntryList.Named;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeKeys;
-import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.biome.source.util.MultiNoiseUtil.MultiNoiseSampler;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 import builderb0y.bigglobe.columns.scripted.ColumnScript.ColumnYToBiomeScript;
@@ -68,29 +62,29 @@ public class ScriptedColumnBiomeSource extends BiomeSource {
 	}
 
 	@Override
-	public  MapCodec  <? extends BiomeSource> getCodec() {
+	public  MapCodec  <? extends BiomeSource> codec() {
 		return CODEC;
 	}
 
 	@Override
-	public Set<RegistryEntry<Biome>> getBiomes() {
+	public Set<Holder<Biome>> possibleBiomes() {
 		return this.all_possible_biomes.entrySet();
 	}
 
 	@Override
-	protected Stream<RegistryEntry<Biome>> biomeStream() {
+	protected Stream<Holder<Biome>> collectPossibleBiomes() {
 		return this.all_possible_biomes.entryStream();
 	}
 
 	@Override
-	public RegistryEntry<Biome> getBiome(int x, int y, int z, MultiNoiseSampler noise) {
+	public Holder<Biome> getNoiseBiome(int x, int y, int z, Sampler noise) {
 		ScriptedColumn column = this.columnThreadLocal.get();
 		if (column != null) {
 			column.setParams(column.params.at(x << 2, z << 2).hints(ColumnUsage.GENERIC.maybeDhHints()));
 			return this.script.get(column, y << 2).entry;
 		}
 		else {
-			return BigGlobeMod.getRegistry(RegistryKeys.BIOME).requireEntry(BiomeKeys.PLAINS);
+			return BigGlobeMod.getRegistry(Registries.BIOME).requireEntry(Biomes.PLAINS);
 		}
 	}
 

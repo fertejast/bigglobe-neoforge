@@ -2,20 +2,16 @@ package builderb0y.bigglobe.mixins;
 
 import java.util.List;
 import java.util.regex.Pattern;
-
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.hud.DebugHud;
-import net.minecraft.util.Formatting;
-
 import builderb0y.bigglobe.mixinInterfaces.SearchableDebugHud;
 
-@Mixin(value = DebugHud.class, priority = 2000)
+@Mixin(value = DebugScreenOverlay.class, priority = 2000)
 public class DebugHud_MakeSearchable implements SearchableDebugHud {
 
 	private Pattern bigglobe_pattern;
@@ -31,19 +27,19 @@ public class DebugHud_MakeSearchable implements SearchableDebugHud {
 	}
 
 
-		@Inject(method = "getLeftText", at = @At("RETURN"))
+		@Inject(method = "getGameInformation", at = @At("RETURN"))
 		private void bigglobe_searchLeftText(CallbackInfoReturnable<List<String>> callback) {
 			Pattern pattern = this.bigglobe_pattern;
 			if (pattern != null) {
-				callback.getReturnValue().replaceAll((String text) -> pattern.matcher(text).find() ? Formatting.GREEN + text : text);
+				callback.getReturnValue().replaceAll((String text) -> pattern.matcher(text).find() ? ChatFormatting.GREEN + text : text);
 			}
 		}
 
-		@Inject(method = "getRightText", at = @At("RETURN"))
+		@Inject(method = "getSystemInformation", at = @At("RETURN"))
 		private void bigglobe_searchRightText(CallbackInfoReturnable<List<String>> callback) {
 			Pattern pattern = this.bigglobe_pattern;
 			if (pattern != null) {
-				callback.getReturnValue().replaceAll((String text) -> pattern.matcher(text).find() ? Formatting.GREEN + text : text);
+				callback.getReturnValue().replaceAll((String text) -> pattern.matcher(text).find() ? ChatFormatting.GREEN + text : text);
 			}
 		}
 

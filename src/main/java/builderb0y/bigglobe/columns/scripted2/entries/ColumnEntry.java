@@ -1,10 +1,6 @@
 package builderb0y.bigglobe.columns.scripted2.entries;
 
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
-
 import builderb0y.bigglobe.codecs.CoderRegistryTyped;
 import builderb0y.bigglobe.columns.scripted.dependencies.DependencyView;
 import builderb0y.bigglobe.columns.scripted.entries.ColumnEntry.ExternalEnvironmentParams;
@@ -25,6 +21,8 @@ import builderb0y.scripting.environments.ScriptEnvironment.GetFieldMode;
 import builderb0y.scripting.environments.ScriptEnvironment.GetMethodMode;
 import builderb0y.scripting.parsing.ExpressionParser;
 import builderb0y.scripting.parsing.ScriptParsingException;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 
 public abstract class ColumnEntry implements CoderRegistryTyped<ColumnEntry>, DependencyView {
 
@@ -47,7 +45,7 @@ public abstract class ColumnEntry implements CoderRegistryTyped<ColumnEntry>, De
 	public abstract void compile(ColumnEntryRegistry registry) throws ColumnValueException, ScriptParsingException;
 
 	public void setupEnvironment(ColumnEntryRegistry registry, MutableScriptEnvironment environment, ExternalEnvironmentParams params) {
-		Identifier selfID = UnregisteredObjectException.getID(registry.entryOf(this));
+		ResourceLocation selfID = UnregisteredObjectException.getID(registry.entryOf(this));
 		this.implSetupEnvironment(registry, environment, params, selfID.toString());
 		if (params.caller != null && params.caller.getNamespace().equals(selfID.getNamespace())) {
 			int start = relativize(selfID.getPath(), params.caller.getPath());
@@ -87,7 +85,7 @@ public abstract class ColumnEntry implements CoderRegistryTyped<ColumnEntry>, De
 	}
 
 	public void implSetupEnvironment(ColumnEntryRegistry registry, MutableScriptEnvironment environment, ExternalEnvironmentParams params, String name) {
-		RegistryEntry<ColumnEntry> self = registry.entryOf(this);
+		Holder<ColumnEntry> self = registry.entryOf(this);
 		ColumnEntryContext context = registry.columnCompileContext.getCompileContext(this);
 		MethodInfo getter = context.mainGetter.info;
 		MethodInfo setter = context.mainSetter != null ? context.mainSetter.info : null;

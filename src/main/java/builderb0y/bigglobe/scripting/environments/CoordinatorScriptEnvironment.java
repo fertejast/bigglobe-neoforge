@@ -1,18 +1,15 @@
 package builderb0y.bigglobe.scripting.environments;
 
 import java.util.function.Consumer;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.scripting.wrappers.WorldWrapper;
 import builderb0y.bigglobe.util.Directions;
@@ -123,62 +120,62 @@ public class CoordinatorScriptEnvironment {
 		};
 	}
 
-	public static void setBlockData(Coordinator coordinator, int x, int y, int z, NbtCompound data) {
+	public static void setBlockData(Coordinator coordinator, int x, int y, int z, CompoundTag data) {
 		coordinator.getBlockEntity(x, y, z, setter(data));
 	}
 
-	public static void setBlockDataLine(Coordinator coordinator, int x, int y, int z, int dx, int dy, int dz, int length, NbtCompound data) {
+	public static void setBlockDataLine(Coordinator coordinator, int x, int y, int z, int dx, int dy, int dz, int length, CompoundTag data) {
 		coordinator.getBlockEntityLine(x, y, z, dx, dy, dz, length, setter(data));
 	}
 
-	public static void setBlockDataCuboid(Coordinator coordinator, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, NbtCompound data) {
+	public static void setBlockDataCuboid(Coordinator coordinator, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CompoundTag data) {
 		coordinator.getBlockEntityCuboid(minX, minY, minZ, maxX, maxY, maxZ,setter(data));
 	}
 
-	public static void mergeBlockData(Coordinator coordinator, int x, int y, int z, NbtCompound data) {
+	public static void mergeBlockData(Coordinator coordinator, int x, int y, int z, CompoundTag data) {
 		coordinator.getBlockEntity(x, y, z, merger(data));
 	}
 
-	public static void mergeBlockDataLine(Coordinator coordinator, int x, int y, int z, int dx, int dy, int dz, int length, NbtCompound data) {
+	public static void mergeBlockDataLine(Coordinator coordinator, int x, int y, int z, int dx, int dy, int dz, int length, CompoundTag data) {
 		coordinator.getBlockEntityLine(x, y, z, dx, dy, dz, length, merger(data));
 	}
 
-	public static void mergeBlockDataCuboid(Coordinator coordinator, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, NbtCompound data) {
+	public static void mergeBlockDataCuboid(Coordinator coordinator, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CompoundTag data) {
 		coordinator.getBlockEntityCuboid(minX, minY, minZ, maxX, maxY, maxZ, merger(data));
 	}
 
-	public static CoordinateConsumer<BlockEntity> setter(NbtCompound data) {
-		return (BlockPos.Mutable pos, BlockEntity blockEntity) -> {
+	public static CoordinateConsumer<BlockEntity> setter(CompoundTag data) {
+		return (BlockPos.MutableBlockPos pos, BlockEntity blockEntity) -> {
 			BlockEntityVersions.readFromNbt(blockEntity, data);
-			blockEntity.markDirty();
+			blockEntity.setChanged();
 		};
 	}
 
-	public static CoordinateConsumer<BlockEntity> merger(NbtCompound data) {
-		return (BlockPos.Mutable pos, BlockEntity blockEntity) -> {
-			NbtCompound oldData = BlockEntityVersions.writeToNbt(blockEntity);
-			NbtCompound newData = oldData.copy().copyFrom(data);
+	public static CoordinateConsumer<BlockEntity> merger(CompoundTag data) {
+		return (BlockPos.MutableBlockPos pos, BlockEntity blockEntity) -> {
+			CompoundTag oldData = BlockEntityVersions.writeToNbt(blockEntity);
+			CompoundTag newData = oldData.copy().merge(data);
 			if (!oldData.equals(newData)) {
 				BlockEntityVersions.readFromNbt(blockEntity, newData);
-				blockEntity.markDirty();
+				blockEntity.setChanged();
 			}
 		};
 	}
 
 	public static void summon(Coordinator coordinator, double x, double y, double z, String entityTypeName) {
-		Identifier identifier = IdentifierVersions.create(entityTypeName);
-		if (Registries.ENTITY_TYPE.containsId(identifier)) {
-			EntityType<?> entityType = Registries.ENTITY_TYPE.get(identifier);
+		ResourceLocation identifier = IdentifierVersions.create(entityTypeName);
+		if (BuiltInRegistries.ENTITY_TYPE.containsKey(identifier)) {
+			EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(identifier);
 			double offsetX = BigGlobeMath.modulus_BP(x, 1.0D);
 			double offsetY = BigGlobeMath.modulus_BP(y, 1.0D);
 			double offsetZ = BigGlobeMath.modulus_BP(z, 1.0D);
-			coordinator.addEntity(BigGlobeMath.floorI(x), BigGlobeMath.floorI(y), BigGlobeMath.floorI(z), (BlockPos.Mutable pos, ServerWorld world) -> {
+			coordinator.addEntity(BigGlobeMath.floorI(x), BigGlobeMath.floorI(y), BigGlobeMath.floorI(z), (BlockPos.MutableBlockPos pos, ServerLevel world) -> {
 				double newX = pos.getX() + offsetX;
 				double newY = pos.getY() + offsetY;
 				double newZ = pos.getZ() + offsetZ;
 				Entity entity = entityType.create(world );
 				if (entity != null) {
-					entity.refreshPositionAndAngles(newX, newY, newZ, entity.getYaw(), entity.getPitch());
+					entity.moveTo(newX, newY, newZ, entity.getYRot(), entity.getXRot());
 					return entity;
 				}
 				else {
@@ -191,20 +188,20 @@ public class CoordinatorScriptEnvironment {
 		}
 	}
 
-	public static void summon(Coordinator coordinator, double x, double y, double z, String entityTypeName, NbtCompound data) {
-		Identifier identifier = IdentifierVersions.create(entityTypeName);
-		if (Registries.ENTITY_TYPE.containsId(identifier)) {
+	public static void summon(Coordinator coordinator, double x, double y, double z, String entityTypeName, CompoundTag data) {
+		ResourceLocation identifier = IdentifierVersions.create(entityTypeName);
+		if (BuiltInRegistries.ENTITY_TYPE.containsKey(identifier)) {
 			double offsetX = BigGlobeMath.modulus_BP(x, 1.0D);
 			double offsetY = BigGlobeMath.modulus_BP(y, 1.0D);
 			double offsetZ = BigGlobeMath.modulus_BP(z, 1.0D);
-			NbtCompound copy = data.copy();
+			CompoundTag copy = data.copy();
 			copy.putString("id", entityTypeName);
-			coordinator.addEntity(BigGlobeMath.floorI(x), BigGlobeMath.floorI(y), BigGlobeMath.floorI(z), (BlockPos.Mutable pos, ServerWorld world) -> {
+			coordinator.addEntity(BigGlobeMath.floorI(x), BigGlobeMath.floorI(y), BigGlobeMath.floorI(z), (BlockPos.MutableBlockPos pos, ServerLevel world) -> {
 				double newX = pos.getX() + offsetX;
 				double newY = pos.getY() + offsetY;
 				double newZ = pos.getZ() + offsetZ;
-				return EntityType.loadEntityWithPassengers(copy, world,  (Entity entity) -> {
-					entity.refreshPositionAndAngles(newX, newY, newZ, entity.getYaw(), entity.getPitch());
+				return EntityType.loadEntityRecursive(copy, world,  (Entity entity) -> {
+					entity.moveTo(newX, newY, newZ, entity.getYRot(), entity.getXRot());
 					return entity;
 				});
 			});

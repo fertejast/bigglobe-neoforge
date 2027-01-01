@@ -23,43 +23,72 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.BlockState;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.entity.*;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.*;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ColumnPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.structure.*;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
-import net.minecraft.util.collection.PaletteStorage;
-import net.minecraft.util.collection.Pool;
-import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.BitStorage;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.*;
-import net.minecraft.util.math.random.CheckedRandom;
-import net.minecraft.util.math.random.ChunkRandom;
-import net.minecraft.util.math.random.RandomSeed;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.*;
-import net.minecraft.world.StructureSpawns.BoundingBox;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.SpawnSettings;
-import net.minecraft.world.biome.SpawnSettings.SpawnEntry;
-import net.minecraft.world.biome.source.BiomeAccess;
-import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.*;
-import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.chunk.Blender;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.VerticalBlockSample;
-import net.minecraft.world.gen.chunk.placement.StructurePlacement;
-import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
-import net.minecraft.world.gen.feature.ConfiguredFeature;
-import net.minecraft.world.gen.noise.NoiseConfig;
-import net.minecraft.world.gen.structure.Structure;
-
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.levelgen.GenerationStep.Carving;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
+import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import builderb0y.autocodec.annotations.*;
 import builderb0y.autocodec.annotations.DefaultObject.DefaultObjectMode;
 import builderb0y.autocodec.coders.AutoCoder;
@@ -135,8 +164,6 @@ import builderb0y.scripting.parsing.ScriptParsingException;
 
 import static builderb0y.bigglobe.versions.SpawnEntryVersions.*;
 
-import net.minecraft.world.gen.GenerationStep.Carver;
-
 @AddPseudoField("biome_source")
 @AddPseudoField("decodeContext")
 @UseCoder(name = "createCoder", usage = MemberUsage.METHOD_IS_FACTORY)
@@ -150,9 +177,9 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	static {
 		ServerLifecycleEvents.SERVER_STARTED.register((MinecraftServer server) -> {
 			if (BigGlobeConfig.INSTANCE.get().dataPackDebugging.dependencyGraphs) {
-				for (ServerWorld world : server.getWorlds()) {
-					if (world.getChunkManager().getChunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator) {
-						Identifier worldID = world.getRegistryKey().getValue();
+				for (ServerLevel world : server.getAllLevels()) {
+					if (world.getChunkSource().getGenerator() instanceof BigGlobeScriptedChunkGenerator generator) {
+						ResourceLocation worldID = world.dimension().location();
 						DependencyDepthSorter.start(generator.compiledWorldTraits, generator.columnEntryRegistry.registries.getRegistry(BigGlobeDynamicRegistries.COLUMN_ENTRY_REGISTRY_KEY), "server " + worldID.getNamespace() + ' ' + worldID.getPath());
 					}
 				}
@@ -168,7 +195,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		@VerifyNullable Integer sea_level
 	) {}
 	public final Height height;
-	public final RegistryEntry<Layer> layer;
+	public final Holder<Layer> layer;
 	public final FeatureDispatchers feature_dispatcher;
 	public final DelayedEntryList<Overrider> overriders;
 	public final ColumnRandomToBooleanScript.@VerifyNullable Holder spawn_point;
@@ -178,7 +205,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		ColorScript.@VerifyNullable Holder water
 	) {}
 	public final @VerifyNullable ColorOverrides colors;
-	public final @VerifyNullable RegistryEntry<ConfiguredFeature<?, ?>> grass_bonemeal_feature;
+	public final @VerifyNullable Holder<ConfiguredFeature<?, ?>> grass_bonemeal_feature;
 	public static record NetherOverrides(
 		boolean place_portal_at_high_y_level,
 		boolean prevent_roof_exploration
@@ -209,7 +236,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 	public final @VerifyNullable EndOverrides end_overrides;
 	public static record CreakingOverrides(
-		RegistryKey<World> time_reference
+		ResourceKey<Level> time_reference
 	) {}
 	public final @VerifyNullable CreakingOverrides creaking_overrides;
 	public static record LodOverrides(
@@ -232,13 +259,13 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 	public final @DefaultObject(name = "DEFAULT", in = LodOverrides.class, mode = DefaultObjectMode.FIELD) LodOverrides lod_overrides;
 
-	public final @VerifyNullable Identifier world_traits;
-	public transient Map<RegistryEntry<WorldTrait>, WorldTraitProvider> loadedWorldTraits;
+	public final @VerifyNullable ResourceLocation world_traits;
+	public transient Map<Holder<WorldTrait>, WorldTraitProvider> loadedWorldTraits;
 	public transient WorldTraits compiledWorldTraits;
 	public transient ColumnEntryRegistry columnEntryRegistry;
 	public final BetterRegistry<ExtraSpawn> extraSpawnRegistry;
-	public static record BiomeSpawnGroup(RegistryEntry<Biome> biome, SpawnGroup spawnGroup) {}
-	public final transient Map<BiomeSpawnGroup, Pool<SpawnEntry>> extraSpawns;
+	public static record BiomeSpawnGroup(Holder<Biome> biome, MobCategory spawnGroup) {}
+	public final transient Map<BiomeSpawnGroup, WeightedRandomList<SpawnerData>> extraSpawns;
 
 	public transient SortedOverriders actualOverriders;
 	public transient long columnSeed;
@@ -252,18 +279,18 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		@VerifyNullable String reload_preset,
 		@VerifyNullable String reload_dimension,
 		Height height,
-		RegistryEntry<Layer> layer,
+		Holder<Layer> layer,
 		FeatureDispatchers feature_dispatcher,
 		BiomeSource biome_source,
 		DelayedEntryList<Overrider> overriders,
 		ColumnRandomToBooleanScript.@VerifyNullable Holder spawn_point,
 		@VerifyNullable ColorOverrides colors,
-		@VerifyNullable RegistryEntry<ConfiguredFeature<?, ?>> grass_bonemeal_feature,
+		@VerifyNullable Holder<ConfiguredFeature<?, ?>> grass_bonemeal_feature,
 		@VerifyNullable NetherOverrides nether_overrides,
 		@VerifyNullable EndOverrides end_overrides,
 		@VerifyNullable CreakingOverrides creaking_overrides,
 		LodOverrides lod_overrides,
-		@VerifyNullable Identifier world_traits,
+		@VerifyNullable ResourceLocation world_traits,
 		BetterRegistry<ExtraSpawn> extraSpawnRegistry
 	)
 	throws VerifyException {
@@ -398,14 +425,14 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 
 		@Override
-		public void initializeIndexedFeaturesList() {
+		public void validate() {
 			//no-op.
 		}
 
 
 	public static void init() {
-		Registry.register(Registries.CHUNK_GENERATOR, BigGlobeMod.modID("scripted"), CODEC);
-		Registry.register(Registries.BIOME_SOURCE, BigGlobeMod.modID("scripted"), ScriptedColumnBiomeSource.CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, BigGlobeMod.modID("scripted"), CODEC);
+		Registry.register(BuiltInRegistries.BIOME_SOURCE, BigGlobeMod.modID("scripted"), ScriptedColumnBiomeSource.CODEC);
 	}
 
 	public static AutoCoder<BigGlobeScriptedChunkGenerator> createCoder(FactoryContext<BigGlobeScriptedChunkGenerator> context) {
@@ -463,7 +490,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		};
 	}
 
-	public ScriptedColumn newColumn(HeightLimitView world, int x, int z, Hints hints) {
+	public ScriptedColumn newColumn(LevelHeightAccessor world, int x, int z, Hints hints) {
 		return this.columnEntryRegistry.columnFactory.create(
 			new ScriptedColumn.Params(
 				this.columnSeed,
@@ -476,7 +503,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		);
 	}
 
-	public ScriptedColumnLookup.Impl newColumnLookup(HeightLimitView world, Hints hints) {
+	public ScriptedColumnLookup.Impl newColumnLookup(LevelHeightAccessor world, Hints hints) {
 		return new ScriptedColumnLookup.Impl(
 			this.columnEntryRegistry.columnFactory,
 			new ScriptedColumn.Params(
@@ -491,14 +518,14 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public StructurePlacementCalculator createStructurePlacementCalculator(RegistryWrapper<StructureSet> structureSetRegistry, NoiseConfig noiseConfig, long seed) {
+	public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structureSetRegistry, RandomState noiseConfig, long seed) {
 		if (!this.seedSet) {
 			//make it impossible to reverse-engineer the seed from information sent to the client.
 			this.columnSeed = Hashing.sha256().hashLong(seed).asLong();
 			this.seedSet = true;
 		}
 
-		return super.createStructurePlacementCalculator(structureSetRegistry, noiseConfig, seed);
+		return super.createState(structureSetRegistry, noiseConfig, seed);
 	}
 
 	public void initStructureManager(boolean structuresEnabled) {
@@ -508,7 +535,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public  MapCodec <? extends ChunkGenerator> getCodec() {
+	public  MapCodec <? extends ChunkGenerator> codec() {
 		return CODEC;
 	}
 
@@ -520,73 +547,73 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public void carve(
-		ChunkRegion chunkRegion,
+	public void applyCarvers(
+		WorldGenRegion chunkRegion,
 		long seed,
-		NoiseConfig noiseConfig,
-		BiomeAccess biomeAccess,
-		StructureAccessor structureAccessor,
-		Chunk chunk
- , Carver carverStep 
+		RandomState noiseConfig,
+		BiomeManager biomeAccess,
+		net.minecraft.world.level.StructureManager structureAccessor,
+		ChunkAccess chunk
+ , Carving carverStep 
 	) {
 		//no-op.
 	}
 
 	@Override
-	public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {
+	public void buildSurface(WorldGenRegion region, net.minecraft.world.level.StructureManager structures, RandomState noiseConfig, ChunkAccess chunk) {
 		//no-op.
 	}
 
-	public Pool<SpawnEntry> getSpawnEntries(RegistryEntry<Biome> biome, SpawnGroup group) {
+	public WeightedRandomList<SpawnerData> getSpawnEntries(Holder<Biome> biome, MobCategory group) {
 		return this.extraSpawns.computeIfAbsent(new BiomeSpawnGroup(biome, group), (BiomeSpawnGroup data) -> {
-			Pool<SpawnEntry> base = data.biome.value().getSpawnSettings().getSpawnEntries(data.spawnGroup);
- List<SpawnEntry>  extra = (
+			WeightedRandomList<SpawnerData> base = data.biome.value().getMobSettings().getMobs(data.spawnGroup);
+ List<SpawnerData>  extra = (
 				this
 				.extraSpawnRegistry
 				.streamEntries()
-				.map(RegistryEntry<ExtraSpawn>::value)
+				.map(Holder<ExtraSpawn>::value)
 				.filter((ExtraSpawn spawn) -> (
 					spawn.weight() > 0
-					&& spawn.type().value().getSpawnGroup() == data.spawnGroup
+					&& spawn.type().value().getCategory() == data.spawnGroup
 					&& spawn.biomes().contains(data.biome)
 				))
 				.map(ExtraSpawn::toEntry)
 				.toList()
 			);
-			Pool<SpawnEntry> result;
+			WeightedRandomList<SpawnerData> result;
 			if (!extra.isEmpty()) {
 				if (base.isEmpty()) {
-					result = Pool.of(extra);
+					result = WeightedRandomList.create(extra);
 				}
 				else {
- List<SpawnEntry>  combined = new ArrayList<>(base.getEntries().size() + extra.size());
-					combined.addAll(base.getEntries());
+ List<SpawnerData>  combined = new ArrayList<>(base.unwrap().size() + extra.size());
+					combined.addAll(base.unwrap());
 					combined.addAll(extra);
-					result = Pool.of(combined);
+					result = WeightedRandomList.create(combined);
 				}
 			}
 			else {
 				result = base;
 			}
 			if (BigGlobeConfig.INSTANCE.get().dataPackDebugging.logExtraMobSpawns) {
-				BigGlobeMod.LOGGER.info(data.spawnGroup + " spawns for " + UnregisteredObjectException.getID(data.biome) + ": " + result.getEntries());
+				BigGlobeMod.LOGGER.info(data.spawnGroup + " spawns for " + UnregisteredObjectException.getID(data.biome) + ": " + result.unwrap());
 			}
 			return result;
 		});
 	}
 
 	@Override
-	public Pool<SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor, SpawnGroup group, BlockPos pos) {
+	public WeightedRandomList<SpawnerData> getMobsAt(Holder<Biome> biome, net.minecraft.world.level.StructureManager accessor, MobCategory group, BlockPos pos) {
 		return (
 			accessor
-			.getStructureStarts(new ChunkPos(pos), Predicates.alwaysTrue())
+			.startsForStructure(new ChunkPos(pos), Predicates.alwaysTrue())
 			.stream()
 			.map((StructureStart start) -> {
-				if (!start.getBoundingBox().contains(pos)) return null;
-				StructureSpawns spawns = start.getStructure().getStructureSpawns().get(group);
+				if (!start.getBoundingBox().isInside(pos)) return null;
+				StructureSpawnOverride spawns = start.getStructure().spawnOverrides().get(group);
 				if (spawns == null) return null;
-				if (spawns.boundingBox() == BoundingBox.PIECE) {
-					return start.getChildren().stream().map(StructurePiece::getBoundingBox).anyMatch(box -> box.contains(pos)) ? spawns.spawns() : null;
+				if (spawns.boundingBox() == BoundingBoxType.PIECE) {
+					return start.getPieces().stream().map(StructurePiece::getBoundingBox).anyMatch(box -> box.isInside(pos)) ? spawns.spawns() : null;
 				}
 				return spawns.spawns();
 			})
@@ -598,36 +625,36 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 	@Override
 	@SuppressWarnings("RedundantCast")
-	public void populateEntities(ChunkRegion region) {
+	public void spawnOriginalMobs(WorldGenRegion region) {
 		//copy-pasted from NoiseChunkGenerator.
-		ChunkPos chunkPos = region.getCenterPos();
-		RegistryEntry<Biome> registryEntry = region.getBiome(
+		ChunkPos chunkPos = region.getCenter();
+		Holder<Biome> registryEntry = region.getBiome(
 			new BlockPos(
-				chunkPos.getStartX(),
+				chunkPos.getMinBlockX(),
 				this.getHeight(
-					this.newColumn(region, chunkPos.getStartX(), chunkPos.getStartZ(), ColumnUsage.HEIGHTMAP.maybeDhHints()),
-					Heightmap.Type.OCEAN_FLOOR_WG,
+					this.newColumn(region, chunkPos.getMinBlockX(), chunkPos.getMinBlockZ(), ColumnUsage.HEIGHTMAP.maybeDhHints()),
+					Heightmap.Types.OCEAN_FLOOR_WG,
 					region
 				),
-				chunkPos.getStartZ()
+				chunkPos.getMinBlockZ()
 			)
 		);
-		ChunkRandom chunkRandom = new ChunkRandom(new CheckedRandom(RandomSeed.getSeed()));
-		chunkRandom.setPopulationSeed(region.getSeed(), chunkPos.getStartX(), chunkPos.getStartZ());
+		WorldgenRandom chunkRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
+		chunkRandom.setDecorationSeed(region.getSeed(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
 
 		//inlined from SpawnHelper.populateEntities(region, registryEntry, chunkPos, chunkRandom);
-		SpawnSettings spawnSettings = registryEntry.value().getSpawnSettings();
-		Pool<SpawnEntry> pool = this.getSpawnEntries(registryEntry, SpawnGroup.CREATURE);
+		MobSpawnSettings spawnSettings = registryEntry.value().getMobSettings();
+		WeightedRandomList<SpawnerData> pool = this.getSpawnEntries(registryEntry, MobCategory.CREATURE);
 		if (!pool.isEmpty()) {
-			int i = chunkPos.getStartX();
-			int j = chunkPos.getStartZ();
+			int i = chunkPos.getMinBlockX();
+			int j = chunkPos.getMinBlockZ();
 
-			while (chunkRandom.nextFloat() < spawnSettings.getCreatureSpawnProbability()) {
-				Optional<SpawnEntry> optional = pool.getOrEmpty(chunkRandom);
+			while (chunkRandom.nextFloat() < spawnSettings.getCreatureProbability()) {
+				Optional<SpawnerData> optional = pool.getRandom(chunkRandom);
 				if (!optional.isEmpty()) {
-					SpawnEntry spawnEntry = (SpawnEntry)optional.get();
+					SpawnerData spawnEntry = (SpawnerData)optional.get();
 					int k = minCount(spawnEntry) + chunkRandom.nextInt(1 + maxCount(spawnEntry) - minCount(spawnEntry));
-					EntityData entityData = null;
+					SpawnGroupData entityData = null;
 					int l = i + chunkRandom.nextInt(16);
 					int m = j + chunkRandom.nextInt(16);
 					int n = l;
@@ -637,21 +664,21 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 						boolean bl = false;
 
 						for (int q = 0; !bl && q < 4; q++) {
-							BlockPos blockPos = SpawnHelper.getEntitySpawnPos((ServerWorldAccess)region, type(spawnEntry), l, m);
-							if (type(spawnEntry).isSummonable() &&  SpawnRestriction.isSpawnPosAllowed(type(spawnEntry), region, blockPos) ) {
+							BlockPos blockPos = NaturalSpawner.getTopNonCollidingPos((ServerLevelAccessor)region, type(spawnEntry), l, m);
+							if (type(spawnEntry).canSummon() &&  SpawnPlacements.isSpawnPositionOk(type(spawnEntry), region, blockPos) ) {
 								float f = type(spawnEntry).getWidth();
-								double d = MathHelper.clamp((double)l, (double)i + (double)f, (double)i + 16.0 - (double)f);
-								double e = MathHelper.clamp((double)m, (double)j + (double)f, (double)j + 16.0 - (double)f);
-								if (!region.isSpaceEmpty(type(spawnEntry). getSpawnBox (d, (double)blockPos.getY(), e))
-									|| !SpawnRestriction.canSpawn(
-										type(spawnEntry), region, SpawnReason.CHUNK_GENERATION, BlockPos.ofFloored(d, (double)blockPos.getY(), e), region.getRandom()
+								double d = Mth.clamp((double)l, (double)i + (double)f, (double)i + 16.0 - (double)f);
+								double e = Mth.clamp((double)m, (double)j + (double)f, (double)j + 16.0 - (double)f);
+								if (!region.noCollision(type(spawnEntry). getSpawnAABB (d, (double)blockPos.getY(), e))
+									|| !SpawnPlacements.checkSpawnRules(
+										type(spawnEntry), region, MobSpawnType.CHUNK_GENERATION, BlockPos.containing(d, (double)blockPos.getY(), e), region.getRandom()
 									)) {
 									continue;
 								}
 
 								Entity entity;
 								try {
-									entity = type(spawnEntry).create(((ServerWorldAccess)region).toServerWorld() );
+									entity = type(spawnEntry).create(((ServerLevelAccessor)region).getLevel() );
 								} catch (Exception var27) {
 									BigGlobeMod.LOGGER.warn("Failed to create mob", (Throwable)var27);
 									continue;
@@ -661,10 +688,10 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 									continue;
 								}
 
-								entity.refreshPositionAndAngles(d, (double)blockPos.getY(), e, chunkRandom.nextFloat() * 360.0F, 0.0F);
-								if (entity instanceof MobEntity mobEntity && mobEntity.canSpawn(region, SpawnReason.CHUNK_GENERATION) && mobEntity.canSpawn(region)) {
-									entityData = mobEntity.initialize(region, region.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData );
-									region.spawnEntityAndPassengers(mobEntity);
+								entity.moveTo(d, (double)blockPos.getY(), e, chunkRandom.nextFloat() * 360.0F, 0.0F);
+								if (entity instanceof Mob mobEntity && mobEntity.checkSpawnRules(region, MobSpawnType.CHUNK_GENERATION) && mobEntity.checkSpawnObstruction(region)) {
+									entityData = mobEntity.finalizeSpawn(region, region.getCurrentDifficultyAt(mobEntity.blockPosition()), MobSpawnType.CHUNK_GENERATION, entityData );
+									region.addFreshEntityWithPassengers(mobEntity);
 									bl = true;
 								}
 							}
@@ -682,16 +709,16 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public int getWorldHeight() {
+	public int getGenDepth() {
 		return this.height.max_y - this.height.min_y;
 	}
 
 	@Override
-	public CompletableFuture<Chunk> populateNoise(
+	public CompletableFuture<ChunkAccess> fillFromNoise(
 		Blender blender,
-		NoiseConfig noiseConfig,
-		StructureAccessor structureAccessor,
-		Chunk chunk
+		RandomState noiseConfig,
+		net.minecraft.world.level.StructureManager structureAccessor,
+		ChunkAccess chunk
 	) {
 		if (ValkyrienSkiesCompat.isInShipyard(chunk.getPos())) {
 			return CompletableFuture.completedFuture(chunk);
@@ -701,7 +728,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		}
 		boolean distantHorizons = DistantHorizonsCompat.isOnDistantHorizonThread();
 		Hints hints = ColumnUsage.RAW_GENERATION.maybeDhHints(distantHorizons);
-		RegistryEntry<ColumnValueOverrider.Entry>[] overriders = this.getOverriders().rawColumnValues.overriders();
+		Holder<ColumnValueOverrider.Entry>[] overriders = this.getOverriders().rawColumnValues.overriders();
 		ScriptStructures[] structures = ScriptStructures.getStructures(
 			this,
 			this.newColumnLookup(chunk, hints),
@@ -720,8 +747,8 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		);
 		return CompletableFuture.runAsync(
 			() -> {
-				int startX = chunk.getPos().getStartX();
-				int startZ = chunk.getPos().getStartZ();
+				int startX = chunk.getPos().getMinBlockX();
+				int startZ = chunk.getPos().getMinBlockZ();
 				int chunkMinY = HeightLimitViewVersions.getMinY(chunk);
 				int chunkMaxY = HeightLimitViewVersions.getMaxY(chunk);
 				ScriptedColumn[] columns;
@@ -808,7 +835,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 					//////////////////////////////// populate sections ////////////////////////////////
 
 					Async.loop(BigGlobeThreadPool.executor(distantHorizons), minFilledSectionY, maxFilledSectionY, 1, (int coord) -> {
-						ChunkSection section = chunk.getSection(chunk.sectionCoordToIndex(coord));
+						LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(coord));
 						int baseY = coord << 4;
 						SectionGenerationContext context = SectionGenerationContext.forBlockCoord(chunk, section, baseY);
 						BlockState centerState = lists[0x88].getOverlappingObject(baseY | 8);
@@ -823,7 +850,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 								int segmentMaxY = Math.min(segment.maxY - baseY, 15);
 								if (segmentMaxY >= segmentMinY) {
 									int id = context.id(segment.value);
-									PaletteStorage storage = context.storage();
+									BitStorage storage = context.storage();
 									for (int blockY = segmentMinY; blockY <= segmentMaxY; blockY++) {
 										storage.set((blockY << 8) | horizontalIndex, id);
 									}
@@ -835,15 +862,15 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 					//////////////////////////////// heightmaps ////////////////////////////////
 
-					for (Heightmap.Type type : chunk.getStatus().getHeightmapTypes()) {
-						Heightmap heightmap = chunk.getHeightmap(type);
+					for (Heightmap.Types type : chunk.getPersistedStatus().heightmapsAfter()) {
+						Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(type);
 						@SuppressWarnings("CastToIncompatibleInterface")
-						PaletteStorage heightmapStorage = ((Heightmap_StorageAccess)(heightmap)).bigglobe_getStorage();
+						BitStorage heightmapStorage = ((Heightmap_StorageAccess)(heightmap)).bigglobe_getStorage();
 						for (int horizontalIndex = 0; horizontalIndex < 256; horizontalIndex++) {
 							BlockSegmentList list = lists[horizontalIndex];
 							if (!list.isEmpty()) {
 								int height = getHeight(list, type);
-								height = MathHelper.clamp(height - HeightLimitViewVersions.getMinY(chunk), 0, HeightLimitViewVersions.getHeight(chunk));
+								height = Mth.clamp(height - HeightLimitViewVersions.getMinY(chunk), 0, HeightLimitViewVersions.getHeight(chunk));
 								heightmapStorage.set(horizontalIndex, height);
 							}
 						}
@@ -868,7 +895,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 						this.getOverriders().rawColumnValueDependencies
 					);
 					for (ScriptedColumn column : columns) {
-						worldWrapper.columns.put(ColumnPos.pack(column.x(), column.z()), column);
+						worldWrapper.columns.put(ColumnPos.asLong(column.x(), column.z()), column);
 					}
 					int minFilledSectionY_ = minFilledSectionY;
 					int maxFilledSectionY_ = maxFilledSectionY;
@@ -879,7 +906,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 							}
 						}
 						Async.loop(BigGlobeThreadPool.executor(distantHorizons), HeightLimitViewVersions.getSectionMinY(chunk), HeightLimitViewVersions.getSectionMaxY(chunk), 1, (int coord) -> {
-							chunk.getSection(chunk.sectionCoordToIndex(coord)).calculateCounts();
+							chunk.getSection(chunk.getSectionIndexFromSectionY(coord)).recalcBlockCounts();
 						});
 						this.generateRawStructures(chunk, structureAccessor, worldWrapper);
 						this.feature_dispatcher.generateRaw(worldWrapper);
@@ -889,7 +916,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 					this.columnEntryRegistry.chunkReuseColumns.add(columns);
 				}
 			},
-				Util.getMainWorkerExecutor()
+				Util.backgroundExecutor()
 		)
 		.handle((Void result, Throwable throwable) -> {
 			if (throwable != null) {
@@ -900,7 +927,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
+	public void applyBiomeDecoration(WorldGenLevel world, ChunkAccess chunk, net.minecraft.world.level.StructureManager structureAccessor) {
 		if (ValkyrienSkiesCompat.isInShipyard(chunk.getPos())) {
 			return;
 		}
@@ -941,13 +968,13 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				this.getOverriders().featureColumnValueDependencies
 			);
 			try (AsyncConsumer<ScriptedColumn> async = new AsyncConsumer<>(BigGlobeThreadPool.autoExecutor(), (ScriptedColumn column) -> {
-				worldWrapper.columns.put(ColumnPos.pack(column.x(), column.z()), column);
+				worldWrapper.columns.put(ColumnPos.asLong(column.x(), column.z()), column);
 			})) {
 				for (int index = 0; index < 256; index++) {
 					final int index_ = index;
 					async.submit(() -> {
-						int x = chunk.getPos().getStartX() | (index_ & 15);
-						int z = chunk.getPos().getStartZ() | (index_ >>> 4);
+						int x = chunk.getPos().getMinBlockX() | (index_ & 15);
+						int z = chunk.getPos().getMinBlockZ() | (index_ >>> 4);
 						columns[index_].setParamsUnchecked(worldWrapper.params.at(x, z));
 						worldWrapper.overriders.override(columns[index_]);
 						return columns[index_];
@@ -961,24 +988,24 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		}
 	}
 
-	public void generateRawStructures(Chunk chunk, StructureAccessor structureAccessor, ScriptedColumnLookup columns) {
-		if (((StructureAccessor_WorldAccess)(structureAccessor)).bigglobe_getWorld() instanceof ServerWorldAccess serverWorldAccess) {
+	public void generateRawStructures(ChunkAccess chunk, net.minecraft.world.level.StructureManager structureAccessor, ScriptedColumnLookup columns) {
+		if (((StructureAccessor_WorldAccess)(structureAccessor)).bigglobe_getWorld() instanceof ServerLevelAccessor serverWorldAccess) {
 			Hints hints = ColumnUsage.GENERIC.maybeDhHints();
 			FinalStructures structures = this.structureManager.getIntersectingStructures(
 				new StructureGenerationParams(
 					this,
 					this.newColumnLookup(serverWorldAccess, hints),
-					serverWorldAccess.toServerWorld(),
+					serverWorldAccess.getLevel(),
 					chunk.getPos()
 				)
 			);
 			RawGenerationStructurePiece.Context context = null;
-			BlockBox chunkBox = WorldUtil.chunkBox(chunk);
-			Registry<Structure> structureRegistry = RegistryVersions.getRegistry(serverWorldAccess.getRegistryManager(), RegistryKeys.STRUCTURE);
+			BoundingBox chunkBox = WorldUtil.chunkBox(chunk);
+			Registry<Structure> structureRegistry = RegistryVersions.getRegistry(serverWorldAccess.registryAccess(), Registries.STRUCTURE);
 			for (StructureStart start : structures) {
 				if (start.getStructure() instanceof RawGenerationStructure) {
-					long structureSeed = getStructureSeed(this.columnSeed, structureRegistry.getId(start.getStructure()), start);
-					List<StructurePiece> children = start.getChildren();
+					long structureSeed = getStructureSeed(this.columnSeed, structureRegistry.getKey(start.getStructure()), start);
+					List<StructurePiece> children = start.getPieces();
 					for (int pieceIndex = 0, pieceCount = children.size(); pieceIndex < pieceCount; pieceIndex++) {
 						StructurePiece piece = children.get(pieceIndex);
 						if (piece instanceof RawGenerationStructurePiece rawPiece && piece.getBoundingBox().intersects(chunkBox)) {
@@ -995,33 +1022,33 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		}
 	}
 
-	public void generateStructures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
-		BlockBox chunkBox = WorldUtil.chunkBox(chunk);
+	public void generateStructures(WorldGenLevel world, ChunkAccess chunk, net.minecraft.world.level.StructureManager structureAccessor) {
+		BoundingBox chunkBox = WorldUtil.chunkBox(chunk);
 		Hints hints = ColumnUsage.GENERIC.maybeDhHints();
 		FinalStructures structures = this.structureManager.getIntersectingStructures(
 			new StructureGenerationParams(
 				this,
 				this.newColumnLookup(world, hints),
-				world.toServerWorld(),
+				world.getLevel(),
 				chunk.getPos()
 			)
 		);
-		Registry<Structure> structureRegistry = RegistryVersions.getRegistry(world.getRegistryManager(), RegistryKeys.STRUCTURE);
+		Registry<Structure> structureRegistry = RegistryVersions.getRegistry(world.registryAccess(), Registries.STRUCTURE);
 		for (StructureStart start : structures) {
-			long structureSeed = getStructureSeed(this.columnSeed, structureRegistry.getId(start.getStructure()), start);
-			List<StructurePiece> children = start.getChildren();
-			BlockBox firstPieceBB = children.get(0).getBoundingBox();
+			long structureSeed = getStructureSeed(this.columnSeed, structureRegistry.getKey(start.getStructure()), start);
+			List<StructurePiece> children = start.getPieces();
+			BoundingBox firstPieceBB = children.get(0).getBoundingBox();
 			BlockPos pivot = new BlockPos(
-				(firstPieceBB.getMinX() + firstPieceBB.getMaxX() + 1) >> 1,
-				firstPieceBB.getMinY(),
-				(firstPieceBB.getMinZ() + firstPieceBB.getMaxZ() + 1) >> 1
+				(firstPieceBB.minX() + firstPieceBB.maxX() + 1) >> 1,
+				firstPieceBB.minY(),
+				(firstPieceBB.minZ() + firstPieceBB.maxZ() + 1) >> 1
 			);
 			for (int pieceIndex = 0, pieceCount = children.size(); pieceIndex < pieceCount; pieceIndex++) {
 				StructurePiece piece = children.get(pieceIndex);
 				if (piece.getBoundingBox().intersects(chunkBox)) {
 					long pieceSeed = Permuter.permute(structureSeed, pieceIndex);
 					try {
-						piece.generate(
+						piece.postProcess(
 							world,
 							structureAccessor,
 							this,
@@ -1037,7 +1064,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				}
 			}
 			try {
-				start.getStructure().postPlace(
+				start.getStructure().afterPlace(
 					world,
 					structureAccessor,
 					this,
@@ -1053,16 +1080,16 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		}
 	}
 
-	public static long getStructureSeed(long worldSeed, Identifier structureID, StructureStart start) {
-		return Permuter.permute(worldSeed ^ 0x74ED298CF4DD2677L, structureID.hashCode(), start.getPos().x, start.getPos().z);
+	public static long getStructureSeed(long worldSeed, ResourceLocation structureID, StructureStart start) {
+		return Permuter.permute(worldSeed ^ 0x74ED298CF4DD2677L, structureID.hashCode(), start.getChunkPos().x, start.getChunkPos().z);
 	}
 
 	@Override
-	public void setStructureStarts(
-		DynamicRegistryManager registryManager,
-		StructurePlacementCalculator placementCalculator,
-		StructureAccessor structureAccessor,
-		Chunk chunk,
+	public void createStructures(
+		RegistryAccess registryManager,
+		ChunkGeneratorStructureState placementCalculator,
+		net.minecraft.world.level.StructureManager structureAccessor,
+		ChunkAccess chunk,
 		StructureTemplateManager structureTemplateManager
 
 	) {
@@ -1073,7 +1100,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				this.newColumnLookup(chunk, ColumnUsage.GENERIC.maybeDhHints(distantHorizons)),
 				placementCalculator,
 				registryManager,
-				placementCalculator.getNoiseConfig(),
+				placementCalculator.randomState(),
 				structureTemplateManager,
 				chunk,
 				chunk.getPos(),
@@ -1087,57 +1114,57 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				if (log) BigGlobeMod.LOGGER.info("More than one copy of structure " + StructureManager.structureName(start1.getStructure()) + " started in the same chunk. It may be present in more than one structure set.");
 				return new StructureStart(
 					start1.getStructure(),
-					start1.getPos(),
+					start1.getChunkPos(),
 					0,
-					new StructurePiecesList(
+					new PiecesContainer(
 						Stream
 						.concat(
-							start1.getChildren().stream(),
-							start2.getChildren().stream()
+							start1.getPieces().stream(),
+							start2.getPieces().stream()
 						)
 						.toList()
 					)
 				);
 			});
 		}
-		chunk.setStructureStarts(map);
+		chunk.setAllStarts(map);
 	}
 
 	@Override
-	public void addStructureReferences(
-		StructureWorldAccess world,
-		StructureAccessor structureAccessor,
-		Chunk chunk
+	public void createReferences(
+		WorldGenLevel world,
+		net.minecraft.world.level.StructureManager structureAccessor,
+		ChunkAccess chunk
 	) {
 		Hints hints = ColumnUsage.GENERIC.maybeDhHints();
 		FinalStructures intersecting = this.structureManager.getIntersectingStructures(
 			new StructureGenerationParams(
 				this,
 				this.newColumnLookup(chunk, hints),
-				world.toServerWorld(),
+				world.getLevel(),
 				chunk.getPos()
 			)
 		);
 		for (StructureStart start : intersecting) {
-			if (StreamableStructurePlacement.distance(start.getPos(), chunk.getPos().x, chunk.getPos().z) <= 8) {
-				chunk.addStructureReference(start.getStructure(), start.getPos().toLong());
+			if (StreamableStructurePlacement.distance(start.getChunkPos(), chunk.getPos().x, chunk.getPos().z) <= 8) {
+				chunk.addReferenceForStructure(start.getStructure(), start.getChunkPos().toLong());
 			}
 		}
 	}
 
 	@Override
-	public @Nullable Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
-		ServerWorld world,
-		RegistryEntryList<Structure> structures,
+	public @Nullable Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
+		ServerLevel world,
+		HolderSet<Structure> structures,
 		BlockPos center,
 		int radius,
 		boolean skipReferencedStructures
 	) {
 		int centerX = center.getX() >> 4;
 		int centerZ = center.getZ() >> 4;
-		StructurePlacementCalculator calculator = world.getChunkManager().getStructurePlacementCalculator();
-		return structures.stream().flatMap((RegistryEntry<Structure> structureEntry) -> {
-			return calculator.getPlacements(structureEntry).stream();
+		ChunkGeneratorStructureState calculator = world.getChunkSource().getGeneratorState();
+		return structures.stream().flatMap((Holder<Structure> structureEntry) -> {
+			return calculator.getPlacementsForStructure(structureEntry).stream();
 		})
 		.distinct()
 		.flatMap((StructurePlacement placement) -> {
@@ -1150,9 +1177,9 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		.orElse(null);
 	}
 
-	public @Nullable Pair<BlockPos, RegistryEntry<Structure>> getStructure(
-		ServerWorld world,
-		RegistryEntryList<Structure> structures,
+	public @Nullable Pair<BlockPos, Holder<Structure>> getStructure(
+		ServerLevel world,
+		HolderSet<Structure> structures,
 		int chunkX,
 		int chunkZ
 	) {
@@ -1165,7 +1192,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				new ChunkPos(chunkX, chunkZ)
 			)
 		);
-		for (RegistryEntry<Structure> structure : structures) {
+		for (Holder<Structure> structure : structures) {
 			for (StructureStart start : starts) {
 				if (start.getStructure() == structure.value()) {
 					return Pair.of(start.getBoundingBox().getCenter(), structure);
@@ -1176,14 +1203,14 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public CompletableFuture<Chunk> populateBiomes(
-		NoiseConfig noiseConfig,
+	public CompletableFuture<ChunkAccess> createBiomes(
+		RandomState noiseConfig,
 		Blender blender,
-		StructureAccessor structureAccessor,
-		Chunk chunk
+		net.minecraft.world.level.StructureManager structureAccessor,
+		ChunkAccess chunk
 	) {
 		if (!(this.biomeSource instanceof ScriptedColumnBiomeSource source)) {
-			return super.populateBiomes(
+			return super.createBiomes(
 				noiseConfig,
 				blender,
 				structureAccessor,
@@ -1198,17 +1225,17 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				ScriptedColumn column = this.newColumn(chunk, 0, 0, ColumnUsage.GENERIC.maybeDhHints(distantHorizons));
 				for (int z = 0; z < 16; z += 4) {
 					for (int x = 0; x < 16; x += 4) {
-						column.setParamsUnchecked(column.params.at(chunk.getPos().getStartX() | x, chunk.getPos().getStartZ() | z));
+						column.setParamsUnchecked(column.params.at(chunk.getPos().getMinBlockX() | x, chunk.getPos().getMinBlockZ() | z));
 						for (int y = bottomY; y < topY; y += 4) {
-							ChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
-							PalettedContainer<RegistryEntry<Biome>> container = (PalettedContainer<RegistryEntry<Biome>>)(section.getBiomeContainer());
+							LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+							PalettedContainer<Holder<Biome>> container = (PalettedContainer<Holder<Biome>>)(section.getBiomes());
 							int newID = SectionUtil.id(container, source.script.get(column, y).entry);
 							SectionUtil.storage(container).set(((y & 0b1100) << 2) | z | (x >>> 2), newID);
 						}
 					}
 				}
 			},
-				Util.getMainWorkerExecutor()
+				Util.backgroundExecutor()
 		)
 		.handle((Void result, Throwable throwable) -> {
 			if (throwable != null) {
@@ -1225,12 +1252,12 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public int getMinimumY() {
+	public int getMinY() {
 		return this.height.min_y;
 	}
 
 	@Override
-	public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
+	public int getBaseHeight(int x, int z, Heightmap.Types heightmap, LevelHeightAccessor world, RandomState noiseConfig) {
 		return this.getHeight(
 			this.newColumn(world, x, z, ColumnUsage.HEIGHTMAP.maybeDhHints()),
 			heightmap,
@@ -1238,16 +1265,16 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		);
 	}
 
-	public int getHeight(ScriptedColumn column, Heightmap.Type heightmap, HeightLimitView world) {
+	public int getHeight(ScriptedColumn column, Heightmap.Types heightmap, LevelHeightAccessor world) {
 		BlockSegmentList list = new BlockSegmentList(HeightLimitViewVersions.getMinY(world), HeightLimitViewVersions.getMaxY(world));
 		this.layer.value().emitSegments(column, list);
 		return getHeight(list, heightmap);
 	}
 
-	public static int getHeight(BlockSegmentList list, Heightmap.Type type) {
+	public static int getHeight(BlockSegmentList list, Heightmap.Types type) {
 		for (int index = list.size(); --index >= 0;) {
 			LitSegment segment = list.get(index);
-			if (type.getBlockPredicate().test(segment.value)) {
+			if (type.isOpaque().test(segment.value)) {
 				return segment.maxY + 1;
 			}
 		}
@@ -1255,7 +1282,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noiseConfig) {
+	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor world, RandomState noiseConfig) {
 		ScriptedColumn column = this.newColumn(world, x, z, ColumnUsage.GENERIC.maybeDhHints());
 		BlockSegmentList list = new BlockSegmentList(HeightLimitViewVersions.getMinY(world), HeightLimitViewVersions.getMaxY(world));
 		this.layer.value().emitSegments(column, list);
@@ -1263,13 +1290,13 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		for (int index = 0, length = states.length; index < length; index++) {
 			if (states[index] == null) states[index] = BlockStates.AIR;
 		}
-		return new VerticalBlockSample(HeightLimitViewVersions.getMinY(world), states);
+		return new NoiseColumn(HeightLimitViewVersions.getMinY(world), states);
 	}
 
 	@Override
 	public void
-			getDebugHudText
-	(List<String> text, NoiseConfig noiseConfig, BlockPos pos) {
+			addDebugScreenInfo
+	(List<String> text, RandomState noiseConfig, BlockPos pos) {
 		ScriptedColumn column = this.columnEntryRegistry.columnFactory.create(new ScriptedColumn.Params(this, pos.getX(), pos.getZ(), ColumnUsage.GENERIC.normalHints()));
 		this.rootDebugDisplay.forEach(column, pos.getY(), (String id, Object value) -> text.add(id + ": " + value));
 	}

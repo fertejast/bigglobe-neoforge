@@ -1,10 +1,8 @@
 package builderb0y.bigglobe.columns.scripted.classes;
 
 import it.unimi.dsi.fastutil.Hash;
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.UseName;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.util.HashStrategies;
@@ -28,10 +26,10 @@ public class FieldSpec extends MemberSpec {
 		FULL_STRATEGY = HashStrategies.allOf(NAME_STRATEGY, TYPE_STRATEGY);
 
 	public final @IdentifierName String name;
-	public final RegistryEntry<ElementSpec> field_type;
+	public final Holder<ElementSpec> field_type;
 	public final @VerifyNullable @UseName("default") ScriptUsage defaultValue;
 
-	public FieldSpec(@IdentifierName String name, RegistryEntry<ElementSpec> field_type, @VerifyNullable ScriptUsage defaultValue) {
+	public FieldSpec(@IdentifierName String name, Holder<ElementSpec> field_type, @VerifyNullable ScriptUsage defaultValue) {
 		this.name = name;
 		this.field_type = field_type;
 		this.defaultValue = defaultValue;

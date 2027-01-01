@@ -4,9 +4,7 @@ import java.math.BigInteger;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
 import builderb0y.autocodec.annotations.DefaultBoolean;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.decoders.DecodeContext;
@@ -27,15 +25,15 @@ import static builderb0y.scripting.bytecode.InsnTrees.*;
 
 public class DecisionTreeColumnEntry extends AbstractColumnEntry {
 
-	public final RegistryEntry<DecisionTreeSettings> root;
-	public final @VerifyNullable Map<RegistryEntry<DecisionTreeSettings>, RegistryEntry<DecisionTreeSettings>> patches;
+	public final Holder<DecisionTreeSettings> root;
+	public final @VerifyNullable Map<Holder<DecisionTreeSettings>, Holder<DecisionTreeSettings>> patches;
 
 	public DecisionTreeColumnEntry(
 		AccessSchema params,
 		@VerifyNullable Valid valid,
 		@DefaultBoolean(true) boolean cache,
-		RegistryEntry<DecisionTreeSettings> root,
-		@VerifyNullable Map<RegistryEntry<DecisionTreeSettings>, RegistryEntry<DecisionTreeSettings>> patches,
+		Holder<DecisionTreeSettings> root,
+		@VerifyNullable Map<Holder<DecisionTreeSettings>, Holder<DecisionTreeSettings>> patches,
 		DecodeContext<?> decodeContext
 	) {
 		super(params, valid, cache, decodeContext);
@@ -44,8 +42,8 @@ public class DecisionTreeColumnEntry extends AbstractColumnEntry {
 	}
 
 	@Override
-	public Stream<? extends RegistryEntry<? extends DependencyView>> streamDirectDependencies() {
-		Stream<RegistryEntry<? extends DependencyView>> result = Stream.concat(super.streamDirectDependencies(), Stream.of(this.root));
+	public Stream<? extends Holder<? extends DependencyView>> streamDirectDependencies() {
+		Stream<Holder<? extends DependencyView>> result = Stream.concat(super.streamDirectDependencies(), Stream.of(this.root));
 		if (this.patches != null) {
 			result = Stream.of(result, this.patches.keySet().stream(), this.patches.values().stream()).flatMap(Function.identity());
 		}
@@ -96,13 +94,13 @@ public class DecisionTreeColumnEntry extends AbstractColumnEntry {
 			this.name = name;
 		}
 
-		public static Printer parse(RegistryEntry<DecisionTreeSettings> root, Map<RegistryEntry<DecisionTreeSettings>, RegistryEntry<DecisionTreeSettings>> patches) {
+		public static Printer parse(Holder<DecisionTreeSettings> root, Map<Holder<DecisionTreeSettings>, Holder<DecisionTreeSettings>> patches) {
 			Printer printer = convert(root, patches);
 			printer.updateDepthSize(0, BigInteger.ZERO);
 			return printer;
 		}
 
-		public static Printer convert(RegistryEntry<DecisionTreeSettings> entry, Map<RegistryEntry<DecisionTreeSettings>, RegistryEntry<DecisionTreeSettings>> patches) {
+		public static Printer convert(Holder<DecisionTreeSettings> entry, Map<Holder<DecisionTreeSettings>, Holder<DecisionTreeSettings>> patches) {
 			if (patches != null) entry = patches.getOrDefault(entry, entry);
 			Printer printer = new Printer(UnregisteredObjectException.getID(entry).toString());
 			if (entry.value() instanceof ConditionBasedDecisionTreeSettings condition) {

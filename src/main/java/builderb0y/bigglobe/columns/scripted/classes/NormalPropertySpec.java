@@ -3,11 +3,8 @@ package builderb0y.bigglobe.columns.scripted.classes;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
-
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.DefaultBoolean;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.bigglobe.columns.scripted.dependencies.DependencyView;
@@ -33,15 +30,15 @@ import static builderb0y.scripting.bytecode.InsnTrees.*;
 public class NormalPropertySpec extends BasePropertySpec {
 
 	public final @IdentifierName String name;
-	public final RegistryEntry<ElementSpec> property_type;
+	public final Holder<ElementSpec> property_type;
 	public final @DefaultBoolean(false) boolean is_3d;
 	public final ScriptUsage get;
 	public final @VerifyNullable ScriptUsage set;
-	public final transient Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>();
+	public final transient Set<Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 	public NormalPropertySpec(
 		@IdentifierName String name,
-		RegistryEntry<ElementSpec> property_type,
+		Holder<ElementSpec> property_type,
 		boolean is_3d,
 		ScriptUsage get,
 		@VerifyNullable ScriptUsage set
@@ -142,7 +139,7 @@ public class NormalPropertySpec extends BasePropertySpec {
 	}
 
 	@Override
-	public RegistryEntry<ElementSpec> getPropertyType() {
+	public Holder<ElementSpec> getPropertyType() {
 		return this.property_type;
 	}
 
@@ -157,7 +154,7 @@ public class NormalPropertySpec extends BasePropertySpec {
 	}
 
 	@Override
-	public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+	public Set<Holder<? extends DependencyView>> getDependencies() {
 		return this.dependencies;
 	}
 }

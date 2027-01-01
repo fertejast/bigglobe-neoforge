@@ -1,20 +1,17 @@
 package builderb0y.bigglobe.blocks;
 
 import com.mojang.serialization.MapCodec;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsage;
-import net.minecraft.item.Items;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 import builderb0y.bigglobe.items.AuraBottleItem;
 import builderb0y.bigglobe.items.BigGlobeItems;
@@ -26,36 +23,36 @@ public class CloudBlock extends Block {
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
-		public MapCodec getCodec() {
+		public MapCodec codec() {
 			return CODEC;
 		}
 
 	public final CloudColor color;
 	public final boolean isVoid;
 
-	public CloudBlock(Settings settings, CloudColor color, boolean isVoid) {
+	public CloudBlock(Properties settings, CloudColor color, boolean isVoid) {
 		super(settings);
 		this.color = color;
 		this.isVoid = isVoid;
 	}
 
 	@Override
-		public net.minecraft.util.ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-		if (!player.isSneaking()) {
+		public net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (!player.isShiftKeyDown()) {
 			if (this.color != CloudColor.BLANK) {
 				if (stack.getItem() == Items.GLASS_BOTTLE) {
-					if (!world.isClient()) {
-						world.setBlockState(pos, (this.isVoid ? BigGlobeBlocks.VOID_CLOUDS : BigGlobeBlocks.CLOUDS).get(CloudColor.BLANK).getDefaultState());
-						player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(BigGlobeItems.AURA_BOTTLES.get(this.color))));
+					if (!world.isClientSide()) {
+						world.setBlockAndUpdate(pos, (this.isVoid ? BigGlobeBlocks.VOID_CLOUDS : BigGlobeBlocks.CLOUDS).get(CloudColor.BLANK).defaultBlockState());
+						player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(BigGlobeItems.AURA_BOTTLES.get(this.color))));
 					}
 					return ActionResultVersions.ITEM_SUCCESS;
 				}
 			}
 			else {
 				if (stack.getItem() instanceof AuraBottleItem bottle) {
-					if (!world.isClient()) {
-						world.setBlockState(pos, (this.isVoid ? BigGlobeBlocks.VOID_CLOUDS : BigGlobeBlocks.CLOUDS).get(bottle.color).getDefaultState());
-						player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
+					if (!world.isClientSide()) {
+						world.setBlockAndUpdate(pos, (this.isVoid ? BigGlobeBlocks.VOID_CLOUDS : BigGlobeBlocks.CLOUDS).get(bottle.color).defaultBlockState());
+						player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
 					}
 					return ActionResultVersions.ITEM_SUCCESS;
 				}
@@ -65,7 +62,7 @@ public class CloudBlock extends Block {
 	}
 
 	@Override
-	public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity,  float  fallDistance) {
+	public void fallOn(Level world, BlockState state, BlockPos pos, Entity entity,  float  fallDistance) {
 		//don't apply fall damage.
 	}
 }

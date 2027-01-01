@@ -5,11 +5,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
-
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.DefaultString;
 import builderb0y.autocodec.annotations.VerifyNotEmpty;
 import builderb0y.autocodec.annotations.VerifyNullable;
@@ -36,7 +33,7 @@ public class ConstructorSpec extends MemberSpec implements SetBasedMutableDepend
 	public final @IdentifierName @DefaultString("new") String name;
 	public final @VerifyNotEmpty List<String> values;
 	public final @VerifyNullable ScriptUsage code;
-	public final transient Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>();
+	public final transient Set<Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 	public ConstructorSpec(String name, List<String> values, @VerifyNullable ScriptUsage code) {
 		this.name = name;
@@ -45,7 +42,7 @@ public class ConstructorSpec extends MemberSpec implements SetBasedMutableDepend
 	}
 
 	@Override
-	public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+	public Set<Holder<? extends DependencyView>> getDependencies() {
 		return this.dependencies;
 	}
 
@@ -186,10 +183,10 @@ public class ConstructorSpec extends MemberSpec implements SetBasedMutableDepend
 	public static class ValueSpec {
 
 		public final @IdentifierName String name;
-		public final RegistryEntry<ElementSpec> owner, type;
+		public final Holder<ElementSpec> owner, type;
 		public final boolean useSetter;
 
-		public ValueSpec(String name, RegistryEntry<ElementSpec> owner, RegistryEntry<ElementSpec> type, boolean useSetter) {
+		public ValueSpec(String name, Holder<ElementSpec> owner, Holder<ElementSpec> type, boolean useSetter) {
 			this.name = name;
 			this.owner = owner;
 			this.type = type;

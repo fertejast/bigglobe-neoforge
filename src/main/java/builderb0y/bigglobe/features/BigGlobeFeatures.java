@@ -1,10 +1,9 @@
 package builderb0y.bigglobe.features;
 
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.world.gen.feature.Feature;
-
 import builderb0y.bigglobe.BigGlobeMod;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 public class BigGlobeFeatures {
 
@@ -32,7 +31,7 @@ public class BigGlobeFeatures {
 	static { BigGlobeMod.LOGGER.debug("Done registering features."); }
 
 	public static <F extends Feature<?>> F register(String name, F feature) {
-		return Registry.register(Registries.FEATURE, BigGlobeMod.modID(name), feature);
+		return Registry.register(BuiltInRegistries.FEATURE, BigGlobeMod.modID(name), feature);
 	}
 
 	public static void init() {}

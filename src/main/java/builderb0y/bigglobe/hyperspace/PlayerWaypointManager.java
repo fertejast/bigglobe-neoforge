@@ -2,14 +2,12 @@ package builderb0y.bigglobe.hyperspace;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.server.network.ServerPlayerEntity;
-
 import builderb0y.bigglobe.mixinInterfaces.WaypointTracker;
 import builderb0y.bigglobe.versions.EntityVersions;
 
@@ -31,23 +29,23 @@ public abstract class PlayerWaypointManager extends WaypointManager<PlayerWaypoi
 
 	public static final int COLLAPSE_DURATION_TICKS = 20 * 20;
 
-	public final PlayerEntity player;
+	public final Player player;
 	public @Nullable PackedWorldPos entrance;
 	public int collapseProgress = -1;
 
-	public PlayerWaypointManager(PlayerEntity player) {
+	public PlayerWaypointManager(Player player) {
 		this.player = player;
 	}
 
-	public static @Nullable PlayerWaypointManager get(PlayerEntity player) {
+	public static @Nullable PlayerWaypointManager get(Player player) {
 		return ((WaypointTracker)(player)).bigglobe_getWaypointManager();
 	}
 
-	public static PlayerWaypointManager create(PlayerEntity player) {
-		if (player.getClass() == ServerPlayerEntity.class) { //exclude fake players.
-			return new ServerPlayerWaypointManager((ServerPlayerEntity)(player));
+	public static PlayerWaypointManager create(Player player) {
+		if (player.getClass() == ServerPlayer.class) { //exclude fake players.
+			return new ServerPlayerWaypointManager((ServerPlayer)(player));
 		}
-		else if (EntityVersions.getWorld(player).isClient()) {
+		else if (EntityVersions.getWorld(player).isClientSide()) {
 			return forPlayerClient(player);
 		}
 		else {
@@ -56,9 +54,9 @@ public abstract class PlayerWaypointManager extends WaypointManager<PlayerWaypoi
 	}
 
 	@Environment(EnvType.CLIENT)
-	public static PlayerWaypointManager forPlayerClient(PlayerEntity player) {
-		if (player.getClass() == ClientPlayerEntity.class) {
-			return new ClientPlayerWaypointManager((ClientPlayerEntity)(player));
+	public static PlayerWaypointManager forPlayerClient(Player player) {
+		if (player.getClass() == LocalPlayer.class) {
+			return new ClientPlayerWaypointManager((LocalPlayer)(player));
 		}
 		else {
 			return null;
@@ -66,7 +64,7 @@ public abstract class PlayerWaypointManager extends WaypointManager<PlayerWaypoi
 	}
 
 	public void tick() {
-		if (EntityVersions.getWorld(this.player).getRegistryKey() == HyperspaceConstants.WORLD_KEY) {
+		if (EntityVersions.getWorld(this.player).dimension() == HyperspaceConstants.WORLD_KEY) {
 			if (this.getAllWaypoints().isEmpty()) {
 				if (this.collapseProgress < COLLAPSE_DURATION_TICKS) this.collapseProgress++;
 			}
@@ -81,7 +79,7 @@ public abstract class PlayerWaypointManager extends WaypointManager<PlayerWaypoi
 
 
 		@Override
-		public NbtCompound writeNbt(NbtCompound nbt  , RegistryWrapper.WrapperLookup registryLookup ) {
+		public CompoundTag save(CompoundTag nbt  , HolderLookup.Provider registryLookup ) {
 			throw new UnsupportedOperationException();
 		}
 

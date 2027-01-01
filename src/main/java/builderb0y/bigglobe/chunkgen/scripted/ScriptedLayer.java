@@ -3,11 +3,8 @@ package builderb0y.bigglobe.chunkgen.scripted;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
-
+import net.minecraft.core.Holder;
 import org.objectweb.asm.Type;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.DefaultEmpty;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.annotations.Wrapper;
@@ -42,7 +39,7 @@ public class ScriptedLayer extends Layer {
 
 	public ScriptedLayer(
 		@VerifyNullable Valid valid,
-		RegistryEntry<Layer> @DefaultEmpty [] children,
+		Holder<Layer> @DefaultEmpty [] children,
 		SurfaceScript.@VerifyNullable Holder before_children,
 		SurfaceScript.@VerifyNullable Holder after_children,
 		Impl.Holder script
@@ -52,7 +49,7 @@ public class ScriptedLayer extends Layer {
 	}
 
 	@Override
-	public void buildDependencyStream(Stream.Builder<RegistryEntry<? extends DependencyView>> builder) {
+	public void buildDependencyStream(Stream.Builder<Holder<? extends DependencyView>> builder) {
 		this.script.streamDirectDependencies().forEach(builder);
 	}
 
@@ -72,7 +69,7 @@ public class ScriptedLayer extends Layer {
 		@Wrapper
 		public static class Holder extends ScriptHolder<ScriptedLayer.Impl> implements ScriptedLayer.Impl, SetBasedMutableDependencyView {
 
-			public final Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>();
+			public final Set<Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 			public Holder(ScriptUsage usage) {
 				super(usage);
@@ -80,7 +77,7 @@ public class ScriptedLayer extends Layer {
 			}
 
 			@Override
-			public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+			public Set<Holder<? extends DependencyView>> getDependencies() {
 				return this.dependencies;
 			}
 

@@ -6,28 +6,26 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.world.ClientWorld;
-
 import builderb0y.bigglobe.util.ClientWorldEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
 
-@Mixin(MinecraftClient.class)
+@Mixin(Minecraft.class)
 public class MinecraftClient_SetWorldEvent {
 
-	@Shadow @Nullable public ClientWorld world;
+	@Shadow @Nullable public ClientLevel level;
 
-	@Inject(method = "joinWorld", at = @At("HEAD"))
-	private void bigglobe_unloadOnJoinWorld(ClientWorld world,  net.minecraft.client.gui.screen.DownloadingTerrainScreen.WorldEntryReason reason,  CallbackInfo callback) {
-		ClientWorldEvents.WORLD_CHANGED.invoker().worldChanged(this.world, world);
+	@Inject(method = "setLevel", at = @At("HEAD"))
+	private void bigglobe_unloadOnJoinWorld(ClientLevel world,  net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason reason,  CallbackInfo callback) {
+		ClientWorldEvents.WORLD_CHANGED.invoker().worldChanged(this.level, world);
 	}
 
 
-		@Inject(method = { "disconnect(Lnet/minecraft/client/gui/screen/Screen;)V", "enterReconfiguration" }, at = @At("HEAD"))
+		@Inject(method = { "disconnect(Lnet/minecraft/client/gui/screens/Screen;)V", "clearClientLevel" }, at = @At("HEAD"))
 		private void bigglobe_unloadOnDisconnect(Screen screen, CallbackInfo callback) {
-			if (this.world != null) {
-				ClientWorldEvents.WORLD_CHANGED.invoker().worldChanged(this.world, null);
+			if (this.level != null) {
+				ClientWorldEvents.WORLD_CHANGED.invoker().worldChanged(this.level, null);
 			}
 		}
 

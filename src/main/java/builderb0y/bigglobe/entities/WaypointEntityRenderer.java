@@ -5,37 +5,35 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Vec3d;
-
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.entities.WaypointEntity.Orbit;
 import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.rendering.waypoints.WaypointWarpRenderer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 @Environment(EnvType.CLIENT)
 public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntity, WaypointEntityRenderer.State> {
 
-	public static final Identifier TEXTURE = BigGlobeMod.mcID("textures/particle/flash.png");
-	public static RenderLayer LIGHTNING_LAYER;
+	public static final ResourceLocation TEXTURE = BigGlobeMod.mcID("textures/particle/flash.png");
+	public static RenderType LIGHTNING_LAYER;
 	static {
-			RenderLayer layer = RenderLayer.getLightning();
+			RenderType layer = RenderType.lightning();
 		got:
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
 			try {
-				layer = (RenderLayer)(Class.forName("net.irisshaders.iris.pathways.LightningHandler").getDeclaredField("IRIS_LIGHTNING").get(null));
+				layer = (RenderType)(Class.forName("net.irisshaders.iris.pathways.LightningHandler").getDeclaredField("IRIS_LIGHTNING").get(null));
 				BigGlobeMod.LOGGER.info("Using new iris lightning render layer.");
 				break got;
 			}
 			catch (Exception ignored) {}
 			try {
-				layer = (RenderLayer)(Class.forName("net.coderbot.iris.pipeline.LightningHandler").getDeclaredField("IRIS_LIGHTNING").get(null));
+				layer = (RenderType)(Class.forName("net.coderbot.iris.pipeline.LightningHandler").getDeclaredField("IRIS_LIGHTNING").get(null));
 				BigGlobeMod.LOGGER.info("Using old iris lightning render layer.");
 				break got;
 			}
@@ -45,17 +43,17 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 		LIGHTNING_LAYER = layer;
 	}
 
-	public WaypointEntityRenderer(EntityRendererFactory.Context context) {
+	public WaypointEntityRenderer(EntityRendererProvider.Context context) {
 		super(context);
 	}
 
 	@Override
-	public RenderLayer getRenderLayer() {
+	public RenderType getRenderLayer() {
 		return LIGHTNING_LAYER;
 	}
 
 	@Override
-	public void doRender(WaypointEntityRenderer.State state, MatrixStack.Entry matrices, VertexConsumer buffer, Vec3d camera, int light) {
+	public void doRender(WaypointEntityRenderer.State state, PoseStack.Pose matrices, VertexConsumer buffer, Vec3 camera, int light) {
 		Vector3f cameraToPos = new Vector3f(
 			(float)(state.x - camera.x),
 			(float)(state.y - camera.y + 1.0D),
@@ -196,7 +194,7 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 
 	public static void vertex(
 		VertexConsumer buffer,
-		MatrixStack.Entry matrices,
+		PoseStack.Pose matrices,
 		float x,
 		float y,
 		float z,
@@ -206,25 +204,25 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 		float a,
 		Vector4f scratch
 	) {
-		buffer.vertex(x, y, z).color(r, g, b, a) ;
+		buffer.addVertex(x, y, z).setColor(r, g, b, a) ;
 	}
 
 
 
 		@Override
-		public Identifier getTexture(WaypointEntity entity) {
+		public ResourceLocation getTexture(WaypointEntity entity) {
 			return TEXTURE;
 		}
 
 
 	@Override
 	public WaypointEntityRenderer.State createState() {
-		return new State();
+		return new builderb0y.bigglobe.entities.WaypointEntityRenderer.State();
 	}
 
 	@Override
 	public void updateState(WaypointEntity entity, WaypointEntityRenderer.State state, float partialTicks) {
-		state.age = entity.age + partialTicks;
+		state.age = entity.tickCount + partialTicks;
 		state.partialTicks = partialTicks;
 		state.health = entity.health;
 		state.orbits = Orbit.copy(entity.orbits, state.orbits);

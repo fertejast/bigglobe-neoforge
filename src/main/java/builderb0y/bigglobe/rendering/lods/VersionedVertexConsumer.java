@@ -2,10 +2,8 @@ package builderb0y.bigglobe.rendering.lods;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.client.render.VertexConsumer;
-
 import builderb0y.bigglobe.util.SafeCloseable;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 @Environment(EnvType.CLIENT)
 public abstract class VersionedVertexConsumer
@@ -73,7 +71,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	//@Override
-	public VertexConsumer vertex(float x, float y, float z) {
+	public VertexConsumer addVertex(float x, float y, float z) {
 		if (this.setFlag(CompactVertexFormat.FLAG_POSITION)) {
 			this.handlePosition(x, y, z);
 			this.checkEnd();
@@ -83,7 +81,7 @@ public abstract class VersionedVertexConsumer
 
 
 	@Override
-	public VertexConsumer color(float red, float green, float blue, float alpha) {
+	public VertexConsumer setColor(float red, float green, float blue, float alpha) {
 		if (this.setFlag(CompactVertexFormat.FLAG_COLOR)) {
 			this.handleColor(red, green, blue, alpha);
 			this.checkEnd();
@@ -92,7 +90,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer color(int red, int green, int blue, int alpha) {
+	public VertexConsumer setColor(int red, int green, int blue, int alpha) {
 		if (this.setFlag(CompactVertexFormat.FLAG_COLOR)) {
 			this.handleColor(red, green, blue, alpha);
 			this.checkEnd();
@@ -101,7 +99,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer color(int argb) {
+	public VertexConsumer setColor(int argb) {
 		if (this.setFlag(CompactVertexFormat.FLAG_COLOR)) {
 			this.handleColor(argb);
 			this.checkEnd();
@@ -110,7 +108,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer texture(float u, float v) {
+	public VertexConsumer setUv(float u, float v) {
 		if (this.setFlag(CompactVertexFormat.FLAG_TEXTURE)) {
 			this.handleTexture(u, v);
 			this.checkEnd();
@@ -119,7 +117,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer overlay(int u, int v) {
+	public VertexConsumer setUv1(int u, int v) {
 		if (this.setFlag(CompactVertexFormat.FLAG_OVERLAY)) {
 			this.handleOverlay(u, v);
 			this.checkEnd();
@@ -128,7 +126,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer overlay(int uv) {
+	public VertexConsumer setOverlay(int uv) {
 		if (this.setFlag(CompactVertexFormat.FLAG_OVERLAY)) {
 			this.handleOverlay(uv);
 			this.checkEnd();
@@ -137,7 +135,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer light(int u, int v) {
+	public VertexConsumer setUv2(int u, int v) {
 		if (this.setFlag(CompactVertexFormat.FLAG_LIGHTMAP)) {
 			this.handleLight(u, v);
 			this.checkEnd();
@@ -146,7 +144,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer light(int uv) {
+	public VertexConsumer setLight(int uv) {
 		if (this.setFlag(CompactVertexFormat.FLAG_LIGHTMAP)) {
 			this.handleLight(uv);
 			this.checkEnd();
@@ -155,7 +153,7 @@ public abstract class VersionedVertexConsumer
 	}
 
 	@Override
-	public VertexConsumer normal(float x, float y, float z) {
+	public VertexConsumer setNormal(float x, float y, float z) {
 		if (this.setFlag(CompactVertexFormat.FLAG_NORMAL)) {
 			this.handleNormal(x, y, z);
 			this.checkEnd();

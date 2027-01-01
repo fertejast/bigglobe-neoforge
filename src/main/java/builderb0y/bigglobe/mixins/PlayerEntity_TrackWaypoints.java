@@ -7,14 +7,12 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import builderb0y.autocodec.decoders.DecodeException;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
@@ -23,7 +21,7 @@ import builderb0y.bigglobe.hyperspace.PackedWorldPos.CoderHolder;
 import builderb0y.bigglobe.hyperspace.PlayerWaypointManager;
 import builderb0y.bigglobe.mixinInterfaces.WaypointTracker;
 
-@Mixin(PlayerEntity.class)
+@Mixin(Player.class)
 public class PlayerEntity_TrackWaypoints implements WaypointTracker {
 
 	@Unique
@@ -37,18 +35,18 @@ public class PlayerEntity_TrackWaypoints implements WaypointTracker {
 
 		@Inject(method = "<init>", at = @At("RETURN"))
 		private void bigglobe_initPlayerWaypointManager(
-			World world,
+			Level world,
 			BlockPos pos,
 			float yaw,
 			GameProfile gameProfile,
 			CallbackInfo callback
 		) {
-			this.bigglobe_waypoints = PlayerWaypointManager.create((PlayerEntity)(Object)(this));
+			this.bigglobe_waypoints = PlayerWaypointManager.create((Player)(Object)(this));
 		}
 
-		@Inject(method = "readCustomDataFromNbt", at = @At("RETURN"))
-		private void bigglobe_loadHyperspaceEntrance(NbtCompound nbt, CallbackInfo callback) {
-			NbtElement entranceNBT = nbt.get("bigglobe_hyperspace_entrance");
+		@Inject(method = "readAdditionalSaveData", at = @At("RETURN"))
+		private void bigglobe_loadHyperspaceEntrance(CompoundTag nbt, CallbackInfo callback) {
+			Tag entranceNBT = nbt.get("bigglobe_hyperspace_entrance");
 			if (this.bigglobe_waypoints != null && entranceNBT != null) try {
 				this.bigglobe_waypoints.entrance = BigGlobeAutoCodec.AUTO_CODEC.decode(
 					PackedWorldPos.CoderHolder.CODER,
@@ -61,8 +59,8 @@ public class PlayerEntity_TrackWaypoints implements WaypointTracker {
 			}
 		}
 
-		@Inject(method = "writeCustomDataToNbt", at = @At("RETURN"))
-		private void bigglobe_saveHyperspaceEntrance(NbtCompound nbt, CallbackInfo callback) {
+		@Inject(method = "addAdditionalSaveData", at = @At("RETURN"))
+		private void bigglobe_saveHyperspaceEntrance(CompoundTag nbt, CallbackInfo callback) {
 			if (this.bigglobe_waypoints != null && this.bigglobe_waypoints.entrance != null) {
 				nbt.put(
 					"bigglobe_hyperspace_entrance",

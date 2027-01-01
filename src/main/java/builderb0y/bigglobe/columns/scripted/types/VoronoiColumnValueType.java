@@ -3,9 +3,7 @@ package builderb0y.bigglobe.columns.scripted.types;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
 import builderb0y.autocodec.annotations.DefaultEmpty;
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseVerifier;
@@ -81,21 +79,21 @@ public class VoronoiColumnValueType implements ColumnValueType {
 			Runnable dependencyTrigger;
 			if (dependencies != null) {
 				@SuppressWarnings("unchecked")
-				RegistryEntry<ColumnEntry>[] triggers = (
+				Holder<ColumnEntry>[] triggers = (
 					context
 					.root()
 					.registry
 					.voronoiManager
 					.getOptionsFor(this)
 					.stream()
-					.map(RegistryEntry::value)
+					.map(Holder::value)
 					.map(VoronoiSettings::exports)
-					.map((Map<String, RegistryEntry<ColumnEntry>> exports) -> exports.get(export.getKey()))
+					.map((Map<String, Holder<ColumnEntry>> exports) -> exports.get(export.getKey()))
 					.peek(Objects::requireNonNull)
-					.toArray(RegistryEntry[]::new)
+					.toArray(Holder[]::new)
 				);
 				dependencyTrigger = () -> {
-					for (RegistryEntry<ColumnEntry> trigger : triggers) {
+					for (Holder<ColumnEntry> trigger : triggers) {
 						dependencies.addDependency(trigger);
 					}
 				};
@@ -144,23 +142,23 @@ public class VoronoiColumnValueType implements ColumnValueType {
 	) {
 		environment.addType(this.name, typeContext.type());
 		MutableDependencyView dependencies = params.dependencies;
-		List<RegistryEntry<VoronoiSettings>> options = context.registry.voronoiManager.getOptionsFor(this);
+		List<Holder<VoronoiSettings>> options = context.registry.voronoiManager.getOptionsFor(this);
 		DataCompileContext selfContext = typeContext.context();
 		for (Map.Entry<String, AccessSchema> export : this.exports.entrySet()) {
 			Runnable dependencyTrigger;
 			if (dependencies != null) {
 				@SuppressWarnings("unchecked")
-				RegistryEntry<ColumnEntry>[] triggers = (
+				Holder<ColumnEntry>[] triggers = (
 					options
 					.stream()
-					.map(RegistryEntry::value)
+					.map(Holder::value)
 					.map(VoronoiSettings::exports)
-					.map((Map<String, RegistryEntry<ColumnEntry>> exports) -> exports.get(export.getKey()))
+					.map((Map<String, Holder<ColumnEntry>> exports) -> exports.get(export.getKey()))
 					.peek(Objects::requireNonNull)
-					.toArray(RegistryEntry[]::new)
+					.toArray(Holder[]::new)
 				);
 				dependencyTrigger = () -> {
-					for (RegistryEntry<ColumnEntry> trigger : triggers) {
+					for (Holder<ColumnEntry> trigger : triggers) {
 						dependencies.addDependency(trigger);
 					}
 				};

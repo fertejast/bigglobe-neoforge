@@ -1,9 +1,7 @@
 package builderb0y.bigglobe.columns.scripted.traits;
 
 import java.util.stream.Stream;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
 import builderb0y.autocodec.annotations.EncodeInline;
 import builderb0y.autocodec.annotations.UseName;
 import builderb0y.autocodec.annotations.VerifyNullable;
@@ -22,7 +20,7 @@ implements DependencyView {
 	public static final AutoCoder<WorldTrait> CODER = BigGlobeAutoCodec.AUTO_CODEC.createCoder(WorldTrait.class);
 
 	@Override
-	public Stream<? extends RegistryEntry<? extends DependencyView>> streamDirectDependencies(RegistryEntry<? extends DependencyView> self, WorldTraits traits) {
+	public Stream<? extends Holder<? extends DependencyView>> streamDirectDependencies(Holder<? extends DependencyView> self, WorldTraits traits) {
 		return traits.dependenciesPerTrait.get(self).streamDirectDependencies();
 	}
 }

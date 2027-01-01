@@ -1,11 +1,10 @@
 package builderb0y.bigglobe.blocks;
 
-import net.minecraft.block.Block;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.versions.IdentifierVersions;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 
 public class BigGlobeBlockTags {
 
@@ -50,10 +49,10 @@ public class BigGlobeBlockTags {
 		PLANTS                              = of("plants");
 
 	public static TagKey<Block> of(String name) {
-		return TagKey.of(RegistryKeys.BLOCK, BigGlobeMod.modID(name));
+		return TagKey.create(Registries.BLOCK, BigGlobeMod.modID(name));
 	}
 
 	public static TagKey<Block> common(String name) {
-		return TagKey.of(RegistryKeys.BLOCK, IdentifierVersions.create("c", name));
+		return TagKey.create(Registries.BLOCK, IdentifierVersions.create("c", name));
 	}
 }

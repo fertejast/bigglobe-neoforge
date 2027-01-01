@@ -2,23 +2,21 @@ package builderb0y.bigglobe.entities;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.ProjectileEntityRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import builderb0y.bigglobe.BigGlobeMod;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 
 @Environment(EnvType.CLIENT)
-public class TorchArrowRenderer extends ProjectileEntityRenderer<TorchArrowEntity > {
+public class TorchArrowRenderer extends ArrowRenderer<TorchArrowEntity > {
 
-	public static final Identifier TEXTURE = BigGlobeMod.modID("textures/entity/projectiles/torch_arrow.png");
+	public static final ResourceLocation TEXTURE = BigGlobeMod.modID("textures/entity/projectiles/torch_arrow.png");
 
-	public TorchArrowRenderer(EntityRendererFactory.Context context) {
+	public TorchArrowRenderer(EntityRendererProvider.Context context) {
 		super(context);
 	}
 
@@ -28,13 +26,13 @@ public class TorchArrowRenderer extends ProjectileEntityRenderer<TorchArrowEntit
 				TorchArrowEntity entity,
 				float yaw,
 				float partialTicks,
-			MatrixStack matrixStack,
-			VertexConsumerProvider vertexConsumerProvider,
+			PoseStack matrixStack,
+			MultiBufferSource vertexConsumerProvider,
 			int light
 		) {
-			int skylight = LightmapTextureManager.getSkyLightCoordinates(light);
+			int skylight = LightTexture.sky(light);
 			int blockLight = 15;
-			light = LightmapTextureManager.pack(blockLight, skylight);
+			light = LightTexture.pack(blockLight, skylight);
 			super.render(
 					entity,
 					yaw,
@@ -48,7 +46,7 @@ public class TorchArrowRenderer extends ProjectileEntityRenderer<TorchArrowEntit
 
 
 	@Override
-	public Identifier getTexture(
+	public ResourceLocation getTexture(
 			TorchArrowEntity entity
 	) {
 		return TEXTURE;

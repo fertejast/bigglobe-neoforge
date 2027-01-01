@@ -2,12 +2,10 @@ package builderb0y.bigglobe.rendering.lods;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.phys.Vec3;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
-
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.util.math.Vec3d;
-
 import builderb0y.bigglobe.config.BigGlobeConfig;
 import builderb0y.bigglobe.versions.HeightLimitViewVersions;
 import builderb0y.bigglobe.versions.RenderVersions;
@@ -38,14 +36,14 @@ public class LodFrustum {
 	) {
 			this.modelViewMatrix.set(context.positionMatrix());
 
-		Vec3d cameraPos = RenderVersions.getCameraPosition(context.camera());
+		Vec3 cameraPos = RenderVersions.getCameraPosition(context.camera());
 		this.x = cameraPos.x;
 		this.y = cameraPos.y;
 		this.z = cameraPos.z;
 
 		GameRenderer renderer = context.gameRenderer();
 
-			float vanillaViewDistance = renderer.getViewDistance();
+			float vanillaViewDistance = renderer.getRenderDistance();
 		float aboveDifference = (float)(this.y - HeightLimitViewVersions.getMaxY(context.world()));
 		if (aboveDifference > 0.0F) {
 			vanillaViewDistance = Math.max(vanillaViewDistance, aboveDifference * 0.5F);
@@ -55,7 +53,7 @@ public class LodFrustum {
 		this.changeNearFar(
 			this.projectionMatrix,
 			0.05F,
-			renderer.getFarPlaneDistance(),
+			renderer.getDepthFar(),
 			this.nearClippingPlane = vanillaViewDistance * BigGlobeConfig.INSTANCE.get().lodRendering.minViewDistance,
 			this.farClippingPlane = vanillaViewDistance * BigGlobeConfig.INSTANCE.get().lodRendering.maxViewDistance
 		);

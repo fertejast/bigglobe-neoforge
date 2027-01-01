@@ -3,9 +3,7 @@ package builderb0y.bigglobe.compat;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.shedaniel.autoconfig.ConfigData;
-
-import net.minecraft.client.gui.screen.Screen;
-
+import net.minecraft.client.gui.screens.Screen;
 import builderb0y.bigglobe.config.BigGlobeConfig;
 
 public class ModMenuCompat implements ModMenuApi {

@@ -1,20 +1,18 @@
 package builderb0y.bigglobe.recipes;
 
 import java.util.stream.IntStream;
-
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SpecialCraftingRecipe;
-import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.registry.RegistryWrapper.WrapperLookup;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.world.World;
-
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
 import builderb0y.autocodec.annotations.EncodeInline;
 import builderb0y.bigglobe.recipes.ScriptedRecipeClasses.ScriptedRecipeData;
 import builderb0y.bigglobe.scripting.wrappers.CraftingGrid;
 
-public class ScriptedRecipe extends SpecialCraftingRecipe {
+public class ScriptedRecipe extends CustomRecipe {
 
 	@EncodeInline
 	public final ScriptedRecipeData value;
@@ -25,50 +23,50 @@ public class ScriptedRecipe extends SpecialCraftingRecipe {
 	}
 
 	@Override
-	public boolean matches(CraftingRecipeInput inventory, World world) {
+	public boolean matches(CraftingInput inventory, Level world) {
 		return this.value.matches().matches(new CraftingGrid(
-			inventory.getStacks().stream(),
-			inventory.getWidth(),
-			inventory.getHeight(),
+			inventory.items().stream(),
+			inventory.width(),
+			inventory.height(),
 			false
 		));
 	}
 
 	@Override
-	public ItemStack craft(CraftingRecipeInput inventory, WrapperLookup lookup) {
+	public ItemStack craft(CraftingInput inventory, Provider lookup) {
 		return this.value.output().output(new CraftingGrid(
-			inventory.getStacks().stream(),
-			inventory.getWidth(),
-			inventory.getHeight(),
+			inventory.items().stream(),
+			inventory.width(),
+			inventory.height(),
 			false
 		));
 	}
 
 	@Override
-	public DefaultedList<ItemStack> getRemainder(CraftingRecipeInput inventory) {
+	public NonNullList<ItemStack> getRemainder(CraftingInput inventory) {
 		if (this.value.remainder() != null) {
 			CraftingGrid input = new CraftingGrid(
-				inventory.getStacks().stream(),
-				inventory.getWidth(),
-				inventory.getHeight(),
+				inventory.items().stream(),
+				inventory.width(),
+				inventory.height(),
 				false
 			);
 			CraftingGrid output = new CraftingGrid(
-				IntStream.range(0, inventory.getSize()).mapToObj((int index) -> ItemStack.EMPTY),
-				inventory.getWidth(),
-				inventory.getHeight(),
+				IntStream.range(0, inventory.size()).mapToObj((int index) -> ItemStack.EMPTY),
+				inventory.width(),
+				inventory.height(),
 				true
 			);
 			this.value.remainder().remainder(input, output);
-			return new DefaultedList<>(output, ItemStack.EMPTY) {};
+			return new NonNullList<>(output, ItemStack.EMPTY) {};
 		}
 		else {
-			return super.getRemainder(inventory);
+			return super.getRemainingItems(inventory);
 		}
 	}
 
 	@Override
-	public boolean fits(int width, int height) {
+	public boolean canCraftInDimensions(int width, int height) {
 		return width >= this.value.width() && height >= this.value.height();
 	}
 

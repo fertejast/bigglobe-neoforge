@@ -5,39 +5,34 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-
-import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.screen.world.WorldCreator.WorldType;
-import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.CyclingButtonWidget;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.gen.WorldPreset;
-
 import builderb0y.bigglobe.config.BigGlobeConfig;
 
 @Environment(EnvType.CLIENT)
 @Mixin(CreateWorldScreen.class)
 public class CreateWorldScreen_MakeBigGlobeTheDefaultWorldType {
 
-		@ModifyExpressionValue(method = "create(Lnet/minecraft/client/MinecraftClient;Lnet/minecraft/client/gui/screen/Screen;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/world/gen/WorldPresets;DEFAULT:Lnet/minecraft/registry/RegistryKey;"))
-	private static RegistryKey<WorldPreset> bigglobe_getDefaultWorldPreset(RegistryKey<WorldPreset> original) {
-		Identifier identifier = Identifier.tryParse(BigGlobeConfig.INSTANCE.get().defaultWorldType);
-		return identifier != null ? RegistryKey.of(RegistryKeys.WORLD_PRESET, identifier) : original;
+		@ModifyExpressionValue(method = "openFresh(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/levelgen/presets/WorldPresets;NORMAL:Lnet/minecraft/resources/ResourceKey;"))
+	private static ResourceKey<WorldPreset> bigglobe_getDefaultWorldPreset(ResourceKey<WorldPreset> original) {
+		ResourceLocation identifier = ResourceLocation.tryParse(BigGlobeConfig.INSTANCE.get().defaultWorldType);
+		return identifier != null ? ResourceKey.create(Registries.WORLD_PRESET, identifier) : original;
 	}
 
 	//odd that this class needs to be static when its target isn't.
-	@Mixin(targets = "net/minecraft/client/gui/screen/world/CreateWorldScreen$WorldTab")
+	@Mixin(targets = "net/minecraft/client/gui/screens/worldselection/CreateWorldScreen$WorldTab")
 	static class WorldTab_HandleUnknownWorldTypesSanely {
 
-		@WrapOperation(method = "method_48673", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/widget/CyclingButtonWidget;active:Z"))
-		private void bigglobe_adjustWorldPreset(CyclingButtonWidget<?> instance, boolean value, Operation<Void> original) {
+		@WrapOperation(method = "method_48673", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/CycleButton;active:Z"))
+		private void bigglobe_adjustWorldPreset(CycleButton<?> instance, boolean value, Operation<Void> original) {
 			original.call(instance, true);
 		}
 	}

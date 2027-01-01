@@ -9,20 +9,15 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.RegistryWrapper.WrapperLookup;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
-
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import builderb0y.autocodec.annotations.*;
 import builderb0y.autocodec.coders.AutoCoder;
 import builderb0y.autocodec.common.FactoryContext;
@@ -47,8 +42,8 @@ private waypoints created by every player.
 public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 
 
-		public static final Type<ServerWaypointManager>
-			TYPE = new Type<>(ServerWaypointManager::new, ServerWaypointManager::parse, null);
+		public static final Factory<ServerWaypointManager>
+			TYPE = new Factory<>(ServerWaypointManager::new, ServerWaypointManager::parse, null);
 
 
 	public int nextID;
@@ -60,7 +55,7 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 	}
 
 
-		public static ServerWaypointManager parse(NbtCompound compound  , WrapperLookup registries ) {
+		public static ServerWaypointManager parse(CompoundTag compound  , Provider registries ) {
 			try {
 				return BigGlobeAutoCodec.AUTO_CODEC.decode(BigGlobeAutoCodec.AUTO_CODEC.createCoder(ServerWaypointManager.class), compound, NbtOps.INSTANCE);
 			}
@@ -71,8 +66,8 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 		}
 
 		@Override
-		public NbtCompound writeNbt(NbtCompound nbt  , WrapperLookup registries ) {
-			return (NbtCompound)(BigGlobeAutoCodec.AUTO_CODEC.encode(BigGlobeAutoCodec.AUTO_CODEC.createCoder(ServerWaypointManager.class), this, NbtOps.INSTANCE));
+		public CompoundTag save(CompoundTag nbt  , Provider registries ) {
+			return (CompoundTag)(BigGlobeAutoCodec.AUTO_CODEC.encode(BigGlobeAutoCodec.AUTO_CODEC.createCoder(ServerWaypointManager.class), this, NbtOps.INSTANCE));
 		}
 
 
@@ -107,12 +102,12 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 		}
 	}
 
-	public static @Nullable ServerWaypointManager get(ServerWorld world) {
-		if (world.getRegistryKey() != HyperspaceConstants.WORLD_KEY) {
-			world = world.getServer().getWorld(HyperspaceConstants.WORLD_KEY);
+	public static @Nullable ServerWaypointManager get(ServerLevel world) {
+		if (world.dimension() != HyperspaceConstants.WORLD_KEY) {
+			world = world.getServer().getLevel(HyperspaceConstants.WORLD_KEY);
 			if (world == null) return null;
 		}
-			return world.getPersistentStateManager().getOrCreate(ServerWaypointManager.TYPE, "bigglobe_hyperspace_waypoints");
+			return world.getDataStorage().computeIfAbsent(ServerWaypointManager.TYPE, "bigglobe_hyperspace_waypoints");
 	}
 
 	public int nextID() {
@@ -123,11 +118,11 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 		return prevID;
 	}
 
-	public Stream<ServerWaypointData> getVisibleWaypoints(PlayerEntity player) {
-		return this.getVisibleWaypoints(GameProfileVersions.getUUID(player.getGameProfile()), EntityVersions.getWorld(player).getRegistryKey());
+	public Stream<ServerWaypointData> getVisibleWaypoints(Player player) {
+		return this.getVisibleWaypoints(GameProfileVersions.getUUID(player.getGameProfile()), EntityVersions.getWorld(player).dimension());
 	}
 
-	public Stream<ServerWaypointData> getVisibleWaypoints(UUID playerUUID, RegistryKey<World> playerWorld) {
+	public Stream<ServerWaypointData> getVisibleWaypoints(UUID playerUUID, ResourceKey<Level> playerWorld) {
 		Stream<ServerWaypointData> stream;
 		WaypointLookup<ServerWaypointData> global = this.byOwner.get(null);
 		if (playerUUID == null) {
@@ -170,12 +165,12 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 				MinecraftServer server = BigGlobeMod.currentServer;
 				if (server != null) {
 					if (waypoint.owner() != null) {
-						ServerPlayerEntity player = server.getPlayerManager().getPlayer(waypoint.owner());
+						ServerPlayer player = server.getPlayerList().getPlayer(waypoint.owner());
 						if (player != null) {
 							PlayerWaypointManager playerManager = PlayerWaypointManager.get(player);
 							if (playerManager != null) {
 								PlayerWaypointData serverWaypoint;
-								if (EntityVersions.getWorld(player).getRegistryKey() == HyperspaceConstants.WORLD_KEY) {
+								if (EntityVersions.getWorld(player).dimension() == HyperspaceConstants.WORLD_KEY) {
 									serverWaypoint = waypoint.relativize(playerManager.entrance != null ? playerManager.entrance.pos() : PackedPos.ZERO);
 								}
 								else {
@@ -186,9 +181,9 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 						}
 					}
 					else {
-						ServerWorld world = server.getWorld(waypoint.pos().world());
+						ServerLevel world = server.getLevel(waypoint.pos().world());
 						if (world != null) {
-							for (ServerPlayerEntity player : world.getPlayers()) {
+							for (ServerPlayer player : world.players()) {
 								PlayerWaypointManager manager = PlayerWaypointManager.get(player);
 								if (manager != null) {
 									manager.addWaypoint(waypoint.absolutize(), true);
@@ -198,9 +193,9 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 						else {
 							BigGlobeMod.LOGGER.warn("Attempt to add waypoint to non-existent world: " + waypoint);
 						}
-						world = server.getWorld(HyperspaceConstants.WORLD_KEY);
+						world = server.getLevel(HyperspaceConstants.WORLD_KEY);
 						if (world != null) {
-							for (ServerPlayerEntity player : world.getPlayers()) {
+							for (ServerPlayer player : world.players()) {
 								PlayerWaypointManager serverManager = PlayerWaypointManager.get(player);
 								if (serverManager != null) {
 									PlayerWaypointData serverWaypoint = waypoint.relativize(serverManager.entrance != null ? serverManager.entrance.pos() : PackedPos.ZERO);
@@ -225,7 +220,7 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 			MinecraftServer server = BigGlobeMod.currentServer;
 			if (server != null) {
 				if (removed.owner() != null) {
-					ServerPlayerEntity player = server.getPlayerManager().getPlayer(removed.owner());
+					ServerPlayer player = server.getPlayerList().getPlayer(removed.owner());
 					if (player != null) {
 						PlayerWaypointManager manager = PlayerWaypointManager.get(player);
 						if (manager != null) {
@@ -234,9 +229,9 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 					}
 				}
 				else {
-					ServerWorld world = server.getWorld(removed.pos().world());
+					ServerLevel world = server.getLevel(removed.pos().world());
 					if (world != null) {
-						for (ServerPlayerEntity player : world.getPlayers()) {
+						for (ServerPlayer player : world.players()) {
 							PlayerWaypointManager manager = PlayerWaypointManager.get(player);
 							if (manager != null) {
 								manager.removeWaypoint(id, true);
@@ -246,9 +241,9 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 					else {
 						BigGlobeMod.LOGGER.warn("Attempt to remove waypoint from non-existent world: " + removed);
 					}
-					world = server.getWorld(HyperspaceConstants.WORLD_KEY);
+					world = server.getLevel(HyperspaceConstants.WORLD_KEY);
 					if (world != null) {
-						for (ServerPlayerEntity player : world.getPlayers()) {
+						for (ServerPlayer player : world.players()) {
 							PlayerWaypointManager manager = PlayerWaypointManager.get(player);
 							if (manager != null) {
 								manager.removeWaypoint(id, true);

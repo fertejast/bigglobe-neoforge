@@ -1,34 +1,32 @@
 package builderb0y.bigglobe.networking.base;
 
 import io.netty.buffer.Unpooled;
-
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import builderb0y.bigglobe.BigGlobeMod;
 
-public record BigGlobePayload(PacketByteBuf buffer) implements CustomPayload {
+public record BigGlobePayload(FriendlyByteBuf buffer) implements CustomPacketPayload {
 
-	public static final CustomPayload.Id<BigGlobePayload> ID = new CustomPayload.Id<>(BigGlobeMod.modID("payload"));
-	public static final PacketCodec<RegistryByteBuf, BigGlobePayload> CODEC = new PacketCodec<RegistryByteBuf, BigGlobePayload>() {
+	public static final CustomPacketPayload.Type<BigGlobePayload> ID = new CustomPacketPayload.Type<>(BigGlobeMod.modID("payload"));
+	public static final StreamCodec<RegistryFriendlyByteBuf, BigGlobePayload> CODEC = new StreamCodec<RegistryFriendlyByteBuf, BigGlobePayload>() {
 
 		@Override
-		public BigGlobePayload decode(RegistryByteBuf buffer) {
-			PacketByteBuf copy = new PacketByteBuf(Unpooled.buffer(buffer.readableBytes()));
+		public BigGlobePayload decode(RegistryFriendlyByteBuf buffer) {
+			FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer(buffer.readableBytes()));
 			copy.writeBytes(buffer);
 			return new BigGlobePayload(copy);
 		}
 
 		@Override
-		public void encode(RegistryByteBuf buffer, BigGlobePayload value) {
+		public void encode(RegistryFriendlyByteBuf buffer, BigGlobePayload value) {
 			buffer.writeBytes(value.buffer, 0, value.buffer.writerIndex());
 		}
 	};
 
 	@Override
-	public Id<? extends CustomPayload> getId() {
+	public Type<? extends CustomPacketPayload> type() {
 		return ID;
 	}
 }

@@ -4,17 +4,14 @@ import java.util.random.RandomGenerator;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.random.Random;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.hyperspace.PlayerWaypointManager;
 import builderb0y.bigglobe.math.BigGlobeMath;
@@ -261,7 +258,7 @@ public class HyperspaceVolumetricNoiseShader extends ScreenTriangleShader {
 				this.pendingZ = 0.0F;
 			}
 			else if (this.pendingTime == maxBeamTicks >> 1) {
-				Entity cameraEntity = MinecraftClient.getInstance().getCameraEntity();
+				Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
 				if (cameraEntity != null) {
 					double distanceSquared = BigGlobeMath.squareD(
 						cameraEntity.getX() - this.pendingX,
@@ -270,16 +267,16 @@ public class HyperspaceVolumetricNoiseShader extends ScreenTriangleShader {
 					);
 					//trial chambers and breezes did not exist in MC 1.20.2 and earlier,
 					//so the sound I want to use does not exist there.
-						MinecraftClient.getInstance().getSoundManager().play(
-							new PositionedSoundInstance(
-									SoundEvents.ENTITY_BREEZE_IDLE_GROUND.getId(),
-								SoundCategory.AMBIENT,
+						Minecraft.getInstance().getSoundManager().play(
+							new SimpleSoundInstance(
+									SoundEvents.BREEZE_IDLE_GROUND.getLocation(),
+								SoundSource.AMBIENT,
 								1.0F,
 								(float)(FastMath.Exp.fastExp2(2.0D / (distanceSquared * (1.0D / 65536.0D) + 1.0D) - 1.0D)),
-								Random.create(),
+								RandomSource.create(),
 								false,
 								0,
-								SoundInstance.AttenuationType.NONE,
+								SoundInstance.Attenuation.NONE,
 								this.pendingX,
 								this.pendingY,
 								this.pendingZ,
@@ -290,7 +287,7 @@ public class HyperspaceVolumetricNoiseShader extends ScreenTriangleShader {
 			}
 		}
 		else if (this.random.nextInt(100) == 0) {
-			ClientPlayerEntity player = MinecraftClient.getInstance().player;
+			LocalPlayer player = Minecraft.getInstance().player;
 			if (player != null) {
 				PlayerWaypointManager manager = PlayerWaypointManager.get(player);
 				if (manager != null && manager.collapseProgress < 0) {

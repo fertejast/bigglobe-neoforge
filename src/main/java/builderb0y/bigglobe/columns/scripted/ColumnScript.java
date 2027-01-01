@@ -10,13 +10,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
-
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.Wrapper;
 import builderb0y.bigglobe.blocks.BlockStates;
 import builderb0y.bigglobe.columns.scripted.dependencies.DependencyView;
@@ -117,7 +114,7 @@ public interface ColumnScript extends Script {
 
 	public static abstract class BaseHolder<S extends ColumnScript> extends ScriptHolder<S> implements SetBasedMutableDependencyView {
 
-		public final Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>(64);
+		public final Set<Holder<? extends DependencyView>> dependencies = new HashSet<>(64);
 
 		public BaseHolder(ScriptUsage usage) {
 			super(usage);
@@ -125,7 +122,7 @@ public interface ColumnScript extends Script {
 		}
 
 		@Override
-		public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+		public Set<Holder<? extends DependencyView>> getDependencies() {
 			return this.dependencies;
 		}
 

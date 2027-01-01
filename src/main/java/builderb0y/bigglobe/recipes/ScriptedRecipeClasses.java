@@ -1,8 +1,5 @@
 package builderb0y.bigglobe.recipes;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.book.CraftingRecipeCategory;
-
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseCoder;
 import builderb0y.autocodec.annotations.VerifyNullable;
@@ -20,12 +17,14 @@ import builderb0y.scripting.environments.JavaUtilScriptEnvironment;
 import builderb0y.scripting.environments.MutableScriptEnvironment;
 import builderb0y.scripting.parsing.*;
 import builderb0y.scripting.parsing.input.ScriptUsage;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 
 import static builderb0y.scripting.bytecode.InsnTrees.*;
 
 public class ScriptedRecipeClasses {
 
-	public static final AutoCoder<CraftingRecipeCategory> CATEGORY_CODER = BigGlobeAutoCodec.AUTO_CODEC.wrapDFUCodec(CraftingRecipeCategory.CODEC);
+	public static final AutoCoder<CraftingBookCategory> CATEGORY_CODER = BigGlobeAutoCodec.AUTO_CODEC.wrapDFUCodec(CraftingBookCategory.CODEC);
 
 	/** workaround for only some MC versions needing "value": {} */
 	public static record ScriptedRecipeData(
@@ -34,7 +33,7 @@ public class ScriptedRecipeClasses {
 			in = ScriptedRecipeClasses.class,
 			usage = MemberUsage.FIELD_CONTAINS_HANDLER
 		)
-		CraftingRecipeCategory category,
+		CraftingBookCategory category,
 		int width,
 		int height,
 		CraftingMatchesScript.Holder matches,

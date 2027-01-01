@@ -1,14 +1,12 @@
 package builderb0y.bigglobe.gamerules;
 
 import net.minecraft.server.MinecraftServer;
-
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameRules.BooleanValue;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.networking.packets.DangerousRapidsPacket;
 import builderb0y.bigglobe.networking.packets.TimeSpeedS2CPacketHandler;
-
-	import net.minecraft.world.GameRules;
-	import net.minecraft.world.GameRules.BooleanRule;
-	import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 	import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 	import net.fabricmc.fabric.api.gamerule.v1.rule.DoubleRule;
 
@@ -22,25 +20,25 @@ public class BigGlobeGameRules {
 				"bigglobe:daylightCycleSpeed",
 				GameRules.Category.UPDATES,
 				GameRuleFactory.createDoubleRule(1.0D, 0.0D, (MinecraftServer server, DoubleRule rule) -> {
-					server.getPlayerManager().getPlayerList().forEach(
+					server.getPlayerList().getPlayers().forEach(
 						TimeSpeedS2CPacketHandler.INSTANCE::send
 					);
 				})
 			)
 		);
-		public static final GameRules.Key<BooleanRule> SOUL_LAVA_SOURCE_CONVERSION = (
+		public static final GameRules.Key<BooleanValue> SOUL_LAVA_SOURCE_CONVERSION = (
 			GameRuleRegistry.register(
 				"bigglobe:soulLavaSourceConversion",
 				GameRules.Category.UPDATES,
 				GameRuleFactory.createBooleanRule(false)
 			)
 		);
-		public static final GameRules.Key<BooleanRule> DANGEROUS_RAPIDS = (
+		public static final GameRules.Key<BooleanValue> DANGEROUS_RAPIDS = (
 			GameRuleRegistry.register(
 				"bigglobe:dangerousRapids",
 				GameRules.Category.UPDATES,
-				GameRuleFactory.createBooleanRule(true, (MinecraftServer server, BooleanRule rule) -> {
-					server.getPlayerManager().getPlayerList().forEach(
+				GameRuleFactory.createBooleanRule(true, (MinecraftServer server, BooleanValue rule) -> {
+					server.getPlayerList().getPlayers().forEach(
 						DangerousRapidsPacket.INSTANCE::send
 					);
 				})

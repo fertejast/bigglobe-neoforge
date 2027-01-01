@@ -29,21 +29,21 @@ import static builderb0y.scripting.bytecode.InsnTrees.*;
 public class NbtScriptEnvironment {
 
 	public static final TypeInfo
-		NBT_ELEMENT_TYPE     = type(NbtElement          .class),
-		NBT_BYTE_TYPE        = type(NbtByte             .class),
-		NBT_SHORT_TYPE       = type(NbtShort            .class),
-		NBT_INT_TYPE         = type(NbtInt              .class),
-		NBT_LONG_TYPE        = type(NbtLong             .class),
-		NBT_FLOAT_TYPE       = type(NbtFloat            .class),
-		NBT_DOUBLE_TYPE      = type(NbtDouble           .class),
-		NBT_NUMBER_TYPE      = type(AbstractNbtNumber   .class),
-		NBT_BYTE_ARRAY_TYPE  = type(NbtByteArray        .class),
-		NBT_INT_ARRAY_TYPE   = type(NbtIntArray         .class),
-		NBT_LONG_ARRAY_TYPE  = type(NbtLongArray        .class),
-		NBT_LIST_TYPE        = type(NbtList             .class),
-		NBT_COLLECTION_TYPE  = type(AbstractNbtList     .class),
-		NBT_STRING_TYPE      = type(NbtString           .class),
-		NBT_COMPOUND_TYPE    = type(NbtCompound         .class),
+		NBT_ELEMENT_TYPE     = type(Tag          .class),
+		NBT_BYTE_TYPE        = type(ByteTag             .class),
+		NBT_SHORT_TYPE       = type(ShortTag            .class),
+		NBT_INT_TYPE         = type(IntTag              .class),
+		NBT_LONG_TYPE        = type(LongTag             .class),
+		NBT_FLOAT_TYPE       = type(FloatTag            .class),
+		NBT_DOUBLE_TYPE      = type(DoubleTag           .class),
+		NBT_NUMBER_TYPE      = type(NumericTag   .class),
+		NBT_BYTE_ARRAY_TYPE  = type(ByteArrayTag        .class),
+		NBT_INT_ARRAY_TYPE   = type(IntArrayTag         .class),
+		NBT_LONG_ARRAY_TYPE  = type(LongArrayTag        .class),
+		NBT_LIST_TYPE        = type(ListTag             .class),
+		NBT_COLLECTION_TYPE  = type(CollectionTag     .class),
+		NBT_STRING_TYPE      = type(StringTag           .class),
+		NBT_COMPOUND_TYPE    = type(CompoundTag         .class),
 		NBT_ENVIRONMENT_TYPE = type(NbtScriptEnvironment.class);
 
 	public static final MethodInfo
@@ -170,34 +170,34 @@ public class NbtScriptEnvironment {
 		};
 	}
 
-	public static NbtByte      nbtBoolean  (boolean value) { return NbtByte  .of(value); }
-	public static NbtByte      nbtByte     (byte    value) { return NbtByte  .of(value); }
-	public static NbtShort     nbtShort    (short   value) { return NbtShort .of(value); }
-	public static NbtInt       nbtInt      (int     value) { return NbtInt   .of(value); }
-	public static NbtLong      nbtLong     (long    value) { return NbtLong  .of(value); }
-	public static NbtFloat     nbtFloat    (float   value) { return NbtFloat .of(value); }
-	public static NbtDouble    nbtDouble   (double  value) { return NbtDouble.of(value); }
-	public static NbtString    nbtString   (String  value) { return value == null ? null : NbtString.of(value); }
-	public static NbtByteArray nbtByteArray(byte[]  value) { return value == null ? null : new NbtByteArray(value); }
-	public static NbtIntArray  nbtIntArray (int []  value) { return value == null ? null : new NbtIntArray (value); }
-	public static NbtLongArray nbtLongArray(long[]  value) { return value == null ? null : new NbtLongArray(value); }
+	public static ByteTag      nbtBoolean  (boolean value) { return ByteTag  .valueOf(value); }
+	public static ByteTag      nbtByte     (byte    value) { return ByteTag  .valueOf(value); }
+	public static ShortTag     nbtShort    (short   value) { return ShortTag .valueOf(value); }
+	public static IntTag       nbtInt      (int     value) { return IntTag   .valueOf(value); }
+	public static LongTag      nbtLong     (long    value) { return LongTag  .valueOf(value); }
+	public static FloatTag     nbtFloat    (float   value) { return FloatTag .valueOf(value); }
+	public static DoubleTag    nbtDouble   (double  value) { return DoubleTag.valueOf(value); }
+	public static StringTag    nbtString   (String  value) { return value == null ? null : StringTag.valueOf(value); }
+	public static ByteArrayTag nbtByteArray(byte[]  value) { return value == null ? null : new ByteArrayTag(value); }
+	public static IntArrayTag  nbtIntArray (int []  value) { return value == null ? null : new IntArrayTag (value); }
+	public static LongArrayTag nbtLongArray(long[]  value) { return value == null ? null : new LongArrayTag(value); }
 
-	public static boolean asBoolean(NbtElement element) { return element instanceof AbstractNbtNumber number && number.byteValue  () !=   0; }
-	public static byte    asByte   (NbtElement element) { return element instanceof AbstractNbtNumber number ?  number.byteValue  () :    0; }
-	public static short   asShort  (NbtElement element) { return element instanceof AbstractNbtNumber number ?  number.shortValue () :    0; }
-	public static int     asInt    (NbtElement element) { return element instanceof AbstractNbtNumber number ?  number.intValue   () :    0; }
-	public static long    asLong   (NbtElement element) { return element instanceof AbstractNbtNumber number ?  number.longValue  () :    0; }
-	public static float   asFloat  (NbtElement element) { return element instanceof AbstractNbtNumber number ?  number.floatValue () :    0; }
-	public static double  asDouble (NbtElement element) { return element instanceof AbstractNbtNumber number ?  number.doubleValue() :    0; }
-	public static String  asString (NbtElement element) { return element instanceof         NbtString string ?  NbtVersions.stringValue(string) : null; }
+	public static boolean asBoolean(Tag element) { return element instanceof NumericTag number && number.getAsByte  () !=   0; }
+	public static byte    asByte   (Tag element) { return element instanceof NumericTag number ?  number.getAsByte  () :    0; }
+	public static short   asShort  (Tag element) { return element instanceof NumericTag number ?  number.getAsShort () :    0; }
+	public static int     asInt    (Tag element) { return element instanceof NumericTag number ?  number.getAsInt   () :    0; }
+	public static long    asLong   (Tag element) { return element instanceof NumericTag number ?  number.getAsLong  () :    0; }
+	public static float   asFloat  (Tag element) { return element instanceof NumericTag number ?  number.getAsFloat () :    0; }
+	public static double  asDouble (Tag element) { return element instanceof NumericTag number ?  number.getAsDouble() :    0; }
+	public static String  asString (Tag element) { return element instanceof         StringTag string ?  NbtVersions.stringValue(string) : null; }
 
-	public static NbtElement getMember(NbtElement element, String name) {
-		return element instanceof NbtCompound compound ? compound.get(name) : null;
+	public static Tag getMember(Tag element, String name) {
+		return element instanceof CompoundTag compound ? compound.get(name) : null;
 	}
 
-	public static NbtElement setMember(NbtElement element, String name, NbtElement value) {
+	public static Tag setMember(Tag element, String name, Tag value) {
 		Objects.requireNonNull(name, "key is null.");
-		if (element instanceof NbtCompound compound) {
+		if (element instanceof CompoundTag compound) {
 			if (value != null) return compound.put(name, value);
 			else return ((NbtCompoundExtensions)(Object)(compound)).bigglobe_remove(name);
 		}
@@ -207,20 +207,20 @@ public class NbtScriptEnvironment {
 	}
 
 	@SuppressWarnings("rawtypes")
-	public static NbtElement getElement(NbtElement element, int index) {
-		if (element instanceof AbstractNbtList list) {
+	public static Tag getElement(Tag element, int index) {
+		if (element instanceof CollectionTag list) {
 			if (index >= 0 && index < list.size()) {
-					return (NbtElement)(list.get(index));
+					return (Tag)(list.get(index));
 			}
 		}
 		return null;
 	}
 
-	public static NbtElement setElement(NbtElement element, int index, NbtElement value) {
+	public static Tag setElement(Tag element, int index, Tag value) {
 		if (value == null) {
 			throw new NullPointerException("Can't set index " + index + " on " + element + " to a null value");
 		}
-		if (element instanceof AbstractNbtList list) {
+		if (element instanceof CollectionTag list) {
 				//see how much easier everything was in old versions?
 				return list.set(index, value);
 		}
@@ -244,7 +244,7 @@ public class NbtScriptEnvironment {
 	public static class ListBuilderInsnTree implements InsnTree {
 
 		public static final MethodInfo
-			CONSTRUCT = MethodInfo.findConstructor(NbtList.class),
+			CONSTRUCT = MethodInfo.findConstructor(ListTag.class),
 			BUILD_LIST = MethodInfo.getMethod(ListBuilderInsnTree.class, "buildList");
 
 		public InsnTree[] values;
@@ -269,7 +269,7 @@ public class NbtScriptEnvironment {
 			return NBT_LIST_TYPE;
 		}
 
-		public static NbtList buildList(NbtList list, NbtElement element) {
+		public static ListTag buildList(ListTag list, Tag element) {
 			list.add(Objects.requireNonNull(element, "element"));
 			return list;
 		}
@@ -278,7 +278,7 @@ public class NbtScriptEnvironment {
 	public static class CompoundBuilderInsnTree implements InsnTree {
 
 		public static final MethodInfo
-			CONSTRUCT      = MethodInfo.findConstructor(NbtCompound.class),
+			CONSTRUCT      = MethodInfo.findConstructor(CompoundTag.class),
 			BUILD_COMPOUND = MethodInfo.getMethod(CompoundBuilderInsnTree.class, "buildCompound");
 
 		public NamedValue[] pairs;
@@ -304,7 +304,7 @@ public class NbtScriptEnvironment {
 			return NBT_COMPOUND_TYPE;
 		}
 
-		public static NbtCompound buildCompound(NbtCompound compound, String name, NbtElement element) {
+		public static CompoundTag buildCompound(CompoundTag compound, String name, Tag element) {
 			if (element != null) compound.put(name, element);
 			return compound;
 		}

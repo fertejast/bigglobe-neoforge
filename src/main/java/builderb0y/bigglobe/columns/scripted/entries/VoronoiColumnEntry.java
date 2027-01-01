@@ -3,16 +3,13 @@ package builderb0y.bigglobe.columns.scripted.entries;
 import java.lang.invoke.*;
 import java.lang.reflect.Modifier;
 import java.util.Map;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.decoders.DecodeContext;
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.autocodec.verifiers.VerifyContext;
 import builderb0y.autocodec.verifiers.VerifyException;
 import builderb0y.bigglobe.columns.scripted.*;
-import builderb0y.bigglobe.columns.scripted.VoronoiDataBase;
 import builderb0y.bigglobe.columns.scripted.compile.DataCompileContext;
 import builderb0y.bigglobe.columns.scripted.compile.VoronoiBaseCompileContext;
 import builderb0y.bigglobe.columns.scripted.compile.VoronoiImplCompileContext;
@@ -143,11 +140,11 @@ public class VoronoiColumnEntry extends AbstractColumnEntry {
 			voronoiBaseContext.mainClass.newMethod(ACC_PUBLIC | ACC_ABSTRACT, "get_" + entry.getKey(), context.root().getTypeContext(entry.getValue().type()).type(), entry.getValue().getterParameters());
 			voronoiBaseContext.mainClass.newMethod(ACC_PUBLIC | ACC_ABSTRACT, "set_" + entry.getKey(), TypeInfos.VOID, entry.getValue().setterParameters(context));
 		}
-		for (RegistryEntry<VoronoiSettings> voronoiEntry : voronoiManager.getOptionsFor(this)) {
+		for (Holder<VoronoiSettings> voronoiEntry : voronoiManager.getOptionsFor(this)) {
 			VoronoiImplCompileContext implContext = voronoiManager.getImplContextFor(voronoiEntry.value());
 			implContext.mainClass.newField(ACC_PUBLIC | ACC_STATIC | ACC_FINAL, "WEIGHT", TypeInfos.DOUBLE).node.value = voronoiEntry.value().weight();
 
-			for (Map.Entry<String, RegistryEntry<ColumnEntry>> export : voronoiEntry.value().exports().entrySet()) {
+			for (Map.Entry<String, Holder<ColumnEntry>> export : voronoiEntry.value().exports().entrySet()) {
 				AccessSchema schema = export.getValue().value().getAccessSchema();
 				MethodCompileContext getterDelegator = implContext.mainClass.newMethod(ACC_PUBLIC, "get_" + export.getKey(), implContext.root().getTypeContext(schema.type()).type(), schema.getterParameters());
 				LazyVarInfo self = new LazyVarInfo("this", getterDelegator.clazz.info);

@@ -4,72 +4,70 @@ import java.util.Collections;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameMode;
-import net.minecraft.world.TeleportTarget;
-import net.minecraft.world.World;
-
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import builderb0y.bigglobe.math.BigGlobeMath;
 
 
 public class EntityVersions {
 
-	public static World getWorld(Entity entity) {
-			return entity.getWorld();
+	public static Level getWorld(Entity entity) {
+			return entity.level();
 	}
 
-	public static ServerWorld getServerWorld(ServerPlayerEntity player) {
-			return player.getServerWorld();
+	public static ServerLevel getServerWorld(ServerPlayer player) {
+			return player.serverLevel();
 	}
 
 	@Environment(EnvType.CLIENT)
-	public static ClientWorld getClientWorld(ClientPlayerEntity player) {
-			return player.clientWorld;
+	public static ClientLevel getClientWorld(LocalPlayer player) {
+			return player.clientLevel;
 	}
 
-	public static MinecraftServer getServer(ServerPlayerEntity player) {
+	public static MinecraftServer getServer(ServerPlayer player) {
 			return player.getServer();
 	}
 
-	public static Vec3d getPos(Entity entity) {
-			return entity.getPos();
+	public static Vec3 getPos(Entity entity) {
+			return entity.position();
 	}
 
 	public static boolean isOnGround(Entity entity) {
-		return entity.isOnGround();
+		return entity.onGround();
 	}
 
-	public static ItemStack getAmmunition(PlayerEntity player, ItemStack weapon) {
-		return player.getProjectileType(weapon);
+	public static ItemStack getAmmunition(Player player, ItemStack weapon) {
+		return player.getProjectile(weapon);
 	}
 
-	public static double getBlockReachDistance(PlayerEntity player) {
-			return player.getAttributeValue(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+	public static double getBlockReachDistance(Player player) {
+			return player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
 	}
 
-	public static double getBlockReachDistanceSquared(PlayerEntity player) {
+	public static double getBlockReachDistanceSquared(Player player) {
 		return BigGlobeMath.squareD(getBlockReachDistance(player));
 	}
 
-	public static double getEntityReachDistance(PlayerEntity player) {
-			return player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
+	public static double getEntityReachDistance(Player player) {
+			return player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
 	}
 
-	public static double getEntityReachDistanceSquared(PlayerEntity player) {
+	public static double getEntityReachDistanceSquared(Player player) {
 		return BigGlobeMath.squareD(getEntityReachDistance(player));
 	}
 
@@ -77,55 +75,55 @@ public class EntityVersions {
 		entity.setPortalCooldown(cooldown);
 	}
 
-	public static Box getBoundingBox(EntityType<?> type, double x, double y, double z) {
-			return type.getSpawnBox(x, y, z);
+	public static AABB getBoundingBox(EntityType<?> type, double x, double y, double z) {
+			return type.getSpawnAABB(x, y, z);
 	}
 
-	public static ServerPlayerEntity teleport(ServerPlayerEntity player, ServerWorld destinationWorld, Vec3d position, Vec3d velocity, float yaw, float pitch) {
-			return (ServerPlayerEntity)(
-				player.teleportTo(
-					new TeleportTarget(
+	public static ServerPlayer teleport(ServerPlayer player, ServerLevel destinationWorld, Vec3 position, Vec3 velocity, float yaw, float pitch) {
+			return (ServerPlayer)(
+				player.changeDimension(
+					new DimensionTransition(
 						destinationWorld,
 						position,
 						velocity,
 						yaw,
 						pitch,
 						false,
-						TeleportTarget.NO_OP
+						DimensionTransition.DO_NOTHING
 					)
 				)
 			);
 	}
 
-	public static RegistryKey<World> getRespawnDimension(ServerPlayerEntity player) {
-			return player.getSpawnPointDimension();
+	public static ResourceKey<Level> getRespawnDimension(ServerPlayer player) {
+			return player.getRespawnDimension();
 	}
 
-	public static BlockPos getRespawnPosition(ServerPlayerEntity player) {
-			return player.getSpawnPointPosition();
+	public static BlockPos getRespawnPosition(ServerPlayer player) {
+			return player.getRespawnPosition();
 	}
 
-	public static boolean isRespawnForced(ServerPlayerEntity player) {
-			return player.isSpawnForced();
+	public static boolean isRespawnForced(ServerPlayer player) {
+			return player.isRespawnForced();
 	}
 
-	public static float getRespawnAngle(ServerPlayerEntity player) {
-			return player.getSpawnAngle();
+	public static float getRespawnAngle(ServerPlayer player) {
+			return player.getRespawnAngle();
 	}
 
 	public static double prevX(Entity entity) {
-		return entity. prevX ;
+		return entity. xo ;
 	}
 
 	public static double prevY(Entity entity) {
-		return entity. prevY ;
+		return entity. yo ;
 	}
 
 	public static double prevZ(Entity entity) {
-		return entity. prevZ ;
+		return entity. zo ;
 	}
 
-	public static GameMode getGameMode(ServerPlayerEntity player) {
-			return player.interactionManager.getGameMode();
+	public static GameType getGameMode(ServerPlayer player) {
+			return player.gameMode.getGameModeForPlayer();
 	}
 }

@@ -7,19 +7,17 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.entity.boss.dragon.EnderDragonFight;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
-import net.minecraft.world.dimension.DimensionOptions;
-
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 
-@Mixin(ServerWorld.class)
-public abstract class ServerWorld_SpawnEnderDragonInBigGlobeWorlds extends World {
+@Mixin(ServerLevel.class)
+public abstract class ServerWorld_SpawnEnderDragonInBigGlobeWorlds extends Level {
 
-	@Shadow private @Nullable EnderDragonFight enderDragonFight;
+	@Shadow private @Nullable EndDragonFight dragonFight;
 
 	public ServerWorld_SpawnEnderDragonInBigGlobeWorlds() {
 			super(null, null, null, null, null, false, false, 0L, 0);
@@ -29,13 +27,13 @@ public abstract class ServerWorld_SpawnEnderDragonInBigGlobeWorlds extends World
 	private void bigglobe_createEnderDragonFight(
 		CallbackInfo callback,
 		@Local(argsOnly = true) MinecraftServer server,
-		@Local(argsOnly = true) DimensionOptions dimensionOptions
+		@Local(argsOnly = true) LevelStem dimensionOptions
 	) {
-		if (this.enderDragonFight == null && dimensionOptions.chunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator && generator.end_overrides != null) {
-			this.enderDragonFight = new EnderDragonFight(
-				(ServerWorld)(Object)(this),
-				server.getSaveProperties().getGeneratorOptions().getSeed(),
-				server.getSaveProperties().getDragonFight()
+		if (this.dragonFight == null && dimensionOptions.generator() instanceof BigGlobeScriptedChunkGenerator generator && generator.end_overrides != null) {
+			this.dragonFight = new EndDragonFight(
+				(ServerLevel)(Object)(this),
+				server.getWorldData().worldGenOptions().seed(),
+				server.getWorldData().endDragonFightData()
 			);
 		}
 	}

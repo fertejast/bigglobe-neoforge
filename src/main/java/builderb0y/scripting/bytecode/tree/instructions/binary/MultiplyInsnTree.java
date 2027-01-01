@@ -1,7 +1,5 @@
 package builderb0y.scripting.bytecode.tree.instructions.binary;
 
-import net.minecraft.util.math.MathHelper;
-
 import builderb0y.scripting.bytecode.TypeInfo;
 import builderb0y.scripting.bytecode.tree.ConstantValue;
 import builderb0y.scripting.bytecode.tree.InsnTree;

@@ -2,12 +2,10 @@ package builderb0y.bigglobe.structures.placement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.world.gen.chunk.placement.StructurePlacement;
-import net.minecraft.world.gen.chunk.placement.StructurePlacementType;
-
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
@@ -20,7 +18,7 @@ public class BigGlobeStructurePlacementTypes {
 	public static <T extends StructurePlacement> StructurePlacementType<T> register(String name, Class<T> type) {
 			MapCodec<T> codec = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(type);
 		return Registry.register(
-			Registries.STRUCTURE_PLACEMENT,
+			BuiltInRegistries.STRUCTURE_PLACEMENT,
 			BigGlobeMod.modID(name),
 			new StructurePlacementType<T>() {
 

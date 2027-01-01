@@ -1,9 +1,7 @@
 package builderb0y.bigglobe.columns.scripted2.entries;
 
 import java.util.stream.Stream;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
 import builderb0y.autocodec.data.Data;
 import builderb0y.bigglobe.columns.scripted.classes.ConstantFormatException;
 import builderb0y.bigglobe.columns.scripted.dependencies.DependencyView;
@@ -58,7 +56,7 @@ public class ConstantColumnEntry extends ColumnEntry {
 	}
 
 	@Override
-	public Stream<? extends RegistryEntry<? extends DependencyView>> streamDirectDependencies(RegistryEntry<? extends DependencyView> self, WorldTraits traits) {
+	public Stream<? extends Holder<? extends DependencyView>> streamDirectDependencies(Holder<? extends DependencyView> self, WorldTraits traits) {
 		return Stream.empty();
 	}
 }

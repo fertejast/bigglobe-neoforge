@@ -14,15 +14,11 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.server.level.ServerPlayer;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.networking.packets.*;
 import builderb0y.bigglobe.versions.EntityVersions;
@@ -35,7 +31,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 		ServerPlayNetworking.PlayPayloadHandler<BigGlobePayload>
 {
 
-	public static final Identifier NETWORK_ID = BigGlobeMod.modID("network");
+	public static final ResourceLocation NETWORK_ID = BigGlobeMod.modID("network");
 	public static final Logger LOGGER = LoggerFactory.getLogger(BigGlobeMod.MODNAME + "/Network");
 	public static final BigGlobeNetwork INSTANCE = new BigGlobeNetwork();
 
@@ -105,8 +101,8 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 	@Environment(EnvType.CLIENT)
 	public <T> void doReceive(
-		MinecraftClient client,
-		PacketByteBuf buffer,
+		Minecraft client,
+		FriendlyByteBuf buffer,
 		PacketSender responseSender,
 		S2CPlayPacketHandler<T> handler
 	) {
@@ -115,19 +111,19 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 	public <T> void doReceive(
 		MinecraftServer server,
-		ServerPlayerEntity player,
-		PacketByteBuf buffer,
+		ServerPlayer player,
+		FriendlyByteBuf buffer,
 		PacketSender responseSender,
 		C2SPlayPacketHandler<T> handler
 	) {
 			handler.process(player, handler.decode(player, buffer), responseSender);
 	}
 
-	public void sendToPlayer(ServerPlayerEntity player, PacketByteBuf buffer) {
+	public void sendToPlayer(ServerPlayer player, FriendlyByteBuf buffer) {
 		ServerPlayNetworking.send(player,  new BigGlobePayload(buffer) );
 	}
 
-	public void sendToServer(PacketByteBuf buffer) {
+	public void sendToServer(FriendlyByteBuf buffer) {
 		ClientPlayNetworking.send( new BigGlobePayload(buffer) );
 	}
 

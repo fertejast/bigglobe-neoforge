@@ -1,10 +1,9 @@
 package builderb0y.bigglobe.structures;
 
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.world.gen.structure.Structure;
-
 import builderb0y.bigglobe.BigGlobeMod;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class BigGlobeStructureTags {
 
@@ -21,6 +20,6 @@ public class BigGlobeStructureTags {
 		UNDERGROUND_POCKETS   = of("underground_pockets");
 
 	public static TagKey<Structure> of(String name) {
-		return TagKey.of(RegistryKeys.STRUCTURE, BigGlobeMod.modID(name));
+		return TagKey.create(Registries.STRUCTURE, BigGlobeMod.modID(name));
 	}
 }

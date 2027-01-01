@@ -4,12 +4,9 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
 import java.util.Map;
-
+import net.minecraft.resources.ResourceLocation;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import org.objectweb.asm.Type;
-
-import net.minecraft.util.Identifier;
-
 import builderb0y.bigglobe.columns.scripted.ScriptedColumn;
 import builderb0y.bigglobe.columns.scripted2.entries.ColumnEntry;
 import builderb0y.scripting.bytecode.*;
@@ -104,7 +101,7 @@ public class ColumnCompileContext {
 		loader.recursiveAddClasses(this.clazz, ColumnEntryRegistry.CLASS_DUMP_DIRECTORY, null);
 	}
 
-	public static String internalName(Identifier selfID, int uniquifier) {
+	public static String internalName(ResourceLocation selfID, int uniquifier) {
 		StringBuilder builder = (
 			new StringBuilder(selfID.getNamespace().length() + selfID.getPath().length() + 16)
 			.append(selfID.getNamespace())

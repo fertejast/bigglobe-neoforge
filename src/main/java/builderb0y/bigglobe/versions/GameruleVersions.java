@@ -1,32 +1,29 @@
 package builderb0y.bigglobe.versions;
 
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
-
 import builderb0y.bigglobe.gamerules.BigGlobeGameRules;
-
-	import net.minecraft.world.GameRules;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 
 public class GameruleVersions {
 
 
-		public static boolean entityDrops(World world) {
-			return world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS);
+		public static boolean entityDrops(Level world) {
+			return world.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS);
 		}
 
-		public static boolean tileDrops(World world) {
-			return world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS);
+		public static boolean tileDrops(Level world) {
+			return world.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS);
 		}
 
-		public static boolean soulLavaSourceConversion(World world) {
+		public static boolean soulLavaSourceConversion(Level world) {
 			return world.getGameRules().getBoolean(BigGlobeGameRules.SOUL_LAVA_SOURCE_CONVERSION);
 		}
 
-		public static double daylightCycleSpeed(World world) {
-			return world.getGameRules().get(BigGlobeGameRules.DAYLIGHT_CYCLE_SPEED).get();
+		public static double daylightCycleSpeed(Level world) {
+			return world.getGameRules().getRule(BigGlobeGameRules.DAYLIGHT_CYCLE_SPEED).get();
 		}
 
-		public static boolean dangerousRapids(World world) {
+		public static boolean dangerousRapids(Level world) {
 			return world.getGameRules().getBoolean(BigGlobeGameRules.DANGEROUS_RAPIDS);
 		}
 

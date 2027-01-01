@@ -2,21 +2,18 @@ package builderb0y.bigglobe.features;
 
 import java.util.*;
 import java.util.random.RandomGenerator;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.FeatureConfig;
-import net.minecraft.world.gen.feature.util.FeatureContext;
-
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.annotations.Wrapper;
 import builderb0y.bigglobe.blocks.BlockStates;
@@ -66,14 +63,14 @@ public class ArtificialTreeFeature extends Feature<ArtificialTreeFeature.Config>
 	}
 
 	@Override
-	public boolean generate(FeatureContext<Config> context) {
-		if (!(context.getGenerator() instanceof BigGlobeScriptedChunkGenerator generator)) return false;
-		StructureWorldAccess world = context.getWorld();
-		Config config = context.getConfig();
-		IRandomList<RegistryEntry<Block>> saplingBlocks = config.palette.value().saplingBlocks();
-		BlockPos origin = context.getOrigin();
-		if (!saplingBlocks.contains(world.getBlockState(origin).getRegistryEntry())) return false;
-		Permuter permuter = Permuter.from(context.getRandom());
+	public boolean place(FeaturePlaceContext<Config> context) {
+		if (!(context.chunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator)) return false;
+		WorldGenLevel world = context.level();
+		Config config = context.config();
+		IRandomList<Holder<Block>> saplingBlocks = config.palette.value().saplingBlocks();
+		BlockPos origin = context.origin();
+		if (!saplingBlocks.contains(world.getBlockState(origin).getBlockHolder())) return false;
+		Permuter permuter = Permuter.from(context.random());
 		ScriptedColumn column = generator.newColumn(world, origin.getX(), origin.getZ(), ColumnUsage.GENERIC.normalHints());
 		int maxSaplingCount = config.max_saplings != null ? config.max_saplings.get(column, permuter, origin.getY()) : 64;
 		if (maxSaplingCount <= 0) return false;
@@ -87,8 +84,8 @@ public class ArtificialTreeFeature extends Feature<ArtificialTreeFeature.Config>
 		outer:
 		for (BlockPos pos; (pos = toCheck.pollFirst()) != null;) {
 			for (Direction direction : Directions.HORIZONTAL) {
-				BlockPos offset = pos.offset(direction);
-				if (blockQueue.getBlockStateOrNull(offset) == null && saplingBlocks.contains(world.getBlockState(offset).getRegistryEntry())) {
+				BlockPos offset = pos.relative(direction);
+				if (blockQueue.getBlockStateOrNull(offset) == null && saplingBlocks.contains(world.getBlockState(offset).getBlockHolder())) {
 					blockQueue.queueBlock(offset, BlockStates.AIR);
 					centerX += offset.getX();
 					centerZ += offset.getZ();
@@ -143,7 +140,7 @@ public class ArtificialTreeFeature extends Feature<ArtificialTreeFeature.Config>
 	}
 
 	public static record Config(
-		RegistryEntry<WoodPalette> palette,
+		Holder<WoodPalette> palette,
 		BlockState2ObjectMap<BlockState> ground_replacements,
 		TreeHeightScript.Holder height,
 		TrunkFactory trunk,
@@ -151,7 +148,7 @@ public class ArtificialTreeFeature extends Feature<ArtificialTreeFeature.Config>
 		@VerifyNullable Decorations decorations,
 		ColumnRandomYToIntScript.@VerifyNullable Holder max_saplings
 	)
-	implements FeatureConfig {}
+	implements FeatureConfiguration {}
 
 	public static record Branches(
 		RandomSource start_frac_y,

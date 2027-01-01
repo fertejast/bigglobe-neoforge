@@ -1,14 +1,12 @@
 package builderb0y.bigglobe.rendering.lods;
 
 import org.lwjgl.opengl.*;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.AbstractTexture;
-import net.minecraft.client.texture.SpriteAtlasTexture;
-
 import builderb0y.bigglobe.rendering.GLException;
 import builderb0y.bigglobe.rendering.Shader;
 import builderb0y.bigglobe.versions.RenderVersions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 
 import static org.lwjgl.opengl.GL32C.*;
 
@@ -20,7 +18,7 @@ public class VanillaLodShader extends Shader {
 	public void bindTextures() {
 		glActiveTexture(GL_TEXTURE0);
 		GLException.check();
-		AbstractTexture texture = MinecraftClient.getInstance().getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+		AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
 		glBindTexture(GL_TEXTURE_2D, RenderVersions.glID(texture));
 		GLException.check();
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR);
@@ -30,7 +28,7 @@ public class VanillaLodShader extends Shader {
 
 		glActiveTexture(GL_TEXTURE2);
 		GLException.check();
-		glBindTexture(GL_TEXTURE_2D, RenderVersions.glID(MinecraftClient.getInstance().gameRenderer.getLightmapTextureManager()));
+		glBindTexture(GL_TEXTURE_2D, RenderVersions.glID(Minecraft.getInstance().gameRenderer.lightTexture()));
 		GLException.check();
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		GLException.check();

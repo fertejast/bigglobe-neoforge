@@ -2,9 +2,7 @@ package builderb0y.bigglobe.scripting.environments;
 
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
-
-import net.minecraft.item.Item;
-
+import net.minecraft.world.item.Item;
 import builderb0y.bigglobe.scripting.wrappers.ItemStackWrapper;
 import builderb0y.bigglobe.scripting.wrappers.ItemWrapper;
 import builderb0y.bigglobe.scripting.wrappers.tags.ItemTag;

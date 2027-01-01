@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.*;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -21,10 +20,8 @@ import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.objects.*;
 import net.fabricmc.loader.api.FabricLoader;
-
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import builderb0y.autocodec.util.HashStrategies;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.columns.scripted.entries.ColumnEntry;
@@ -36,15 +33,15 @@ import builderb0y.bigglobe.util.UnregisteredObjectException;
 
 public class DependencyDepthSorter {
 
-	public static final Hash.Strategy<RegistryEntry<?>> REGISTRY_ENTRY_STRATEGY = HashStrategies.map(HashStrategies.identityStrategy(), UnregisteredObjectException::getKey);
+	public static final Hash.Strategy<Holder<?>> REGISTRY_ENTRY_STRATEGY = HashStrategies.map(HashStrategies.identityStrategy(), UnregisteredObjectException::getKey);
 	public static final Object2ObjectLinkedOpenHashMap<String, CompletableFuture<Void>> saveTasks = new Object2ObjectLinkedOpenHashMap<>();
 	public static final String GRAPH_DIRECTORY_NAME = "bigglobe_dependency_graphs";
 	public static final Path GRAPH_DIRECTORY_PATH = FabricLoader.getInstance().getGameDir().resolve(GRAPH_DIRECTORY_NAME);
 	public static final File GRAPH_DIRECTORY_FILE = GRAPH_DIRECTORY_PATH.toFile();
 
 	public final WorldTraits traits;
-	public final List<List<RegistryEntry<? extends DependencyView>>> results = new ArrayList<>(16);
-	public final Object2IntOpenCustomHashMap<RegistryEntry<? extends DependencyView>> cache = new Object2IntOpenCustomHashMap<>(256, REGISTRY_ENTRY_STRATEGY);
+	public final List<List<Holder<? extends DependencyView>>> results = new ArrayList<>(16);
+	public final Object2IntOpenCustomHashMap<Holder<? extends DependencyView>> cache = new Object2IntOpenCustomHashMap<>(256, REGISTRY_ENTRY_STRATEGY);
 	{ this.cache.defaultReturnValue(-1); }
 
 	public static void start(WorldTraits traits, BetterRegistry<ColumnEntry> columns, String name) {
@@ -69,7 +66,7 @@ public class DependencyDepthSorter {
 		this.traits = traits;
 	}
 
-	public int recursiveComputeDepth(RegistryEntry<? extends DependencyView> entry) {
+	public int recursiveComputeDepth(Holder<? extends DependencyView> entry) {
 		int depth = this.cache.getInt(entry);
 		if (depth < 0) {
 			OptionalInt optional = (
@@ -87,9 +84,9 @@ public class DependencyDepthSorter {
 		return depth;
 	}
 
-	public static Stream<? extends RegistryEntry<? extends DependencyView>> skipNonColumnEntries(Stream<? extends RegistryEntry<? extends DependencyView>> stream, WorldTraits traits) {
+	public static Stream<? extends Holder<? extends DependencyView>> skipNonColumnEntries(Stream<? extends Holder<? extends DependencyView>> stream, WorldTraits traits) {
 		return stream.flatMap(
-			(RegistryEntry<? extends DependencyView> element) -> (
+			(Holder<? extends DependencyView> element) -> (
 				element.value() instanceof ColumnEntry
 				? Stream.of(element)
 				: skipNonColumnEntries(element.value().streamDirectDependencies(element, traits), traits)
@@ -135,7 +132,7 @@ public class DependencyDepthSorter {
 		out.println("digraph bigglobe_column_values {");
 		out.println("\trankdir=\"RL\"");
 		SubGraph root = new SubGraph();
-		for (RegistryEntry<? extends DependencyView> entry : this.cache.keySet()) {
+		for (Holder<? extends DependencyView> entry : this.cache.keySet()) {
 			String identifier = keyToString(UnregisteredObjectException.getKey(entry));
 			SubGraph graph = root;
 			String[] split = identifier.split("[/:]");
@@ -150,11 +147,11 @@ public class DependencyDepthSorter {
 		.keySet()
 		.stream()
 		.sorted(Comparator.comparing(UnregisteredObjectException::getID))
-		.forEachOrdered((RegistryEntry<? extends DependencyView> entry) -> {
+		.forEachOrdered((Holder<? extends DependencyView> entry) -> {
 			String dependencyString = (
 				skipNonColumnEntries(entry.value().streamDirectDependencies(entry, this.traits), this.traits)
 				.map(UnregisteredObjectException::getKey)
-				.sorted(Comparator.comparing(RegistryKey::getValue))
+				.sorted(Comparator.comparing(ResourceKey::getValue))
 				.map(DependencyDepthSorter::keyToString)
 				.map((String id) -> '"' + id + '"')
 				.collect(Collectors.joining(" "))
@@ -167,8 +164,8 @@ public class DependencyDepthSorter {
 		return writer.toString();
 	}
 
-	public static String keyToString(RegistryKey<?> key) {
-		return key.getRegistry() + ":" + key.getValue();
+	public static String keyToString(ResourceKey<?> key) {
+		return key.registry() + ":" + key.location();
 	}
 
 	public static class SubGraph extends HashMap<String, SubGraph> {
@@ -208,7 +205,7 @@ public class DependencyDepthSorter {
 			VERTICAL_SPACING = 32,
 			RECTANGLE_CURVE = 16;
 
-		public Map<RegistryEntry<? extends DependencyView>, Cell> cellLookup;
+		public Map<Holder<? extends DependencyView>, Cell> cellLookup;
 		public List<Column> columns;
 		public Font font;
 		public FontRenderContext fontRenderContext;
@@ -228,7 +225,7 @@ public class DependencyDepthSorter {
 				Column column = new Column(this, columnIndex, columnPosition);
 				this.columns.add(column);
 				int columnWidth = 0;
-				for (RegistryEntry<? extends DependencyView> entry : sorter.results.get(columnIndex)) {
+				for (Holder<? extends DependencyView> entry : sorter.results.get(columnIndex)) {
 					Cell cell = new Cell(column, UnregisteredObjectException.getID(entry).toString(), columnIndex);
 					this.cellLookup.put(entry, cell);
 					this.addCell(cell);
@@ -255,9 +252,9 @@ public class DependencyDepthSorter {
 		}
 
 		public void link(WorldTraits traits) {
-			for (Map.Entry<RegistryEntry<? extends DependencyView>, Cell> dependant : this.cellLookup.entrySet()) {
+			for (Map.Entry<Holder<? extends DependencyView>, Cell> dependant : this.cellLookup.entrySet()) {
 				skipNonColumnEntries(dependant.getKey().value().streamDirectDependencies(dependant.getKey(), traits), traits)
-				.forEach((RegistryEntry<? extends DependencyView> dependency) -> {
+				.forEach((Holder<? extends DependencyView> dependency) -> {
 					Cell left = this.cellLookup.get(dependency);
 					dependant.getValue().leftCells.add(left);
 					left.rightCells.add(dependant.getValue());
