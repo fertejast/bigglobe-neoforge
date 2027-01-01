@@ -64,33 +64,17 @@ public class DelayedGenerationBlockEntity extends BlockEntity {
 		.begin("oldBlockData").fieldAccessor("oldBlockData", false).codec(NbtCompound.CODEC).add()
 	);
 
-	#if MC_VERSION >= MC_1_21_6
 
 		@Override
-		public void readData(net.minecraft.storage.ReadView view) {
-			super.readData(view);
-			DATA_HELPER.read(this, view);
-		}
-
-		@Override
-		public void writeData(net.minecraft.storage.WriteView view) {
-			super.writeData(view);
-			DATA_HELPER.write(this, view);
-		}
-
-	#else
-
-		@Override
-		public void readNbt(NbtCompound nbt #if MC_VERSION >= MC_1_20_5 , RegistryWrapper.WrapperLookup wrapperLookup #endif) {
-			super.readNbt(nbt #if MC_VERSION >= MC_1_20_5 , wrapperLookup #endif);
+		public void readNbt(NbtCompound nbt  , RegistryWrapper.WrapperLookup wrapperLookup ) {
+			super.readNbt(nbt  , wrapperLookup );
 			DATA_HELPER.read(this, nbt);
 		}
 
 		@Override
-		public void writeNbt(NbtCompound nbt #if MC_VERSION >= MC_1_20_5 , RegistryWrapper.WrapperLookup wrapperLookup #endif) {
-			super.writeNbt(nbt #if MC_VERSION >= MC_1_20_5 , wrapperLookup #endif);
+		public void writeNbt(NbtCompound nbt  , RegistryWrapper.WrapperLookup wrapperLookup ) {
+			super.writeNbt(nbt  , wrapperLookup );
 			DATA_HELPER.write(this, nbt);
 		}
 
-	#endif
 }

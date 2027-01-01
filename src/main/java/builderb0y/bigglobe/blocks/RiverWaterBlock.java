@@ -42,7 +42,6 @@ import builderb0y.bigglobe.versions.GameruleVersions;
 @AddPseudoField("fluid")
 public class RiverWaterBlock extends FluidBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<RiverWaterBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(RiverWaterBlock.class);
 
 		@Override
@@ -50,7 +49,6 @@ public class RiverWaterBlock extends FluidBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public RiverWaterBlock(RegistryEntry<Fluid> fluid, Settings settings) {
 		super((FlowableFluid)(fluid.value()), settings);
@@ -79,19 +77,19 @@ public class RiverWaterBlock extends FluidBlock {
 		World world,
 		BlockPos pos,
 		Entity entity
-		#if MC_VERSION >= MC_1_21_5 , net.minecraft.entity.EntityCollisionHandler handler #endif
-		#if MC_VERSION >= MC_1_21_9 , boolean movingFastOrBlockPosIsInsideDestinationBox #endif
+
+
 	) {
 		super.onEntityCollision(
 			state,
 			world,
 			pos,
 			entity
-			#if MC_VERSION >= MC_1_21_5 , handler #endif
-			#if MC_VERSION >= MC_1_21_9 , movingFastOrBlockPosIsInsideDestinationBox #endif
+
+
 		);
 		if (
-			#if MC_VERSION >= MC_1_21_9 movingFastOrBlockPosIsInsideDestinationBox && #endif
+
 			this.isDangerous(world) &&
 			!(
 				entity instanceof PlayerEntity player &&
@@ -171,29 +169,18 @@ public class RiverWaterBlock extends FluidBlock {
 
 	@Override
 	public BlockState getStateForNeighborUpdate(
-		#if MC_VERSION >= MC_1_21_2
-			BlockState state,
-			WorldView world,
-			net.minecraft.world.tick.ScheduledTickView tickView,
-			BlockPos pos,
-			Direction direction,
-			BlockPos neighborPos,
-			BlockState neighborState,
-			Random random
-		#else
 			BlockState state,
 			Direction direction,
 			BlockState neighborState,
 			WorldAccess world,
 			BlockPos pos,
 			BlockPos neighborPos
-		#endif
 	) {
 		return state;
 	}
 
 	@Override
-	public ItemStack tryDrainFluid(#if MC_VERSION >= MC_1_21_5 @Nullable LivingEntity drainer, #elif MC_VERSION >= MC_1_20_2 @Nullable PlayerEntity player, #endif WorldAccess world, BlockPos pos, BlockState state) {
+	public ItemStack tryDrainFluid( @Nullable PlayerEntity player,  WorldAccess world, BlockPos pos, BlockState state) {
 		//don't set block to air.
 		return state.get(LEVEL) == 0 ? new ItemStack(this.fluid.getBucketItem()) : ItemStack.EMPTY;
 	}

@@ -20,7 +20,6 @@ which results in a lot of unnecessary geometry being rendered.
 */
 public class HiddenLavaBlock extends Block {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<HiddenLavaBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(HiddenLavaBlock.class);
 
 		@Override
@@ -28,7 +27,6 @@ public class HiddenLavaBlock extends Block {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public HiddenLavaBlock(Settings settings) {
 		super(settings);
@@ -38,24 +36,13 @@ public class HiddenLavaBlock extends Block {
 	@Deprecated
 	@SuppressWarnings("deprecation")
 	public BlockState getStateForNeighborUpdate(
-		#if MC_VERSION >= MC_1_21_2
-			BlockState state,
-			WorldView world,
-			net.minecraft.world.tick.ScheduledTickView tickView,
-			BlockPos pos,
-			Direction direction,
-			BlockPos neighborPos,
-			BlockState neighborState,
-			Random random
-		#else
 			BlockState state,
 			Direction direction,
 			BlockState neighborState,
 			WorldAccess world,
 			BlockPos pos,
 			BlockPos neighborPos
-		#endif
 	) {
-		return Block.isShapeFullCube(neighborState.getCullingShape(#if MC_VERSION < MC_1_21_2 world, pos #endif)) ? state : BlockStates.LAVA;
+		return Block.isShapeFullCube(neighborState.getCullingShape( world, pos )) ? state : BlockStates.LAVA;
 	}
 }

@@ -176,7 +176,7 @@ public class CoordinatorScriptEnvironment {
 				double newX = pos.getX() + offsetX;
 				double newY = pos.getY() + offsetY;
 				double newZ = pos.getZ() + offsetZ;
-				Entity entity = entityType.create(world #if MC_VERSION >= MC_1_21_2 , SpawnReason.CHUNK_GENERATION #endif);
+				Entity entity = entityType.create(world );
 				if (entity != null) {
 					entity.refreshPositionAndAngles(newX, newY, newZ, entity.getYaw(), entity.getPitch());
 					return entity;
@@ -203,7 +203,7 @@ public class CoordinatorScriptEnvironment {
 				double newX = pos.getX() + offsetX;
 				double newY = pos.getY() + offsetY;
 				double newZ = pos.getZ() + offsetZ;
-				return EntityType.loadEntityWithPassengers(copy, world, #if MC_VERSION >= MC_1_21_2 SpawnReason.CHUNK_GENERATION, #endif (Entity entity) -> {
+				return EntityType.loadEntityWithPassengers(copy, world,  (Entity entity) -> {
 					entity.refreshPositionAndAngles(newX, newY, newZ, entity.getYaw(), entity.getPitch());
 					return entity;
 				});

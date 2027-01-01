@@ -24,7 +24,6 @@ import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 @AddPseudoField("fluid")
 public class SoulLavaBlock extends FluidBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<SoulLavaBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(SoulLavaBlock.class);
 
 		@Override
@@ -32,7 +31,6 @@ public class SoulLavaBlock extends FluidBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public SoulLavaBlock(RegistryEntry<Fluid> fluid, Settings settings) {
 		super((FlowableFluid)(fluid.value()), settings);
@@ -49,11 +47,7 @@ public class SoulLavaBlock extends FluidBlock {
 		World world,
 		BlockPos pos,
 		Block sourceBlock,
-		#if MC_VERSION >= MC_1_21_2
-			@Nullable net.minecraft.world.block.WireOrientation wireOrientation,
-		#else
 			BlockPos sourcePos,
-		#endif
 		boolean moved
 	) {
 		if (this.checkNeighborFluids(world, pos, state)) {
@@ -86,7 +80,7 @@ public class SoulLavaBlock extends FluidBlock {
 	}
 
 	@Override
-	public boolean canPathfindThrough(BlockState state, #if MC_VERSION < MC_1_20_5 BlockView world, BlockPos pos, #endif NavigationType type) {
+	public boolean canPathfindThrough(BlockState state,  NavigationType type) {
 		return false;
 	}
 }

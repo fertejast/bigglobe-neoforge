@@ -29,11 +29,7 @@ public class WorldGenProperties_LogLevelType {
 
 	@Inject(method = "createDimensionsRegistryHolder", at = @At(value = "INVOKE", target = "Lnet/minecraft/registry/entry/RegistryEntry;value()Ljava/lang/Object;"))
 	private void bigglobe_logLevelType(
-		#if MC_VERSION >= MC_1_21_3
-			WrapperLookup registries,
-		#else
 			DynamicRegistryManager registries,
-		#endif
 		CallbackInfoReturnable<DimensionOptionsRegistryHolder> callback,
 		@Local(index = 4) RegistryEntry<WorldPreset> preset
 	) {

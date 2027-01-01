@@ -18,27 +18,6 @@ import builderb0y.bigglobe.versions.IdentifierVersions;
 @Mixin(Items.class)
 public class Items_PlaceableSticks {
 
-	#if MC_VERSION >= MC_1_21_3
-
-		@Redirect(
-			method = "<clinit>",
-			at     = @At(
-				value  = "INVOKE",
-				target = "Lnet/minecraft/item/Items;register(Ljava/lang/String;)Lnet/minecraft/item/Item;"
-			),
-			slice = @Slice(
-				from = @At(value = "CONSTANT", args   = "stringValue=stick"),
-				to   = @At(value = "FIELD",    target = "Lnet/minecraft/item/Items;STICK:Lnet/minecraft/item/Item;", opcode = Opcodes.PUTSTATIC)
-			)
-		)
-		private static Item bigglobe_makeSticksPlaceable(String name) {
-			return Items.register(
-				RegistryKey.of(RegistryKeys.ITEM, IdentifierVersions.vanilla(name)),
-				(Item.Settings settings) -> new BlockItem(VanillaBlocks.STICK, settings)
-			);
-		}
-
-	#else
 
 		@Redirect(
 			method = "<clinit>",
@@ -55,5 +34,4 @@ public class Items_PlaceableSticks {
 			return new BlockItem(VanillaBlocks.STICK, settings);
 		}
 
-	#endif
 }

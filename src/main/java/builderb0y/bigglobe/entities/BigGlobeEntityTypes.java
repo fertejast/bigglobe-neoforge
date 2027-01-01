@@ -104,17 +104,11 @@ public class BigGlobeEntityTypes {
 				spawnableFarFromPlayer,
 				canSpawnInside,
 				dimensions,
-				#if MC_VERSION >= MC_1_20_5
 					1.0F,
-				#endif
 				maxTrackDistance,
 				trackTickInterval,
-				#if MC_VERSION >= MC_1_21_2
-					Util.createTranslationKey("entity", BigGlobeMod.modID(name)),
-					Optional.empty(),
-				#endif
 				FeatureSet.empty()
-				#if MC_VERSION >= MC_1_21_9 , true #endif
+
 			)
 		);
 	}

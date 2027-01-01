@@ -18,7 +18,6 @@ import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
 public class DelayedGenerationBlock extends Block implements BlockEntityProvider {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<DelayedGenerationBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(DelayedGenerationBlock.class);
 
 		@Override
@@ -26,7 +25,6 @@ public class DelayedGenerationBlock extends Block implements BlockEntityProvider
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public DelayedGenerationBlock(Settings settings) {
 		super(settings);

@@ -40,11 +40,7 @@ public class CompactVertexConsumer extends VersionedVertexConsumer {
 
 	@Override
 	public void handleColor(int argb) {
-		#if MC_VERSION >= MC_1_21_2
-			this.handleColor(ColorHelper.getRed(argb), ColorHelper.getGreen(argb), ColorHelper.getBlue(argb), ColorHelper.getAlpha(argb));
-		#else
 			this.handleColor(ColorHelper.Argb.getRed(argb), ColorHelper.Argb.getGreen(argb), ColorHelper.Argb.getBlue(argb), ColorHelper.Argb.getAlpha(argb));
-		#endif
 	}
 
 	@Override

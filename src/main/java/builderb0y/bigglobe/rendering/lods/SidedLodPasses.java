@@ -69,21 +69,12 @@ implements SafeCloseable {
 			);
 		}
 
-		#if MC_VERSION >= MC_1_21_6
-
-			@Override
-			public VertexConsumer getBuffer(net.minecraft.client.render.BlockRenderLayer layer) {
-				return layer.isTranslucent() ? this.translucent : this.opaque;
-			}
-
-		#else
 
 			@Override
 			public VertexConsumer getBuffer(RenderLayer layer) {
 				return RenderVersions.isTranslucent(layer) ? this.translucent : this.opaque;
 			}
 
-		#endif
 
 
 		public SidedLodPasses build(VertexHeap heap) {

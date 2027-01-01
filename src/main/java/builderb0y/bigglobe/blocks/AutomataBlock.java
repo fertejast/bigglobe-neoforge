@@ -24,7 +24,6 @@ import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
 public class AutomataBlock extends Block {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<AutomataBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(AutomataBlock.class);
 
 		@Override
@@ -32,7 +31,6 @@ public class AutomataBlock extends Block {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public static final WeakHashMap<BlockView, Long2LongOpenHashMap> BURNOUT_MAP = new WeakHashMap<>();
 
@@ -53,21 +51,12 @@ public class AutomataBlock extends Block {
 
 	@Override
 	public void neighborUpdate(
-		#if MC_VERSION >= MC_1_21_3
-			BlockState state,
-			World world,
-			BlockPos pos,
-			Block sourceBlock,
-			@Nullable net.minecraft.world.block.WireOrientation wireOrientation,
-			boolean notify
-		#else
 			BlockState state,
 			World world,
 			BlockPos pos,
 			Block sourceBlock,
 			BlockPos sourcePos,
 			boolean notify
-		#endif
 	) {
 		if (
 			state == this.empty &&
@@ -87,7 +76,7 @@ public class AutomataBlock extends Block {
 	}
 
 	@Override
-	public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, #if MC_VERSION >= MC_1_21_5 double #else float #endif fallDistance) {
+	public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity,  float  fallDistance) {
 		super.onLandedUpon(world, state, pos, entity, fallDistance);
 		if (this.natural && world instanceof ServerWorld serverWorld && !entity.bypassesLandingEffects()) {
 			this.activate(serverWorld, pos, new BlockPos.Mutable());
@@ -147,17 +136,15 @@ public class AutomataBlock extends Block {
 	@Override
 	public void onStateReplaced(
 		BlockState state,
-		#if MC_VERSION >= MC_1_21_5 ServerWorld #else World #endif world,
+ World  world,
 		BlockPos pos,
-		#if MC_VERSION < MC_1_21_5 BlockState newState, #endif
+ BlockState newState, 
 		boolean moved
 	) {
-		super.onStateReplaced(state, world, pos, #if MC_VERSION < MC_1_21_5 newState, #endif moved);
+		super.onStateReplaced(state, world, pos,  newState,  moved);
 		if (
 			this.natural
-			#if MC_VERSION < MC_1_21_5
 				&& !newState.isOf(this)
-			#endif
 		) {
 			Long2LongOpenHashMap worldMap = BURNOUT_MAP.get(world);
 			if (worldMap != null) worldMap.remove(pos.asLong());

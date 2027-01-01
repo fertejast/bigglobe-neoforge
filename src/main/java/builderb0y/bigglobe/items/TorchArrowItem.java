@@ -23,7 +23,6 @@ public class TorchArrowItem extends ArrowItem {
 		super(settings);
 	}
 
-	#if MC_VERSION >= MC_1_21_0
 
 		@Override
 		public PersistentProjectileEntity createArrow(World world, ItemStack stack, LivingEntity shooter, @Nullable ItemStack shotFrom) {
@@ -36,11 +35,4 @@ public class TorchArrowItem extends ArrowItem {
 			arrowEntity.pickupType = PickupPermission.ALLOWED;
 			return arrowEntity;
 		}
-	#else
-
-		@Override
-		public PersistentProjectileEntity createArrow(World world, ItemStack stack, LivingEntity shooter) {
-			return new TorchArrowEntity(BigGlobeEntityTypes.TORCH_ARROW, world, shooter);
-		}
-	#endif
 }

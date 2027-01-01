@@ -16,26 +16,14 @@ public class BlockStateVersions {
 	}
 
 	public static boolean isOpaqueFullCube(BlockState state, BlockView world, BlockPos pos) {
-		#if MC_VERSION >= MC_1_21_2
-			return state.isOpaqueFullCube();
-		#else
 			return state.isOpaqueFullCube(world, pos);
-		#endif
 	}
 
 	public static int getOpacity(BlockState state, BlockView world, BlockPos pos) {
-		#if MC_VERSION >= MC_1_21_2
-			return state.getOpacity();
-		#else
 			return state.getOpacity(world, pos);
-		#endif
 	}
 
 	public static VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
-		#if MC_VERSION >= MC_1_21_2
-			return state.getCullingShape();
-		#else
 			return state.getCullingShape(world, pos);
-		#endif
 	}
 }

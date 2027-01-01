@@ -32,11 +32,7 @@ public class StringEntityRenderer extends BigGlobeEntityRenderer<StringEntity, S
 
 	@Override
 	public RenderLayer getRenderLayer() {
-		#if MC_VERSION >= MC_1_21_11
-			return RenderLayers.entitySolid(TEXTURE);
-		#else
 			return RenderLayer.getEntitySolid(TEXTURE);
-		#endif
 	}
 
 	@Override
@@ -69,8 +65,8 @@ public class StringEntityRenderer extends BigGlobeEntityRenderer<StringEntity, S
 				.texture(u, v)
 				.overlay(OverlayTexture.DEFAULT_UV)
 				.light(lightLevel)
-				.normal(matrix #if MC_VERSION < MC_1_20_5 .getNormalMatrix() #endif, (float)(normal.x * normalMultiplier), (float)(normal.y * normalMultiplier), (float)(normal.z * normalMultiplier))
-				#if MC_VERSION < MC_1_21_0 .next() #endif
+				.normal(matrix , (float)(normal.x * normalMultiplier), (float)(normal.y * normalMultiplier), (float)(normal.z * normalMultiplier))
+
 				;
 				return this;
 			}
@@ -210,21 +206,12 @@ public class StringEntityRenderer extends BigGlobeEntityRenderer<StringEntity, S
 		//return Math.min(Math.max(BigGlobeMath.ceilI(16.0D - angle * (16.0D / Math.PI)), 1), 8);
 	}
 
-	#if MC_VERSION >= MC_1_21_2
-
-		@Override
-		public boolean shouldRender(StringEntity entity, Frustum frustum, double x, double y, double z) {
-			return entity.shouldRender(x, y, z) && frustum.isVisible(entity.getVisibilityBoundingBox());
-		}
-
-	#else
 
 		@Override
 		public Identifier getTexture(StringEntity entity) {
 			return TEXTURE;
 		}
 
-	#endif
 
 	@Override
 	public State createState() {

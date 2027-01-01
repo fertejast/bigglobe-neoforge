@@ -17,7 +17,6 @@ public class MushroomSporesBlock extends PlantBlock {
 
 	public static final VoxelShape SHAPE = Block.createCuboidShape(0.0D, 0.0D, 0.0D, 16.0D, 6.0D, 16.0D);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<MushroomSporesBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(MushroomSporesBlock.class);
 
 		@Override
@@ -25,7 +24,6 @@ public class MushroomSporesBlock extends PlantBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public MushroomSporesBlock(Settings settings) {
 		super(settings);

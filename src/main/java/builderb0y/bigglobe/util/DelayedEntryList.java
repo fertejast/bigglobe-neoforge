@@ -50,11 +50,7 @@ public class DelayedEntryList<T> implements DelayedCompileable {
 		this.entrySet = Collections.emptySet();
 		this.objectList = Collections.emptyList();
 		this.objectSet = Collections.emptySet();
-		#if MC_VERSION >= MC_1_20_5
 			this.tag = RegistryEntryList.empty();
-		#else
-			this.tag = RegistryEntryList.of();
-		#endif
 	}
 
 	public DelayedEntryList(

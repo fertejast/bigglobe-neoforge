@@ -23,15 +23,10 @@ import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.noise.Permuter;
 import builderb0y.bigglobe.versions.RegistryVersions;
 
-#if MC_VERSION >= MC_1_20_5
 	import net.minecraft.particle.SimpleParticleType;
-#else
-	import net.minecraft.particle.DefaultParticleType;
-#endif
 
 public class BlazingBlossomBlock extends NetherFlowerBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 
 		public static final MapCodec<BlazingBlossomBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(BlazingBlossomBlock.class);
 
@@ -41,27 +36,17 @@ public class BlazingBlossomBlock extends NetherFlowerBlock {
 			return CODEC;
 		}
 
-	#endif
 
 	public final RegistryEntry<ParticleType<?>> particle;
 
-	#if MC_VERSION >= MC_1_20_5
 
 		public BlazingBlossomBlock(RegistryEntry<StatusEffect> suspicious_stew_effect, float effect_duration, RegistryEntry<ParticleType<?>> particle, Settings settings) {
 			super(suspicious_stew_effect, effect_duration, settings);
 			this.particle = particle;
 		}
 
-	#else
 
-		public BlazingBlossomBlock(RegistryEntry<StatusEffect> suspicious_stew_effect, int effect_duration, RegistryEntry<ParticleType<?>> particle, Settings settings) {
-			super(suspicious_stew_effect, effect_duration, settings);
-			this.particle = particle;
-		}
-
-	#endif
-
-	public static RegistryEntry<ParticleType<?>> particleEntry(#if MC_VERSION >= MC_1_20_5 SimpleParticleType #else DefaultParticleType #endif type) {
+	public static RegistryEntry<ParticleType<?>> particleEntry( SimpleParticleType  type) {
 		return RegistryVersions.getEntry(Registries.PARTICLE_TYPE, type);
 	}
 
@@ -73,16 +58,16 @@ public class BlazingBlossomBlock extends NetherFlowerBlock {
 		World world,
 		BlockPos pos,
 		Entity entity
-		#if MC_VERSION >= MC_1_21_5 , net.minecraft.entity.EntityCollisionHandler handler #endif
-		#if MC_VERSION >= MC_1_21_9 , boolean movingFastOrBlockPosIsInsideDestinationBox #endif
+
+
 	) {
 		super.onEntityCollision(
 			state,
 			world,
 			pos,
 			entity
-			#if MC_VERSION >= MC_1_21_5 , handler #endif
-			#if MC_VERSION >= MC_1_21_9 , movingFastOrBlockPosIsInsideDestinationBox #endif
+
+
 		);
 		if (entity.getType().isFireImmune() || (entity instanceof PlayerEntity player && player.isCreative())) {
 			return;
@@ -100,7 +85,7 @@ public class BlazingBlossomBlock extends NetherFlowerBlock {
 		super.randomDisplayTick(state, world, pos, random);
 		if (this.particle.value() instanceof ParticleEffect particle) {
 			if (random.nextBoolean()) return;
-			Vec3d offset = state.getModelOffset(#if MC_VERSION < MC_1_21_2 world, #endif pos);
+			Vec3d offset = state.getModelOffset( world,  pos);
 			double motionX, motionZ;
 			Permuter permuter = Permuter.from(random);
 			do {
@@ -108,7 +93,7 @@ public class BlazingBlossomBlock extends NetherFlowerBlock {
 				motionZ = Permuter.nextUniformDouble(permuter);
 			}
 			while (BigGlobeMath.squareD(motionX, motionZ) > 1.0D);
-			world. #if MC_VERSION >= MC_1_21_5 addParticleClient #else addParticle #endif (
+			world.  addParticle  (
 				particle,
 				pos.getX() + 0.5D + offset.x,
 				pos.getY() + 0.75D + offset.y,

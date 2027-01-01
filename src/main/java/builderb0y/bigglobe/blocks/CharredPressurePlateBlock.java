@@ -8,12 +8,9 @@ import net.minecraft.block.PressurePlateBlock;
 import builderb0y.autocodec.annotations.AddPseudoField;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
-#if MC_VERSION >= MC_1_20_3
 @AddPseudoField("type")
-#endif
 public class CharredPressurePlateBlock extends PressurePlateBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<CharredPressurePlateBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(CharredPressurePlateBlock.class);
 
 		@Override
@@ -29,12 +26,6 @@ public class CharredPressurePlateBlock extends PressurePlateBlock {
 		public BlockSetType type() {
 			return this.blockSetType;
 		}
-	#else
-
-		public CharredPressurePlateBlock(ActivationRule type, Settings settings, BlockSetType blockSetType) {
-			super(type, settings, blockSetType);
-		}
-	#endif
 
 	@Override
 	public int getTickRate() {

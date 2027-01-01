@@ -77,7 +77,7 @@ public class BigGlobeDynamicRegistries {
 	}
 
 	public static <T> RegistryLoader.Entry<T> entry(RegistryKey<Registry<T>> key, Codec<T> codec) {
-		return new RegistryLoader.Entry<>(key, codec #if MC_VERSION >= MC_1_21_0 , false #endif);
+		return new RegistryLoader.Entry<>(key, codec  , false );
 	}
 
 	public static <T> void addBefore(RegistryKey<? extends Registry<?>> after, RegistryKey<Registry<T>> registryKey, Codec<T> codec) {

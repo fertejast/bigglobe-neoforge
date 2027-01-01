@@ -38,11 +38,7 @@ public class BigGlobeSpawnLocator {
 		if (world.getChunkManager().getChunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator) {
 			SpawnPoint spawnPoint = findSpawn(world, generator, world.getSeed());
 			if (spawnPoint != null) {
-				#if MC_VERSION >= MC_1_21_9
-					world.setSpawnPoint(new WorldProperties.SpawnPoint(new GlobalPos(world.getRegistryKey(), spawnPoint.toBlockPos()), spawnPoint.yaw(), 0.0F));
-				#else
 					world.setSpawnPos(spawnPoint.toBlockPos(), spawnPoint.yaw);
-				#endif
 				return true;
 			}
 		}
@@ -65,32 +61,6 @@ public class BigGlobeSpawnLocator {
 				perPlayerSeed(EntityVersions.getServerWorld(player), GameProfileVersions.getUUID(player.getGameProfile()))
 			);
 			if (spawnPoint != null) {
-				#if MC_VERSION >= MC_1_21_9
-					player.setSpawnPoint(
-						new ServerPlayerEntity.Respawn(
-							new WorldProperties.SpawnPoint(
-								new GlobalPos(
-									EntityVersions.getWorld(player).getRegistryKey(),
-									spawnPoint.toBlockPos()
-								),
-								spawnPoint.yaw(),
-								0.0F
-							),
-							true
-						),
-						false
-					);
-				#elif MC_VERSION >= MC_1_21_5
-					player.setSpawnPoint(
-						new ServerPlayerEntity.Respawn(
-							EntityVersions.getWorld(player).getRegistryKey(),
-							spawnPoint.toBlockPos(),
-							spawnPoint.yaw,
-							true
-						),
-						false
-					);
-				#else
 					player.setSpawnPoint(
 						EntityVersions.getWorld(player).getRegistryKey(),
 						spawnPoint.toBlockPos(),
@@ -98,7 +68,6 @@ public class BigGlobeSpawnLocator {
 						true,
 						false
 					);
-				#endif
 				player.refreshPositionAndAngles(spawnPoint.toBlockPos(), spawnPoint.yaw, 0.0F);
 			}
 		}

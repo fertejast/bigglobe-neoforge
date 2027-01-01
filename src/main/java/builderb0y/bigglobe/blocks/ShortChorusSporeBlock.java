@@ -17,7 +17,6 @@ public class ShortChorusSporeBlock extends ChorusSporeBlock {
 
 	public static final VoxelShape SHAPE = VoxelShapes.cuboidUnchecked(0.0D, 0.0D, 0.0D, 1.0D, 0.5D, 1.0D);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<ShortChorusSporeBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ShortChorusSporeBlock.class);
 
 		@Override
@@ -25,7 +24,6 @@ public class ShortChorusSporeBlock extends ChorusSporeBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public ShortChorusSporeBlock(Settings settings, RegistryEntry<Block> grow_into) {
 		super(settings, grow_into);

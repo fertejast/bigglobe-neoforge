@@ -18,17 +18,9 @@ public record ExtraSpawn(
 	@VerifySorted(greaterThanOrEqual = "minCount") int maxCount
 ) {
 
-	#if MC_VERSION >= MC_1_21_5
-
-		public Weighted<SpawnEntry> toEntry() {
-			return new Weighted<>(new SpawnEntry(this.type.value(), this.minCount, this.maxCount), this.weight);
-		}
-
-	#else
 
 		public SpawnEntry toEntry() {
 			return new SpawnEntry(this.type.value(), this.weight, this.minCount, this.maxCount);
 		}
 
-	#endif
 }

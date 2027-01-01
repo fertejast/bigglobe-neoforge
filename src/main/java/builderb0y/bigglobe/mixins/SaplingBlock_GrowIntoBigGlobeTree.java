@@ -20,11 +20,7 @@ public class SaplingBlock_GrowIntoBigGlobeTree {
 		method = "generate",
 		at = @At(
 			value = "INVOKE",
-			#if MC_VERSION >= MC_1_20_3
 				target = "Lnet/minecraft/block/SaplingGenerator;generate(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/world/gen/chunk/ChunkGenerator;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/random/Random;)Z"
-			#else
-				target = "Lnet/minecraft/block/sapling/SaplingGenerator;generate(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/world/gen/chunk/ChunkGenerator;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/random/Random;)Z"
-			#endif
 		),
 		cancellable = true
 	)

@@ -138,9 +138,7 @@ public class BigGlobeAutoCodec {
 	public static final RegistryCoders<Potion>                                       POTION_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Potion                                .class), RegistryKeys.POTION);
 	public static final RegistryCoders<BlockEntityType<?>>                BLOCK_ENTITY_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(BlockEntityType  .class), RegistryKeys.BLOCK_ENTITY_TYPE);
 	public static final RegistryCoders<EntityType<?>>                           ENTITY_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(EntityType       .class), RegistryKeys.ENTITY_TYPE);
-	#if MC_VERSION >= MC_1_20_3
 	public static final RegistryCoders<StatusEffect>                          STATUS_EFFECT_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StatusEffect                          .class), RegistryKeys.STATUS_EFFECT);
-	#endif
 	public static final RegistryCoders<ParticleType<?>>                       PARTICLE_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ParticleType     .class), RegistryKeys.PARTICLE_TYPE);
 	public static final RegistryCoders<DimensionType>                        DIMENSION_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(DimensionType                         .class), RegistryKeys.DIMENSION_TYPE);
 	public static final RegistryCoders<ConfiguredCarver<?>>               CONFIGURED_CARVER_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ConfiguredCarver .class), RegistryKeys.CONFIGURED_CARVER);
@@ -174,9 +172,7 @@ public class BigGlobeAutoCodec {
 		POTION_REGISTRY_CODERS,
 		BLOCK_ENTITY_TYPE_REGISTRY_CODERS,
 		ENTITY_TYPE_REGISTRY_CODERS,
-		#if MC_VERSION >= MC_1_20_3
 		STATUS_EFFECT_REGISTRY_CODERS,
-		#endif
 		PARTICLE_TYPE_REGISTRY_CODERS,
 		DIMENSION_TYPE_REGISTRY_CODERS,
 		CONFIGURED_CARVER_REGISTRY_CODERS,
@@ -278,17 +274,13 @@ public class BigGlobeAutoCodec {
 							this.addRaw(BetterRegistry.Lookup.class, BetterRegistryLookupCoder.INSTANCE);
 							this.addRaw(BiomeSource.class, autoCodec.wrapDFUCodec(BiomeSource.CODEC));
 							this.addRaw(Structure.Config.class, autoCodec.wrapDFUCodec(Structure.Config.CODEC.codec()));
-							#if MC_VERSION >= MC_1_20_2
 								this.addRaw(LootPoolEntry.class, autoCodec.wrapDFUCodec(LootPoolEntryTypes.CODEC));
 								this.addRaw(LootFunction.class, autoCodec.wrapDFUCodec(LootFunctionTypes.CODEC));
-								this.addRaw(LootCondition.class, autoCodec.wrapDFUCodec(#if MC_VERSION >= MC_1_21_0 LootCondition.CODEC #else LootConditionTypes.CODEC #endif));
-							#endif
-							#if MC_VERSION >= MC_1_20_3
+								this.addRaw(LootCondition.class, autoCodec.wrapDFUCodec( LootCondition.CODEC ));
 								this.addRaw(AbstractBlock.Settings.class, autoCodec.wrapDFUCodec(AbstractBlock.Settings.CODEC));
 								this.addRaw(SaplingGenerator.class, autoCodec.wrapDFUCodec(SaplingGenerator.CODEC));
 								this.addRaw(BlockSetType.class, autoCodec.wrapDFUCodec(BlockSetType.CODEC));
 								this.addRaw(WoodType.class, autoCodec.wrapDFUCodec(WoodType.CODEC));
-							#endif
 							this.addRaw(BlockBox.class, autoCodec.wrapDFUCodec(BlockBox.CODEC));
 							this.addRaw(Text.class, TextCoding.CODER);
 						}
@@ -325,7 +317,6 @@ public class BigGlobeAutoCodec {
 		public @NotNull ReflectionManager createReflectionManager() {
 			return new ReflectionManager() {
 
-				#if MC_VERSION >= MC_1_20_3
 					public static final Method BLOCK_SETTINGS_GETTER;
 
 					static {
@@ -366,7 +357,6 @@ public class BigGlobeAutoCodec {
 						}
 						return cache;
 					}
-				#endif
 
 				@Override
 				public boolean canView(@NotNull Class<?> clazz) {

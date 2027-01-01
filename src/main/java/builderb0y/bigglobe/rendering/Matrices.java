@@ -26,19 +26,11 @@ public class Matrices {
 		dayTimeInSeconds;
 
 	public static void init() {
-		#if MC_VERSION >= MC_1_21_9
-			net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_EXTRACTION.register(Matrices::update);
-		#else
 			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(Matrices::update);
-		#endif
 	}
 
 	public static void update(
-		#if MC_VERSION >= MC_1_21_9
-			net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext context
-		#else
 			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
-		#endif
 	) {
 		Vec3d cameraPos = RenderVersions.getCameraPosition(context.camera());
 		cameraX = cameraPos.x;

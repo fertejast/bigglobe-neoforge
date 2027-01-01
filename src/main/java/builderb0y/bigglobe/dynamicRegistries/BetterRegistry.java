@@ -103,20 +103,12 @@ public interface BetterRegistry<T> {
 
 		@Override
 		public RegistryEntry<T> getEntry(RegistryKey<T> key) {
-			#if MC_VERSION >= MC_1_21_2
-				return this.registry.getOptional(key).orElse(null);
-			#else
 				return this.registry.getEntry(key).orElse(null);
-			#endif
 		}
 
 		@Override
 		public RegistryEntryList<T> getTag(TagKey<T> key, boolean create) {
-			#if MC_VERSION >= MC_1_21_2
-				return this.registry.getOptional(key).orElse(null);
-			#else
 				return this.registry.getEntryList(key).orElse(null);
-			#endif
 		}
 
 		@Override
@@ -127,11 +119,7 @@ public interface BetterRegistry<T> {
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		public Stream<RegistryEntryList<T>> streamTags() {
-			#if MC_VERSION >= MC_1_21_2
-				return castStream(this.registry.streamTags());
-			#else
 				return this.registry.streamTagsAndEntries().map(Pair::getSecond);
-			#endif
 		}
 	}
 
@@ -167,11 +155,7 @@ public interface BetterRegistry<T> {
 
 		@Override
 		public Stream<RegistryEntryList<T>> streamTags() {
-			#if MC_VERSION >= MC_1_21_2
-				return castStream(this.wrapperImpl.getTags());
-			#else
 				return castStream(this.wrapperImpl.streamTags());
-			#endif
 		}
 	}
 

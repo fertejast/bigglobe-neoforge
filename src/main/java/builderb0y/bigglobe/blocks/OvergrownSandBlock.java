@@ -15,7 +15,6 @@ import builderb0y.bigglobe.versions.BlockStateVersions;
 
 public class OvergrownSandBlock extends FallingBlock implements Fertilizable {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<OvergrownSandBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(OvergrownSandBlock.class);
 
 		@Override
@@ -23,7 +22,6 @@ public class OvergrownSandBlock extends FallingBlock implements Fertilizable {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public OvergrownSandBlock(Settings settings) {
 		super(settings);
@@ -39,7 +37,7 @@ public class OvergrownSandBlock extends FallingBlock implements Fertilizable {
 		WorldView world,
 		BlockPos pos,
 		BlockState state
-		#if MC_VERSION < MC_1_20_2 , boolean isClient #endif
+
 	) {
 		return true;
 	}

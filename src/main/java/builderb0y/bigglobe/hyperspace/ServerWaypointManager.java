@@ -46,17 +46,10 @@ private waypoints created by every player.
 @UseImprinter(name = "new", in = ServerWaypointManager.Imprinter.class, usage = MemberUsage.METHOD_IS_FACTORY)
 public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 
-	#if MC_VERSION >= MC_1_21_5
-
-		public static final net.minecraft.world.PersistentStateType<ServerWaypointManager>
-			TYPE = new net.minecraft.world.PersistentStateType<>("bigglobe_hyperspace_waypoints", ServerWaypointManager::new, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(ServerWaypointManager.class), null);
-
-	#elif MC_VERSION >= MC_1_20_2
 
 		public static final Type<ServerWaypointManager>
 			TYPE = new Type<>(ServerWaypointManager::new, ServerWaypointManager::parse, null);
 
-	#endif
 
 	public int nextID;
 
@@ -66,9 +59,8 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 		return this.getAllWaypoints();
 	}
 
-	#if MC_VERSION < MC_1_21_5
 
-		public static ServerWaypointManager parse(NbtCompound compound #if MC_VERSION >= MC_1_20_5 , WrapperLookup registries #endif) {
+		public static ServerWaypointManager parse(NbtCompound compound  , WrapperLookup registries ) {
 			try {
 				return BigGlobeAutoCodec.AUTO_CODEC.decode(BigGlobeAutoCodec.AUTO_CODEC.createCoder(ServerWaypointManager.class), compound, NbtOps.INSTANCE);
 			}
@@ -79,11 +71,10 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 		}
 
 		@Override
-		public NbtCompound writeNbt(NbtCompound nbt #if MC_VERSION >= MC_1_20_5 , WrapperLookup registries #endif) {
+		public NbtCompound writeNbt(NbtCompound nbt  , WrapperLookup registries ) {
 			return (NbtCompound)(BigGlobeAutoCodec.AUTO_CODEC.encode(BigGlobeAutoCodec.AUTO_CODEC.createCoder(ServerWaypointManager.class), this, NbtOps.INSTANCE));
 		}
 
-	#endif
 
 	public static class Imprinter extends NamedImprinter<ServerWaypointManager> {
 
@@ -121,13 +112,7 @@ public class ServerWaypointManager extends WaypointManager<ServerWaypointData> {
 			world = world.getServer().getWorld(HyperspaceConstants.WORLD_KEY);
 			if (world == null) return null;
 		}
-		#if MC_VERSION >= MC_1_21_5
-			return world.getPersistentStateManager().getOrCreate(ServerWaypointManager.TYPE);
-		#elif MC_VERSION >= MC_1_20_2
 			return world.getPersistentStateManager().getOrCreate(ServerWaypointManager.TYPE, "bigglobe_hyperspace_waypoints");
-		#else
-			return world.getPersistentStateManager().getOrCreate(ServerWaypointManager::parse, ServerWaypointManager::new, "bigglobe_hyperspace_waypoints");
-		#endif
 	}
 
 	public int nextID() {

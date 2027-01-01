@@ -11,30 +11,6 @@ import builderb0y.bigglobe.BigGlobeMod;
 
 public class HyperspaceCollapseTicketType {
 
-	#if MC_VERSION >= MC_1_21_9
-
-		public static final ChunkTicketType TYPE = Registry.register(
-			Registries.TICKET_TYPE,
-			BigGlobeMod.modID("hyperspace_ejection"),
-			new ChunkTicketType(
-				PlayerWaypointManager.COLLAPSE_DURATION_TICKS + 20,
-				ChunkTicketType.FOR_LOADING
-			)
-		);
-
-	#elif MC_VERSION >= MC_1_21_5
-
-		public static final ChunkTicketType TYPE = Registry.register(
-			Registries.TICKET_TYPE,
-			BigGlobeMod.modID("hyperspace_ejection"),
-			new ChunkTicketType(
-				PlayerWaypointManager.COLLAPSE_DURATION_TICKS + 20,
-				false,
-				ChunkTicketType.Use.LOADING
-			)
-		);
-
-	#else
 
 		public static final ChunkTicketType<ChunkPos> TYPE = ChunkTicketType.create(
 			"bigglobe_hyperspace_ejection",
@@ -42,7 +18,6 @@ public class HyperspaceCollapseTicketType {
 			PlayerWaypointManager.COLLAPSE_DURATION_TICKS + 20
 		);
 
-	#endif
 
 	public static void init() {}
 }

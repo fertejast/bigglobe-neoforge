@@ -74,11 +74,7 @@ import builderb0y.bigglobe.versions.EntityVersions;
 
 public class StringEntity extends Entity {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final RegistryKey<LootTable> LOOT_TABLE_KEY = RegistryKey.of(RegistryKeys.LOOT_TABLE, BigGlobeMod.modID("entities/string"));
-	#else
-		public static final Identifier LOOT_TABLE_ID = BigGlobeMod.modID("entities/string");
-	#endif
 	public static final TrackedData<Integer>
 		PREVIOUS_ID = DataTracker.registerData(StringEntity.class, TrackedDataHandlerRegistry.INTEGER),
 		NEXT_ID     = DataTracker.registerData(StringEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -133,22 +129,12 @@ public class StringEntity extends Entity {
 		this.setSilent(true);
 	}
 
-	#if MC_VERSION >= MC_1_20_5
 
 		@Override
 		public void initDataTracker(DataTracker.Builder builder) {
 			builder.add(PREVIOUS_ID, 0).add(NEXT_ID, 0);
 		}
 
-	#else
-
-		@Override
-		public void initDataTracker() {
-			this.dataTracker.startTracking(PREVIOUS_ID, 0);
-			this.dataTracker.startTracking(NEXT_ID, 0);
-		}
-
-	#endif
 
 	public Box getVisibilityBoundingBox() {
 		Entity next = this.getNextEntity();
@@ -165,19 +151,6 @@ public class StringEntity extends Entity {
 		return true;
 	}
 
-	#if MC_VERSION >= MC_1_21_2
-
-		@Override
-		public boolean damage(ServerWorld world, DamageSource source, float amount) {
-			if (this.isAlwaysInvulnerableTo(source)) {
-				return false;
-			}
-			this.dropString(world, source);
-			this.remove(RemovalReason.KILLED);
-			return true;
-		}
-
-	#else
 
 		@Override
 		public boolean damage(DamageSource source, float amount) {
@@ -191,36 +164,21 @@ public class StringEntity extends Entity {
 			return true;
 		}
 
-	#endif
 
 	public void dropString(ServerWorld world, DamageSource damageSource) {
 		world
 		.getServer()
-		#if MC_VERSION >= MC_1_20_5
 			.getReloadableRegistries()
 			.getLootTable(LOOT_TABLE_KEY)
-		#else
-			.getLootManager()
-			.getLootTable(LOOT_TABLE_ID)
-		#endif
 		.generateLoot(
-			#if MC_VERSION >= MC_1_21_2
-				new net.minecraft.loot.context.LootWorldContext.Builder(world)
-			#else
 				new net.minecraft.loot.context.LootContextParameterSet.Builder(world)
-			#endif
 			.add(LootContextParameters.THIS_ENTITY, this)
 			.add(LootContextParameters.ORIGIN, EntityVersions.getPos(this))
 			.add(LootContextParameters.DAMAGE_SOURCE, damageSource)
-			#if MC_VERSION >= MC_1_21_0
 				.addOptional(LootContextParameters.ATTACKING_ENTITY, damageSource.getAttacker())
 				.addOptional(LootContextParameters.DIRECT_ATTACKING_ENTITY, damageSource.getSource())
-			#else
-				.addOptional(LootContextParameters.KILLER_ENTITY, damageSource.getAttacker())
-				.addOptional(LootContextParameters.DIRECT_KILLER_ENTITY, damageSource.getSource())
-			#endif
 			.build(LootContextTypes.ENTITY),
-			(ItemStack stack) -> this.dropStack(#if MC_VERSION >= MC_1_21_2 world, #endif stack)
+			(ItemStack stack) -> this.dropStack( stack)
 		);
 	}
 
@@ -540,19 +498,6 @@ public class StringEntity extends Entity {
 		.begin("next").codec(UUID).pathAccessor("nextEntity.uuid", false).add()
 	);
 
-	#if MC_VERSION >= MC_1_21_6
-
-		@Override
-		public void readCustomData(net.minecraft.storage.ReadView data) {
-			DATA_HELPER.read(this, data);
-		}
-
-		@Override
-		public void writeCustomData(net.minecraft.storage.WriteView data) {
-			DATA_HELPER.write(this, data);
-		}
-
-	#else
 
 		@Override
 		public void readCustomDataFromNbt(NbtCompound data) {
@@ -564,7 +509,6 @@ public class StringEntity extends Entity {
 			DATA_HELPER.write(this, data);
 		}
 
-	#endif
 
 	public @Nullable Entity getPrevEntity() {
 		return this.prevEntity.entity;

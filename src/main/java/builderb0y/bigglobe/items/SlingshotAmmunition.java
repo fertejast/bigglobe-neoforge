@@ -5,7 +5,7 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
-public interface SlingshotAmmunition #if MC_VERSION >= MC_1_20_5 extends net.minecraft.item.ProjectileItem #endif {
+public interface SlingshotAmmunition  extends net.minecraft.item.ProjectileItem  {
 
 	public abstract ProjectileEntity createProjectile(World world, LivingEntity user, ItemStack stack, ItemStack slingshot);
 }

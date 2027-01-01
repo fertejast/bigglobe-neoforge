@@ -22,7 +22,6 @@ import builderb0y.bigglobe.versions.ActionResultVersions;
 
 public class CloudBlock extends Block {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<CloudBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(CloudBlock.class);
 
 		@Override
@@ -30,7 +29,6 @@ public class CloudBlock extends Block {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public final CloudColor color;
 	public final boolean isVoid;
@@ -42,14 +40,7 @@ public class CloudBlock extends Block {
 	}
 
 	@Override
-	#if MC_VERSION >= MC_1_21_2
-		public net.minecraft.util.ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-	#elif MC_VERSION >= MC_1_20_5 && MC_VERSION < MC_1_21_2
 		public net.minecraft.util.ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-	#else
-		public net.minecraft.util.ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-		ItemStack stack = player.getStackInHand(hand);
-	#endif
 		if (!player.isSneaking()) {
 			if (this.color != CloudColor.BLANK) {
 				if (stack.getItem() == Items.GLASS_BOTTLE) {
@@ -74,7 +65,7 @@ public class CloudBlock extends Block {
 	}
 
 	@Override
-	public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, #if MC_VERSION >= MC_1_21_5 double #else float #endif fallDistance) {
+	public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity,  float  fallDistance) {
 		//don't apply fall damage.
 	}
 }

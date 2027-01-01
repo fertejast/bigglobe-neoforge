@@ -17,7 +17,6 @@ public class ShortGrassBlock extends PlantBlock implements Fertilizable {
 
 	public static final VoxelShape SHAPE = Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 6.0D, 14.0D);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<ShortGrassBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ShortGrassBlock.class);
 
 		@Override
@@ -25,7 +24,6 @@ public class ShortGrassBlock extends PlantBlock implements Fertilizable {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public ShortGrassBlock(Settings settings) {
 		super(settings);
@@ -43,7 +41,7 @@ public class ShortGrassBlock extends PlantBlock implements Fertilizable {
 		WorldView world,
 		BlockPos pos,
 		BlockState state
-		#if MC_VERSION < MC_1_20_2 , boolean isClient #endif
+
 	) {
 		return true;
 	}
@@ -55,7 +53,7 @@ public class ShortGrassBlock extends PlantBlock implements Fertilizable {
 
 	@Override
 	public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
-		BlockState replacement = Blocks.#if MC_VERSION >= MC_1_20_3 SHORT_GRASS #else GRASS #endif.getDefaultState();
+		BlockState replacement = Blocks. SHORT_GRASS .getDefaultState();
 		if (replacement.canPlaceAt(world, pos)) {
 			world.setBlockState(pos, replacement, Block.NOTIFY_ALL);
 		}

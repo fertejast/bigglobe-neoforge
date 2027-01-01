@@ -15,7 +15,6 @@ import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
 public class MediumChorusSporeBlock extends ChorusSporeBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<MediumChorusSporeBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(MediumChorusSporeBlock.class);
 
 		@Override
@@ -23,7 +22,6 @@ public class MediumChorusSporeBlock extends ChorusSporeBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public MediumChorusSporeBlock(Settings settings, RegistryEntry<Block> grow_into) {
 		super(settings, grow_into);

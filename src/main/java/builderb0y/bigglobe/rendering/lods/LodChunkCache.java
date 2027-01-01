@@ -23,11 +23,7 @@ public class LodChunkCache implements SafeCloseable {
 
 	public final LodGenerator generator;
 	public final ServerWorld world;
-	#if MC_VERSION >= MC_1_21_0
 		public final net.minecraft.server.world.ServerChunkLoadingManager loader;
-	#else
-		public final net.minecraft.server.world.ThreadedAnvilChunkStorage loader;
-	#endif
 	public final TimestampedComputingCache<ChunkPos, LightweightChunk> chunks;
 	/**
 	querying whether or not a chunk exists is slow,
@@ -50,11 +46,7 @@ public class LodChunkCache implements SafeCloseable {
 	public LodChunkCache(LodGenerator generator, ServerWorld world) {
 		this.generator = generator;
 		this.world = world;
-		#if MC_VERSION >= MC_1_21_0
 			this.loader = world.getChunkManager().chunkLoadingManager;
-		#else
-			this.loader = world.getChunkManager().threadedAnvilChunkStorage;
-		#endif
 		this.chunks = new TimestampedComputingCache<>(Units.seconds(10.0D), Units.gigabytes(1.0D));
 		this.dirtyChunks = new ConcurrentLinkedQueue<>();
 	}

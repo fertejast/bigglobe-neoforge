@@ -30,11 +30,7 @@ public class RockItem extends BlockItem implements SlingshotAmmunition {
 	/** mostly copy-pasted from {@link SnowballItem}. */
 	@Override
 	public
-		#if MC_VERSION >= MC_1_21_2
-			ActionResult
-		#else
 			net.minecraft.util.TypedActionResult<ItemStack>
-		#endif
 	use(World world, PlayerEntity user, Hand hand) {
 		ItemStack stack = user.getStackInHand(hand);
 		world.playSound(null, user.getX(), user.getY(), user.getZ(), BigGlobeSoundEvents.ENTITY_ROCK_THROW, SoundCategory.NEUTRAL, 0.5F, 0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F));
@@ -58,7 +54,6 @@ public class RockItem extends BlockItem implements SlingshotAmmunition {
 		return rockEntity;
 	}
 
-	#if MC_VERSION >= MC_1_20_5
 
 		@Override
 		public ProjectileEntity createEntity(World world, Position pos, ItemStack stack, Direction direction) {
@@ -66,5 +61,4 @@ public class RockItem extends BlockItem implements SlingshotAmmunition {
 			rockEntity.setItem(stack);
 			return rockEntity;
 		}
-	#endif
 }

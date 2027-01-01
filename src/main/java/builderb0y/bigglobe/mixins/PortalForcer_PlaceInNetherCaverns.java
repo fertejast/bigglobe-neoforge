@@ -26,11 +26,7 @@ import builderb0y.bigglobe.blocks.BlockStates;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 import builderb0y.bigglobe.util.NetherPortalUtil;
 
-#if MC_VERSION >= MC_1_21_0
 	import net.minecraft.world.dimension.PortalForcer;
-#else
-	import net.minecraft.world.PortalForcer;
-#endif
 
 /**
 vanilla logic likes to place you on the surface of the lava ocean,

@@ -38,20 +38,14 @@ public interface LodRenderer extends SafeCloseable {
 		public LodFrustum
 			frustum;
 
-		#if MC_VERSION < MC_1_21_2
 			public Profiler profiler;
-		#endif
 
 		public LodRenderState(LodSystem system) {
 			this.frustum = new LodFrustum(system);
 		}
 
 		public void setup(
-			#if MC_VERSION >= MC_1_21_9
-				net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext context
-			#else
 				net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
-			#endif
 		) {
 			this.lodSystemHolder = LodSystemHolder.of(context.worldRenderer());
 			this.partialTicks = RenderVersions.partialTicks(context);
@@ -61,9 +55,7 @@ public interface LodRenderer extends SafeCloseable {
 			this.worldMaxY = HeightLimitViewVersions.getMaxY(context.world());
 			this.clientState = ClientState.get(context.world().getRegistryKey());
 			this.frustum.setup(context);
-			#if MC_VERSION < MC_1_21_2
 				this.profiler = context.profiler();
-			#endif
 		}
 	}
 

@@ -17,7 +17,6 @@ import builderb0y.bigglobe.mixinInterfaces.LodSystemHolder;
 @Mixin(DebugHud.class)
 public class DebugHud_ShowLodStatus {
 
-	#if MC_VERSION < MC_1_21_9
 
 		@Inject(method = "getRightText", at = @At("RETURN"))
 		private void bigglobe_showLodStatus(CallbackInfoReturnable<List<String>> callback) {
@@ -38,5 +37,4 @@ public class DebugHud_ShowLodStatus {
 			}
 		}
 
-	#endif
 }

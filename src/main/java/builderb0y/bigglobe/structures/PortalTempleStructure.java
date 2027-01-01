@@ -59,11 +59,7 @@ import builderb0y.bigglobe.versions.*;
 
 public class PortalTempleStructure extends BigGlobeStructure {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<PortalTempleStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(PortalTempleStructure.class);
-	#else
-		public static final Codec<PortalTempleStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(PortalTempleStructure.class).codec();
-	#endif
 
 	public final @VerifyRandomRange(min = 0.0D, max = 1.0D) RandomSource cracked_chance;
 
@@ -348,11 +344,7 @@ public class PortalTempleStructure extends BigGlobeStructure {
 				nbt.get("z") instanceof AbstractNbtNumber z
 			) {
 				BlockState state = (
-					#if MC_VERSION >= MC_1_21_2
-						NbtHelper.toBlockState(Registries.BLOCK, nbt)
-					#else
 						NbtHelper.toBlockState(Registries.BLOCK.getReadOnlyWrapper(), nbt)
-					#endif
 				);
 				NbtCompound blockEntityData = nbt.get("BlockEntityTag") instanceof NbtCompound compound ? compound : null;
 				return new PositionState(x.intValue(), y.intValue(), z.intValue(), state, blockEntityData);
@@ -507,8 +499,8 @@ public class PortalTempleStructure extends BigGlobeStructure {
 
 		public static final RandomList<String> CHEST_LOOT_TABLES = (
 			new RandomList<String>(2)
-			.addSelf(LootTables.NETHER_BRIDGE_CHEST #if MC_VERSION >= MC_1_20_5 .getValue() #endif .toString().intern(), 100.0F)
-			.addSelf(LootTables.RUINED_PORTAL_CHEST #if MC_VERSION >= MC_1_20_5 .getValue() #endif .toString().intern(),  50.0F)
+			.addSelf(LootTables.NETHER_BRIDGE_CHEST  .getValue()  .toString().intern(), 100.0F)
+			.addSelf(LootTables.RUINED_PORTAL_CHEST  .getValue()  .toString().intern(),  50.0F)
 		);
 
 		public final double crackedChance;
@@ -576,15 +568,15 @@ public class PortalTempleStructure extends BigGlobeStructure {
 						boolean invertColors = random.nextBoolean();
 						NbtCompound bannerNBT = new NbtCompound();
 						NbtList patterns = new NbtList();
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:curly_border"     #else "cbo" #endif, true, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:triangle_bottom"  #else "bt"  #endif, true, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:triangle_top"     #else "tt"  #endif, true, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:triangles_bottom" #else "bts" #endif, false, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:triangles_top"    #else "tts" #endif, false, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:rhombus"          #else "mr"  #endif, false, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:circle"           #else "mc"  #endif, true, invertColors));
-						patterns.add(this.pattern(#if MC_VERSION >= MC_1_20_5 "minecraft:border"           #else "bo"  #endif, 15));
-						bannerNBT.put(#if MC_VERSION >= MC_1_20_5 "patterns" #else "Patterns" #endif, patterns);
+						patterns.add(this.pattern( "minecraft:curly_border"     , true, invertColors));
+						patterns.add(this.pattern( "minecraft:triangle_bottom"  , true, invertColors));
+						patterns.add(this.pattern( "minecraft:triangle_top"     , true, invertColors));
+						patterns.add(this.pattern( "minecraft:triangles_bottom" , false, invertColors));
+						patterns.add(this.pattern( "minecraft:triangles_top"    , false, invertColors));
+						patterns.add(this.pattern( "minecraft:rhombus"          , false, invertColors));
+						patterns.add(this.pattern( "minecraft:circle"           , true, invertColors));
+						patterns.add(this.pattern( "minecraft:border"           , 15));
+						bannerNBT.put( "patterns" , patterns);
 						MainBuildingPiece.this.decorations.add(new PositionState(
 							archPosition.up(2),
 							(invertColors ? Blocks.MAGENTA_WALL_BANNER : Blocks.PURPLE_WALL_BANNER)
@@ -601,16 +593,8 @@ public class PortalTempleStructure extends BigGlobeStructure {
 
 				public NbtCompound pattern(String patternName, int color) {
 					NbtCompound nbt = new NbtCompound();
-					#if MC_VERSION >= MC_1_21_5
-						nbt.putString("pattern", patternName);
-						nbt.putString("color", DyeColor.byIndex(color).asString());
-					#elif MC_VERSION >= MC_1_20_5
 						nbt.putString("pattern", patternName);
 						nbt.putString("color", DyeColor.byId(color).asString());
-					#else
-						nbt.putString("Pattern", patternName);
-						nbt.putByte("Color", (byte)(color));
-					#endif
 					return nbt;
 				}
 			});
@@ -781,13 +765,7 @@ public class PortalTempleStructure extends BigGlobeStructure {
 				BlockPos pos = BlockPos.ofFloored(x.doubleValue(), y.doubleValue(), z.doubleValue());
 				if (chunkBox.contains(pos)) {
 					nbt.put("Pos", makeEntityPos(x.doubleValue(), y.doubleValue(), z.doubleValue()));
-					#if MC_VERSION >= MC_1_21_6
-						EntityType.getEntityFromData(BlockEntityVersions.readView(nbt), world.toServerWorld(), SpawnReason.STRUCTURE)
-					#elif MC_VERSION >= MC_1_21_2
-						EntityType.getEntityFromNbt(nbt, world.toServerWorld(), SpawnReason.STRUCTURE)
-					#else
 						EntityType.getEntityFromNbt(nbt, world.toServerWorld())
-					#endif
 					.ifPresent((Entity entity) -> {
 						if (entity instanceof MobEntity mob) {
 							mob.initialize(
@@ -795,7 +773,7 @@ public class PortalTempleStructure extends BigGlobeStructure {
 								world.getLocalDifficulty(pos),
 								SpawnReason.STRUCTURE,
 								null
-								#if MC_VERSION < MC_1_20_5 , nbt #endif
+
 							);
 						}
 						world.spawnEntityAndPassengers(entity);
@@ -1115,11 +1093,7 @@ public class PortalTempleStructure extends BigGlobeStructure {
 						else {
 							state = Blocks.GRINDSTONE.getDefaultState().with(
 								WallMountedBlock.FACE,
-								#if MC_VERSION >= MC_1_20_2
 									BlockFace.FLOOR
-								#else
-									WallMountLocation.FLOOR
-								#endif
 							);
 						}
 						state = state.with(HorizontalFacingBlock.FACING, Permuter.choose(random, Directions.HORIZONTAL));

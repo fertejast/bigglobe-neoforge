@@ -16,7 +16,6 @@ import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
 public class OvergrownEndStoneBlock extends Block implements Fertilizable {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<OvergrownEndStoneBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(OvergrownEndStoneBlock.class);
 
 		@Override
@@ -24,7 +23,6 @@ public class OvergrownEndStoneBlock extends Block implements Fertilizable {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public OvergrownEndStoneBlock(Settings settings) {
 		super(settings);
@@ -35,7 +33,7 @@ public class OvergrownEndStoneBlock extends Block implements Fertilizable {
 		WorldView world,
 		BlockPos pos,
 		BlockState state
-		#if MC_VERSION < MC_1_20_2 , boolean isClient #endif
+
 	) {
 		return true;
 	}

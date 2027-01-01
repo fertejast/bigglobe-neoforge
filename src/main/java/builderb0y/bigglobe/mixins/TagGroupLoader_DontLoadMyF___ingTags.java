@@ -72,19 +72,6 @@ public class TagGroupLoader_DontLoadMyF___ingTags {
 		}
 	}
 
-	#if MC_VERSION >= MC_1_21_2
-
-		@Inject(method = "startReload(Lnet/minecraft/resource/ResourceManager;Lnet/minecraft/registry/DynamicRegistryManager;)Ljava/util/List;", at = @At("HEAD"))
-		private static void bigglobe_prepareForReload(
-			ResourceManager resourceManager,
-			DynamicRegistryManager registryManager,
-			CallbackInfoReturnable<List<net.minecraft.registry.Registry.PendingTagLoad<?>>> callback
-		) {
-			ColumnEntryRegistry.Loading.invalidTagHandling = BigGlobeConfig.INSTANCE.get().dataPackDebugging.invalidTagHandling;
-			ColumnEntryRegistry.Loading.invalidTags = new HashMap<>();
-		}
-
-	#else
 
 		@Inject(method = "load", at = @At("HEAD"))
 		private void bigglobe_prepareForReload(ResourceManager manager, CallbackInfoReturnable<Map<Identifier, Collection<?>>> callback) {
@@ -92,5 +79,4 @@ public class TagGroupLoader_DontLoadMyF___ingTags {
 			ColumnEntryRegistry.Loading.invalidTags = new HashMap<>();
 		}
 
-	#endif
 }

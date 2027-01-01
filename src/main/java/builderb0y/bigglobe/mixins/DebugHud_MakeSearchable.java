@@ -30,17 +30,6 @@ public class DebugHud_MakeSearchable implements SearchableDebugHud {
 		this.bigglobe_pattern = pattern;
 	}
 
-	#if MC_VERSION >= MC_1_21_9
-
-		@Inject(method = "drawText", at = @At("HEAD"))
-		private void bigglobe_searchText(DrawContext context, List<String> lines, boolean left, CallbackInfo callback) {
-			Pattern pattern = this.bigglobe_pattern;
-			if (pattern != null) {
-				lines.replaceAll((String text) -> pattern.matcher(text).find() ? Formatting.GREEN + text : text);
-			}
-		}
-
-	#else
 
 		@Inject(method = "getLeftText", at = @At("RETURN"))
 		private void bigglobe_searchLeftText(CallbackInfoReturnable<List<String>> callback) {
@@ -58,5 +47,4 @@ public class DebugHud_MakeSearchable implements SearchableDebugHud {
 			}
 		}
 
-	#endif
 }

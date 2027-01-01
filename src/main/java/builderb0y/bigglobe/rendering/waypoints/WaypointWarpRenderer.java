@@ -27,42 +27,15 @@ public class WaypointWarpRenderer implements SafeCloseable {
 	public static void init() {
 		try {
 			INSTANCE = new WaypointWarpRenderer();
-			#if MC_VERSION >= MC_1_21_9
-				net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_EXTRACTION.register(context -> {
-					WaypointWarpRenderer renderer = INSTANCE;
-					if (renderer != null) {
-						for (net.minecraft.client.render.entity.state.EntityRenderState entity : context.worldState().entityRenderStates) {
-							if (entity instanceof WaypointEntityRenderer.State waypoint) {
-								renderer.markWaypointVisible(waypoint.x, waypoint.y, waypoint.z, waypoint.age, waypoint.health);
-							}
-						}
-					}
-				});
-				net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_MAIN.register(context -> {
-					WaypointWarpRenderer renderer = INSTANCE;
-					if (renderer != null) {
-						renderer.draw();
-						renderer.endFrame();
-					}
-				});
-			#else
 				net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
 					WaypointWarpRenderer renderer = INSTANCE;
 					if (renderer != null) {
-						#if MC_VERSION >= MC_1_21_2
-							for (Entity entity : context.worldRenderer().renderedEntities) {
-								if (entity instanceof WaypointEntity waypoint) {
-									renderer.markWaypointVisible(waypoint.getX(), waypoint.getY(), waypoint.getZ(), waypoint.age, waypoint.health);
-								}
-							}
-						#endif
 						if (!renderer.visibleWaypoints.isEmpty()) {
 							renderer.draw();
 							renderer.endFrame();
 						}
 					}
 				});
-			#endif
 		}
 		catch (Exception exception) {
 			BigGlobeMod.LOGGER.error("Waypoint warp renderer unavailable:", exception);

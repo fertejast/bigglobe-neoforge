@@ -53,11 +53,7 @@ import builderb0y.bigglobe.util.WorldOrChunk.WorldDelegator;
 
 public class ScriptedStructure extends BigGlobeStructure implements RawGenerationStructure {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<ScriptedStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ScriptedStructure.class);
-	#else
-		public static final Codec<ScriptedStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ScriptedStructure.class).codec();
-	#endif
 
 	public final StructureLayoutScript.Holder layout;
 	public final @DefaultInt(8) int max_radius_in_chunks;

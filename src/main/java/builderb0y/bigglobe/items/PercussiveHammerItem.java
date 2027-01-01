@@ -25,11 +25,9 @@ import net.minecraft.world.World;
 import builderb0y.bigglobe.versions.BlockStateVersions;
 import builderb0y.bigglobe.versions.ItemStackVersions;
 
-#if MC_VERSION < MC_1_21_5
 	import net.minecraft.item.MiningToolItem;
-#endif
 
-public class PercussiveHammerItem extends #if MC_VERSION >= MC_1_21_5 Item #else MiningToolItem #endif {
+public class PercussiveHammerItem extends  MiningToolItem  {
 
 	public static final List<SoundPulse> pulses = new LinkedList<>();
 	static {
@@ -37,19 +35,11 @@ public class PercussiveHammerItem extends #if MC_VERSION >= MC_1_21_5 Item #else
 		ServerWorldEvents.UNLOAD.register((server, world) -> unload(world));
 	}
 
-	#if MC_VERSION >= MC_1_21_5
-
-		public PercussiveHammerItem(Settings settings) {
-			super(settings);
-		}
-
-	#else
 
 		public PercussiveHammerItem(float attackDamage, float attackSpeed, ToolMaterial material, TagKey<Block> effectiveBlocks, Settings settings) {
-			super(#if MC_VERSION < MC_1_20_5 attackDamage, attackSpeed, #endif material, effectiveBlocks, #if MC_VERSION >= MC_1_21_2 attackDamage, attackSpeed, #endif settings);
+			super( material, effectiveBlocks,  settings);
 		}
 
-	#endif
 
 	@Override
 	public ActionResult useOnBlock(ItemUsageContext context) {

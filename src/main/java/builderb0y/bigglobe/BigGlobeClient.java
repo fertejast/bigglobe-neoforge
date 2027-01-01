@@ -32,9 +32,6 @@ public class BigGlobeClient implements ClientModInitializer {
 		BigGlobeParticles.initClient();
 		HyperspaceDimensionEffects.init();
 		LodSystem.init();
-		#if MC_VERSION >= MC_1_21_9
-			builderb0y.bigglobe.f3.BigGlobeDebugHudEntries.init();
-		#endif
 		BuiltinScriptEnvironment.PRINTER = new ClientPrintSink();
 		BigGlobeMod.LOGGER.info("Done initializing client.");
 	}

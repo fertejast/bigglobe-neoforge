@@ -18,18 +18,14 @@ public class BigGlobeStructurePlacementTypes {
 	public static void init() {}
 
 	public static <T extends StructurePlacement> StructurePlacementType<T> register(String name, Class<T> type) {
-		#if MC_VERSION > MC_1_20_4
 			MapCodec<T> codec = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(type);
-		#else
-			Codec<T> codec = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(type).codec();
-		#endif
 		return Registry.register(
 			Registries.STRUCTURE_PLACEMENT,
 			BigGlobeMod.modID(name),
 			new StructurePlacementType<T>() {
 
 				@Override
-				public #if MC_VERSION > MC_1_20_4 MapCodec<T> #else Codec<T> #endif codec() {
+				public  MapCodec<T>  codec() {
 					return codec;
 				}
 

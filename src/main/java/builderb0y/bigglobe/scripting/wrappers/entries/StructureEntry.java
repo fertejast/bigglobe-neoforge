@@ -25,11 +25,7 @@ public class StructureEntry extends EntryWrapper<Structure, StructureTag> {
 	public static final TypeInfo TYPE = TypeInfo.of(StructureEntry.class);
 	public static final NoopStructure CLIENT_NOOP_STRUCTURE = new NoopStructure(
 		new Structure.Config(
-			#if MC_VERSION >= MC_1_20_5
 				RegistryEntryList.empty(),
-			#else
-				RegistryEntryList.of(),
-			#endif
 			Collections.emptyMap(),
 			GenerationStep.Feature.RAW_GENERATION,
 			StructureTerrainAdaptation.NONE

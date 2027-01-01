@@ -27,10 +27,6 @@ public class VanillaLodShader extends Shader {
 		GLException.check();
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		GLException.check();
-		#if MC_VERSION >= MC_1_21_11
-			GL33C.glBindSampler(0, 0);
-			GLException.check();
-		#endif
 
 		glActiveTexture(GL_TEXTURE2);
 		GLException.check();
@@ -40,10 +36,6 @@ public class VanillaLodShader extends Shader {
 		GLException.check();
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		GLException.check();
-		#if MC_VERSION >= MC_1_21_11
-			GL33C.glBindSampler(2, 0);
-			GLException.check();
-		#endif
 
 		glUniform1i(this.blockAtlas, 0);
 		glUniform1i(this.lightmap, 2);

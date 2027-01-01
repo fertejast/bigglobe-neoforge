@@ -36,11 +36,7 @@ public abstract class SoulLavaFluid extends FlowableFluid {
 
 	@Override
 	public boolean isInfinite(
-		#if MC_VERSION >= MC_1_21_2
-			ServerWorld world
-		#else
 			World world
-		#endif
 	) {
 		return GameruleVersions.soulLavaSourceConversion(world);
 	}
@@ -51,7 +47,7 @@ public abstract class SoulLavaFluid extends FlowableFluid {
 	}
 
 	@Override
-	public int #if MC_VERSION >= MC_1_21_0 getMaxFlowDistance #else getFlowSpeed #endif (WorldView world) {
+	public int  getMaxFlowDistance  (WorldView world) {
 		return this.isNether(world) ? 4 : 2;
 	}
 
@@ -71,15 +67,6 @@ public abstract class SoulLavaFluid extends FlowableFluid {
 		return state.getHeight(world, pos) >= 0.44444445F && fluid.isIn(FluidTags.WATER);
 	}
 
-	#if MC_VERSION >= MC_1_21_5
-
-		@Override
-		public void onEntityCollision(World world, BlockPos pos, Entity entity, net.minecraft.entity.EntityCollisionHandler handler) {
-			handler.addEvent(net.minecraft.entity.CollisionEvent.LAVA_IGNITE);
-			handler.addPostCallback(net.minecraft.entity.CollisionEvent.LAVA_IGNITE, Entity::setOnFireFromLava);
-		}
-
-	#endif
 
 	@Override
 	public int getTickRate(WorldView world) {
@@ -87,11 +74,7 @@ public abstract class SoulLavaFluid extends FlowableFluid {
 	}
 
 	public boolean isNether(WorldView world) {
-		#if MC_VERSION >= MC_1_21_11
-			return world.getEnvironmentAttributes().getAttributeValue(net.minecraft.world.attribute.EnvironmentAttributes.FAST_LAVA_GAMEPLAY);
-		#else
 			return world.getDimension().ultrawarm();
-		#endif
 	}
 
 	@Override

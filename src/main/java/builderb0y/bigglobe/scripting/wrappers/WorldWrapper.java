@@ -475,7 +475,7 @@ public class WorldWrapper implements ScriptedColumnLookup {
 		Identifier identifier = IdentifierVersions.create(entityType);
 		if (Registries.ENTITY_TYPE.containsId(identifier)) {
 			this.world.spawnEntity((ServerWorld serverWorld) -> {
-				Entity entity = Registries.ENTITY_TYPE.get(identifier).create(serverWorld #if MC_VERSION >= MC_1_21_2 , SpawnReason.CHUNK_GENERATION #endif);
+				Entity entity = Registries.ENTITY_TYPE.get(identifier).create(serverWorld );
 				if (entity != null) {
 					entity.refreshPositionAndAngles(newX, newY, newZ, entity.getYaw(), entity.getPitch());
 					return entity;
@@ -501,7 +501,7 @@ public class WorldWrapper implements ScriptedColumnLookup {
 		NbtCompound copy = nbt.copy();
 		copy.putString("id", entityType);
 		this.world.spawnEntity((ServerWorld serverWorld) -> {
-			return EntityType.loadEntityWithPassengers(copy, serverWorld, #if MC_VERSION >= MC_1_21_2 SpawnReason.CHUNK_GENERATION, #endif (Entity entity) -> {
+			return EntityType.loadEntityWithPassengers(copy, serverWorld,  (Entity entity) -> {
 				entity.refreshPositionAndAngles(newX, newY, newZ, entity.getYaw(), entity.getPitch());
 				return entity;
 			});

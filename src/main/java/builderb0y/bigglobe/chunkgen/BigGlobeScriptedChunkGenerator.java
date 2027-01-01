@@ -135,9 +135,7 @@ import builderb0y.scripting.parsing.ScriptParsingException;
 
 import static builderb0y.bigglobe.versions.SpawnEntryVersions.*;
 
-#if MC_VERSION < MC_1_21_2
 import net.minecraft.world.gen.GenerationStep.Carver;
-#endif
 
 @AddPseudoField("biome_source")
 @AddPseudoField("decodeContext")
@@ -147,11 +145,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	public static final boolean WORLD_SLICES = false;
 	public static final AtomicBoolean TRACE_OPERATION = new AtomicBoolean(false);
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<BigGlobeScriptedChunkGenerator> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(BigGlobeScriptedChunkGenerator.class);
-	#else
-		public static final Codec<BigGlobeScriptedChunkGenerator> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(BigGlobeScriptedChunkGenerator.class).codec();
-	#endif
 
 	static {
 		ServerLifecycleEvents.SERVER_STARTED.register((MinecraftServer server) -> {
@@ -402,14 +396,12 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		return this.biomeSource;
 	}
 
-	#if MC_VERSION >= MC_1_20_5
 
 		@Override
 		public void initializeIndexedFeaturesList() {
 			//no-op.
 		}
 
-	#endif
 
 	public static void init() {
 		Registry.register(Registries.CHUNK_GENERATOR, BigGlobeMod.modID("scripted"), CODEC);
@@ -516,7 +508,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	}
 
 	@Override
-	public #if MC_VERSION >= MC_1_20_5 MapCodec #else Codec #endif<? extends ChunkGenerator> getCodec() {
+	public  MapCodec <? extends ChunkGenerator> getCodec() {
 		return CODEC;
 	}
 
@@ -535,7 +527,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		BiomeAccess biomeAccess,
 		StructureAccessor structureAccessor,
 		Chunk chunk
-		#if MC_VERSION < MC_1_21_2 , Carver carverStep #endif
+ , Carver carverStep 
 	) {
 		//no-op.
 	}
@@ -548,7 +540,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	public Pool<SpawnEntry> getSpawnEntries(RegistryEntry<Biome> biome, SpawnGroup group) {
 		return this.extraSpawns.computeIfAbsent(new BiomeSpawnGroup(biome, group), (BiomeSpawnGroup data) -> {
 			Pool<SpawnEntry> base = data.biome.value().getSpawnSettings().getSpawnEntries(data.spawnGroup);
-			#if MC_VERSION >= MC_1_21_5 List<Weighted<SpawnEntry>> #else List<SpawnEntry> #endif extra = (
+ List<SpawnEntry>  extra = (
 				this
 				.extraSpawnRegistry
 				.streamEntries()
@@ -567,7 +559,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 					result = Pool.of(extra);
 				}
 				else {
-					#if MC_VERSION >= MC_1_21_5 List<Weighted<SpawnEntry>> #else List<SpawnEntry> #endif combined = new ArrayList<>(base.getEntries().size() + extra.size());
+ List<SpawnEntry>  combined = new ArrayList<>(base.getEntries().size() + extra.size());
 					combined.addAll(base.getEntries());
 					combined.addAll(extra);
 					result = Pool.of(combined);
@@ -646,11 +638,11 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 						for (int q = 0; !bl && q < 4; q++) {
 							BlockPos blockPos = SpawnHelper.getEntitySpawnPos((ServerWorldAccess)region, type(spawnEntry), l, m);
-							if (type(spawnEntry).isSummonable() && #if MC_VERSION >= MC_1_20_5 SpawnRestriction.isSpawnPosAllowed(type(spawnEntry), region, blockPos) #else SpawnHelper.canSpawn(SpawnRestriction.getLocation(type(spawnEntry)), region, blockPos, type(spawnEntry)) #endif) {
+							if (type(spawnEntry).isSummonable() &&  SpawnRestriction.isSpawnPosAllowed(type(spawnEntry), region, blockPos) ) {
 								float f = type(spawnEntry).getWidth();
 								double d = MathHelper.clamp((double)l, (double)i + (double)f, (double)i + 16.0 - (double)f);
 								double e = MathHelper.clamp((double)m, (double)j + (double)f, (double)j + 16.0 - (double)f);
-								if (!region.isSpaceEmpty(type(spawnEntry).#if MC_VERSION >= MC_1_20_5 getSpawnBox #else createSimpleBoundingBox #endif(d, (double)blockPos.getY(), e))
+								if (!region.isSpaceEmpty(type(spawnEntry). getSpawnBox (d, (double)blockPos.getY(), e))
 									|| !SpawnRestriction.canSpawn(
 										type(spawnEntry), region, SpawnReason.CHUNK_GENERATION, BlockPos.ofFloored(d, (double)blockPos.getY(), e), region.getRandom()
 									)) {
@@ -659,7 +651,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 								Entity entity;
 								try {
-									entity = type(spawnEntry).create(((ServerWorldAccess)region).toServerWorld() #if MC_VERSION >= MC_1_21_2 , SpawnReason.NATURAL #endif);
+									entity = type(spawnEntry).create(((ServerWorldAccess)region).toServerWorld() );
 								} catch (Exception var27) {
 									BigGlobeMod.LOGGER.warn("Failed to create mob", (Throwable)var27);
 									continue;
@@ -671,7 +663,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 								entity.refreshPositionAndAngles(d, (double)blockPos.getY(), e, chunkRandom.nextFloat() * 360.0F, 0.0F);
 								if (entity instanceof MobEntity mobEntity && mobEntity.canSpawn(region, SpawnReason.CHUNK_GENERATION) && mobEntity.canSpawn(region)) {
-									entityData = mobEntity.initialize(region, region.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData #if MC_VERSION < MC_1_20_5 , null #endif);
+									entityData = mobEntity.initialize(region, region.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData );
 									region.spawnEntityAndPassengers(mobEntity);
 									bl = true;
 								}
@@ -696,9 +688,6 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 	@Override
 	public CompletableFuture<Chunk> populateNoise(
-		#if MC_VERSION < MC_1_21_0
-			Executor executor,
-		#endif
 		Blender blender,
 		NoiseConfig noiseConfig,
 		StructureAccessor structureAccessor,
@@ -900,11 +889,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 					this.columnEntryRegistry.chunkReuseColumns.add(columns);
 				}
 			},
-			#if MC_VERSION >= MC_1_21_0
 				Util.getMainWorkerExecutor()
-			#else
-				executor
-			#endif
 		)
 		.handle((Void result, Throwable throwable) -> {
 			if (throwable != null) {
@@ -1079,7 +1064,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		StructureAccessor structureAccessor,
 		Chunk chunk,
 		StructureTemplateManager structureTemplateManager
-		#if MC_VERSION >= MC_1_21_4 , RegistryKey<World> dimension #endif
+
 	) {
 		boolean distantHorizons = DistantHorizonsCompat.isOnDistantHorizonThread();
 		FinalStructures starts = this.structureManager.getFinalStructures(
@@ -1192,9 +1177,6 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 	@Override
 	public CompletableFuture<Chunk> populateBiomes(
-		#if MC_VERSION < MC_1_21_0
-			Executor executor,
-		#endif
 		NoiseConfig noiseConfig,
 		Blender blender,
 		StructureAccessor structureAccessor,
@@ -1202,9 +1184,6 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 	) {
 		if (!(this.biomeSource instanceof ScriptedColumnBiomeSource source)) {
 			return super.populateBiomes(
-				#if MC_VERSION < MC_1_21_0
-					executor,
-				#endif
 				noiseConfig,
 				blender,
 				structureAccessor,
@@ -1229,11 +1208,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 					}
 				}
 			},
-			#if MC_VERSION >= MC_1_20_1
 				Util.getMainWorkerExecutor()
-			#else
-				executor
-			#endif
 		)
 		.handle((Void result, Throwable throwable) -> {
 			if (throwable != null) {
@@ -1293,11 +1268,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 
 	@Override
 	public void
-		#if MC_VERSION >= MC_1_21_2
-			appendDebugHudText
-		#else
 			getDebugHudText
-		#endif
 	(List<String> text, NoiseConfig noiseConfig, BlockPos pos) {
 		ScriptedColumn column = this.columnEntryRegistry.columnFactory.create(new ScriptedColumn.Params(this, pos.getX(), pos.getZ(), ColumnUsage.GENERIC.normalHints()));
 		this.rootDebugDisplay.forEach(column, pos.getY(), (String id, Object value) -> text.add(id + ": " + value));

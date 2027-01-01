@@ -535,11 +535,7 @@ public abstract class AbstractDungeonStructure extends BigGlobeStructure impleme
 		public void initChest(BlockPos pos, ChestBlockEntity chest) {
 			Identifier identifier = BigGlobeMod.modID("chests/advanced_dungeon");
 			chest.setLootTable(
-				#if MC_VERSION >= MC_1_20_5
 					RegistryKey.of(RegistryKeys.LOOT_TABLE, identifier),
-				#else
-					identifier,
-				#endif
 				this.seed
 			);
 		}

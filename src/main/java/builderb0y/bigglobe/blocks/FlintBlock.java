@@ -14,7 +14,6 @@ public class FlintBlock extends SurfaceMaterialDecorationBlock {
 
 	public static final VoxelShape SHAPE = VoxelShapes.cuboidUnchecked(0.125D, 0.0D, 0.125D, 0.875D, 0.0625D, 0.875D);
 
-	#if MC_VERSION >= MC_1_20_3
 		//don't load BigGlobeAutoCodec too early.
 		public static final MapCodec<FlintBlock> CODEC = AbstractBlock.createCodec(FlintBlock::new);
 
@@ -23,7 +22,6 @@ public class FlintBlock extends SurfaceMaterialDecorationBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public FlintBlock(Settings settings) {
 		super(settings);

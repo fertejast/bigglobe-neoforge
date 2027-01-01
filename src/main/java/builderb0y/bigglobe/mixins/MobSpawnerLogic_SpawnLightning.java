@@ -16,11 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-#if MC_VERSION >= MC_1_20_3
 	import net.minecraft.block.spawner.MobSpawnerLogic;
-#else
-	import net.minecraft.world.MobSpawnerLogic;
-#endif
 
 @Mixin(MobSpawnerLogic.class)
 public abstract class MobSpawnerLogic_SpawnLightning {
@@ -28,19 +24,6 @@ public abstract class MobSpawnerLogic_SpawnLightning {
 	@Unique
 	public boolean bigglobe_spawnLightning;
 
-	#if MC_VERSION >= MC_1_21_6
-
-		@Inject(method = "readData", at = @At("HEAD"))
-		private void bigglobe_readLightning(World world, BlockPos pos, net.minecraft.storage.ReadView view, CallbackInfo callback) {
-			this.bigglobe_spawnLightning = view.getBoolean("bigglobe_SpawnLightning", this.bigglobe_spawnLightning);
-		}
-
-		@Inject(method = "writeData", at = @At("HEAD"))
-		private void bigglobe_writeLightning(net.minecraft.storage.WriteView view, CallbackInfo callback) {
-			view.putBoolean("bigglobe_SpawnLightning", this.bigglobe_spawnLightning);
-		}
-
-	#else
 
 		@Inject(method = "readNbt", at = @At("HEAD"))
 		private void bigglobe_readLightning(World world, BlockPos pos, NbtCompound nbt, CallbackInfo callback) {
@@ -54,7 +37,6 @@ public abstract class MobSpawnerLogic_SpawnLightning {
 			nbt.putBoolean("bigglobe_SpawnLightning", this.bigglobe_spawnLightning);
 		}
 
-	#endif
 
 	@Inject(method = "serverTick", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILSOFT)
 	private void bigglobe_spawnLightning(ServerWorld world, BlockPos pos, CallbackInfo callback, boolean spawned) {

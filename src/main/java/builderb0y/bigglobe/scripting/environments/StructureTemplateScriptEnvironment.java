@@ -24,9 +24,7 @@ import builderb0y.scripting.environments.MutableScriptEnvironment;
 
 import static builderb0y.scripting.bytecode.InsnTrees.*;
 
-#if MC_VERSION >= MC_1_21_0
 import net.minecraft.structure.StructureLiquidSettings;
-#endif
 
 public class StructureTemplateScriptEnvironment {
 
@@ -169,19 +167,11 @@ public class StructureTemplateScriptEnvironment {
 	}
 
 	public static boolean placeFluids(StructurePlacementData data) {
-		#if MC_VERSION >= MC_1_21_0
 			return data.shouldApplyWaterlogging();
-		#else
-			return data.shouldPlaceFluids();
-		#endif
 	}
 
 	public static void placeFluids(StructurePlacementData data, boolean placeFluids) {
-		#if MC_VERSION >= MC_1_21_0
 			data.setLiquidSettings(placeFluids ? StructureLiquidSettings.APPLY_WATERLOGGING : StructureLiquidSettings.IGNORE_WATERLOGGING);
-		#else
-			data.setPlaceFluids(placeFluids);
-		#endif
 	}
 
 	public static void addProcessors(StructurePlacementData data, StructureProcessorList processor) {

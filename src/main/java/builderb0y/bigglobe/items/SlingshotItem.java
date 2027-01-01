@@ -28,22 +28,14 @@ import builderb0y.bigglobe.versions.ActionResultVersions;
 import builderb0y.bigglobe.versions.EntityVersions;
 import builderb0y.bigglobe.versions.ItemStackVersions;
 
-#if MC_VERSION >= MC_1_21_2
-	import net.minecraft.item.consume.UseAction;
-	import net.minecraft.util.ActionResult;
-#else
 	import net.minecraft.util.TypedActionResult;
 	import net.minecraft.util.UseAction;
-#endif
 
 /**
 mostly a copy-paste of {@link BowItem} but edited to work with rocks,
 which are not an instance of {@link ArrowItem}.
 */
 public class SlingshotItem extends RangedWeaponItem
-	#if MC_VERSION < MC_1_20_5
-	implements Vanishable
-	#endif
 {
 
 	public static final Predicate<ItemStack> AMMUNITION_PREDICATE = (ItemStack stack) -> stack.isIn(BigGlobeItemTags.SLINGSHOT_AMMUNITION);
@@ -54,26 +46,22 @@ public class SlingshotItem extends RangedWeaponItem
 
 	@Override
 	public
-		#if MC_VERSION >= MC_1_21_2
-			boolean
-		#else
 			void
-		#endif
 	onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
 		float progress;
 		if (!(user instanceof PlayerEntity playerEntity)) {
-			return #if MC_VERSION >= MC_1_21_2 false #endif;
+			return ;
 		}
 		boolean creative = playerEntity.getAbilities().creativeMode;
 		ItemStack ammunitionStack = EntityVersions.getAmmunition(playerEntity, stack);
 		if ((ammunitionStack.isEmpty() || ammunitionStack.getItem() == Items.ARROW) && !creative) {
-			return #if MC_VERSION >= MC_1_21_2 false #endif;
+			return ;
 		}
 		if (ammunitionStack.isEmpty() || ammunitionStack.getItem() == Items.ARROW) {
 			ammunitionStack = new ItemStack(BigGlobeItems.ROCK);
 		}
-		if ((progress = BowItem.getPullProgress(this.getMaxUseTime(stack #if MC_VERSION >= MC_1_21_0 , user #endif) - remainingUseTicks)) < 0.1F) {
-			return #if MC_VERSION >= MC_1_21_2 false #endif;
+		if ((progress = BowItem.getPullProgress(this.getMaxUseTime(stack  , user ) - remainingUseTicks)) < 0.1F) {
+			return ;
 		}
 		boolean creativeRock = creative && ammunitionStack.isOf(BigGlobeItems.ROCK);
 		if (!world.isClient()) {
@@ -91,22 +79,17 @@ public class SlingshotItem extends RangedWeaponItem
 			}
 		}
 		playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
-		#if MC_VERSION >= MC_1_21_2
-			return true;
-		#endif
 	}
 
-	#if MC_VERSION >= MC_1_20_5
 
 		@Override
 		public void shoot(LivingEntity shooter, ProjectileEntity projectile, int index, float speed, float divergence, float yaw, @Nullable LivingEntity target) {
 
 		}
 
-	#endif
 
 	@Override
-	public int getMaxUseTime(ItemStack stack #if MC_VERSION >= MC_1_21_0 , LivingEntity user #endif) {
+	public int getMaxUseTime(ItemStack stack  , LivingEntity user ) {
 		return 72000;
 	}
 
@@ -136,11 +119,7 @@ public class SlingshotItem extends RangedWeaponItem
 
 	@Override
 	public
-		#if MC_VERSION >= MC_1_21_2
-			ActionResult
-		#else
 			TypedActionResult<ItemStack>
-		#endif
 	use(World world, PlayerEntity user, Hand hand) {
 		ItemStack itemStack = user.getStackInHand(hand);
 		boolean hasAmmunition = !EntityVersions.getAmmunition(user, itemStack).isEmpty();

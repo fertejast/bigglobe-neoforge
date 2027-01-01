@@ -17,7 +17,6 @@ public class NetherGrassBlock extends PlantBlock {
 
 	public static final VoxelShape SHAPE = Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 8.0D, 14.0D);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<NetherGrassBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(NetherGrassBlock.class);
 
 		@Override
@@ -25,7 +24,6 @@ public class NetherGrassBlock extends PlantBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public NetherGrassBlock(Settings settings) {
 		super(settings);

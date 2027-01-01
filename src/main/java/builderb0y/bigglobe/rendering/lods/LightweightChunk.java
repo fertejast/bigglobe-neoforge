@@ -76,13 +76,7 @@ public class LightweightChunk {
 							NbtElement containerNBT = compound.get("block_states");
 							if (containerNBT != null) {
 								DataResult<PalettedContainer<BlockState>> containerResult = (
-									#if MC_VERSION >= MC_1_21_9
-										world.getPalettesFactory().blockStatesContainerCodec()
-									#elif MC_VERSION >= MC_1_21_2
-										net.minecraft.world.chunk.SerializedChunk.CODEC
-									#else
 										net.minecraft.world.ChunkSerializer.CODEC
-									#endif
 									.parse(NbtOps.INSTANCE, containerNBT)
 								);
 								PalettedContainer<BlockState> container = DFUVersions.getResult(containerResult);

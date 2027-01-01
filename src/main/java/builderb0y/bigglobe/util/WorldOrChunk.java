@@ -191,7 +191,7 @@ public interface WorldOrChunk extends BlockView {
 		@Override
 		public void setBlockState(BlockPos pos, BlockState state) {
 			if (state != null) {
-				this.chunk.setBlockState(pos, state, #if MC_VERSION >= MC_1_21_5 Block.NOTIFY_LISTENERS | Block.FORCE_STATE #else false #endif);
+				this.chunk.setBlockState(pos, state,  false );
 				if (state.hasBlockEntity()) {
 					BlockEntity blockEntity = ((BlockEntityProvider)(state.getBlock())).createBlockEntity(pos, state);
 					if (blockEntity != null) this.chunk.setBlockEntity(blockEntity);

@@ -72,10 +72,8 @@ public class DumpRegistriesCommand {
 		dumpRegistries(context, registryRoot, tagsRoot, dynamicCodecs, ops);
 		//this code is disabled because mojang has not implemented shaped recipe serializing yet.
 		/*
-		#if MC_VERSION >= MC_1_20_2
 			dumpRecipes(context, ops, recipeRoot);
 			dumpLootTables(context, ops, lootTablesRoot);
-		#endif
 		*/
 	}
 
@@ -152,7 +150,6 @@ public class DumpRegistriesCommand {
 
 	//this code is disabled because mojang has not implemented shaped recipe serializing yet.
 	/*
-	#if MC_VERSION >= MC_1_20_2
 		public static void dumpRecipes(CommandContext<ServerCommandSource> context, RegistryOps<JsonElement> ops, File recipeRoot) {
 			context
 			.getSource()
@@ -212,7 +209,6 @@ public class DumpRegistriesCommand {
 				});
 			});
 		}
-	#endif
 	*/
 
 	public static String identifierPath(Identifier identifier) {

@@ -9,11 +9,7 @@ import builderb0y.bigglobe.util.SafeCloseable;
 
 @Environment(EnvType.CLIENT)
 public abstract class VersionedVertexConsumer
-#if MC_VERSION >= MC_1_21_0
 	implements VertexConsumer, SafeCloseable
-#else
-	extends net.minecraft.client.render.FixedColorVertexConsumer implements SafeCloseable
-#endif
 {
 	public final int allFlags;
 	public int flags;
@@ -82,23 +78,9 @@ public abstract class VersionedVertexConsumer
 			this.handlePosition(x, y, z);
 			this.checkEnd();
 		}
-		#if MC_VERSION < MC_1_21_0
-			if (this.colorFixed) this.color(this.fixedRed, this.fixedGreen, this.fixedBlue, this.fixedAlpha);
-		#endif
 		return this;
 	}
 
-	#if MC_VERSION < MC_1_21_0
-
-		@Override
-		public VertexConsumer vertex(double x, double y, double z) {
-			return this.vertex((float)(x), (float)(y), (float)(z));
-		}
-
-		@Override
-		public void next() {}
-
-	#endif
 
 	@Override
 	public VertexConsumer color(float red, float green, float blue, float alpha) {

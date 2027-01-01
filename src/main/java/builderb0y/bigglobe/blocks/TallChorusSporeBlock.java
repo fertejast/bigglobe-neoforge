@@ -12,7 +12,6 @@ import builderb0y.bigglobe.versions.BlockStateVersions;
 
 public class TallChorusSporeBlock extends TallPlantBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<TallChorusSporeBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(TallChorusSporeBlock.class);
 
 		@Override
@@ -20,7 +19,6 @@ public class TallChorusSporeBlock extends TallPlantBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public TallChorusSporeBlock(Settings settings) {
 		super(settings);

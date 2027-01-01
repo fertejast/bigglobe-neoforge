@@ -31,11 +31,7 @@ import builderb0y.bigglobe.util.DelayedEntryList;
 
 public class ScriptedColumnBiomeSource extends BiomeSource {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<ScriptedColumnBiomeSource> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ScriptedColumnBiomeSource.class);
-	#else
-		public static final Codec<ScriptedColumnBiomeSource> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ScriptedColumnBiomeSource.class).codec();
-	#endif
 
 	public final ColumnYToBiomeScript.Holder script;
 	public final DelayedEntryList<Biome> all_possible_biomes;
@@ -72,7 +68,7 @@ public class ScriptedColumnBiomeSource extends BiomeSource {
 	}
 
 	@Override
-	public #if MC_VERSION >= MC_1_20_5 MapCodec #else Codec #endif <? extends BiomeSource> getCodec() {
+	public  MapCodec  <? extends BiomeSource> getCodec() {
 		return CODEC;
 	}
 

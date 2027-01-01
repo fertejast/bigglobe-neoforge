@@ -37,11 +37,7 @@ public class DataHelper<T_Owner> {
 
 	public void read(
 		T_Owner owner,
-		#if MC_VERSION >= MC_1_21_6
-			net.minecraft.storage.ReadView data
-		#else
 			NbtCompound data
-		#endif
 	) {
 		for (Entry<?> entry : this.entries) {
 			entry.read(owner, data);
@@ -50,11 +46,7 @@ public class DataHelper<T_Owner> {
 
 	public void write(
 		T_Owner owner,
-		#if MC_VERSION >= MC_1_21_6
-			net.minecraft.storage.WriteView data
-		#else
 			NbtCompound data
-		#endif
 	) {
 		for (Entry<?> entry : this.entries) {
 			entry.write(owner, data);
@@ -73,18 +65,6 @@ public class DataHelper<T_Owner> {
 			this.accessor = Objects.requireNonNull(builder.accessor, "accessor");
 		}
 
-		#if MC_VERSION >= MC_1_21_6
-
-			public void read(T_Owner owner, net.minecraft.storage.ReadView data) {
-				this.accessor.set(owner, data.read(this.name, this.codec).orElse(null));
-			}
-
-			public void write(T_Owner owner, net.minecraft.storage.WriteView data) {
-				T_Component component = this.accessor.get(owner);
-				if (component != null) data.put(this.name, this.codec, component);
-			}
-
-		#else
 
 			public void read(T_Owner owner, NbtCompound nbt) {
 				NbtElement input = nbt.get(this.name);
@@ -97,7 +77,6 @@ public class DataHelper<T_Owner> {
 				if (component != null) nbt.put(this.name, this.codec.encodeStart(RegistryOps.of(NbtOps.INSTANCE, BigGlobeMod.getCurrentServer().getRegistryManager()), component).resultOrPartial(BigGlobeMod.LOGGER::error).orElse(null));
 			}
 
-		#endif
 	}
 
 	public class EntryBuilder<T_Component> {

@@ -12,7 +12,6 @@ import net.minecraft.world.BlockView;
 
 public class StickBlock extends SurfaceMaterialDecorationBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		//don't load BigGlobeAutoCodec too early.
 		public static final MapCodec<StickBlock> CODEC = AbstractBlock.createCodec(StickBlock::new);
 
@@ -21,7 +20,6 @@ public class StickBlock extends SurfaceMaterialDecorationBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public static final VoxelShape SHAPE = VoxelShapes.cuboidUnchecked(0.0D, 0.0D, 0.0D, 1.0D, 0.125D, 1.0D);
 

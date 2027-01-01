@@ -17,9 +17,6 @@ import builderb0y.bigglobe.networking.base.C2SPlayPacketHandler;
 import builderb0y.bigglobe.versions.EntityVersions;
 import builderb0y.bigglobe.versions.GameProfileVersions;
 
-#if MC_VERSION < MC_1_21_0
-	import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
-#endif
 
 public class UseWaypointPacket implements C2SPlayPacketHandler<Integer> {
 

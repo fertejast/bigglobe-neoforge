@@ -138,7 +138,7 @@ public class WaypointEntity extends Entity {
 	}
 
 	@Override
-	public boolean canUsePortals(#if MC_VERSION >= MC_1_21_0 boolean allowVehicles #endif) {
+	public boolean canUsePortals( boolean allowVehicles ) {
 		return false;
 	}
 
@@ -194,7 +194,7 @@ public class WaypointEntity extends Entity {
 	}
 
 	@Override
-	public boolean damage(#if MC_VERSION >= MC_1_21_2 ServerWorld world, #endif DamageSource source, float amount) {
+	public boolean damage( DamageSource source, float amount) {
 		return this.implDamage(source, amount);
 	}
 
@@ -247,23 +247,10 @@ public class WaypointEntity extends Entity {
 	}
 
 	@Override
-	public void initDataTracker(#if MC_VERSION >= MC_1_20_5 DataTracker.Builder builder #endif) {
+	public void initDataTracker( DataTracker.Builder builder ) {
 		//not synced.
 	}
 
-	#if MC_VERSION >= MC_1_21_6
-
-		@Override
-		public void readCustomData(net.minecraft.storage.ReadView view) {
-			//not savable.
-		}
-
-		@Override
-		public void writeCustomData(net.minecraft.storage.WriteView view) {
-			//not savable.
-		}
-
-	#else
 
 		@Override
 		public void writeCustomDataToNbt(NbtCompound nbt) {
@@ -275,7 +262,6 @@ public class WaypointEntity extends Entity {
 			//not savable.
 		}
 
-	#endif
 
 	public static class Orbit {
 

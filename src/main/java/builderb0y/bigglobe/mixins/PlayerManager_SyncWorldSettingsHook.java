@@ -36,9 +36,7 @@ public class PlayerManager_SyncWorldSettingsHook {
 	private void bigglobe_syncAllDimSettings(
 		ClientConnection connection,
 		ServerPlayerEntity player,
-		#if MC_VERSION >= MC_1_20_2
 		net.minecraft.server.network.ConnectedClientData clientData,
-		#endif
 		CallbackInfo callback
 	) {
 		if (InstalledMods.IMMERSIVE_PORTALS) {

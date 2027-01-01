@@ -21,17 +21,11 @@ import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 import builderb0y.bigglobe.items.BigGlobeItems;
 
-#if MC_VERSION >= MC_1_20_3
 	import net.minecraft.block.cauldron.CauldronBehavior.CauldronBehaviorMap;
-#endif
 
 public class SoulCauldronBlock extends AbstractCauldronBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final CauldronBehaviorMap BEHAVIOR_MAP = CauldronBehavior.createMap(BigGlobeMod.MODID + ":soul_cauldron");
-	#else
-		public static final Map<Item, CauldronBehavior> BEHAVIOR_MAP = CauldronBehavior.createMap();
-	#endif
 	public static final CauldronBehavior
 		FILL_WITH_SOUL_LAVA = (state, world, pos, player, hand, stack) -> {
 			return CauldronBehavior.fillCauldron(world, pos, player, hand, stack, BigGlobeBlocks.SOUL_CAULDRON.getDefaultState(), SoundEvents.ITEM_BUCKET_EMPTY_LAVA);
@@ -40,7 +34,6 @@ public class SoulCauldronBlock extends AbstractCauldronBlock {
 			return CauldronBehavior.emptyCauldron(state, world, pos, player, hand, stack, new ItemStack(BigGlobeItems.SOUL_LAVA_BUCKET), Predicates.alwaysTrue(), SoundEvents.ITEM_BUCKET_FILL_LAVA);
 		};
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<SoulCauldronBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(SoulCauldronBlock.class);
 
 		@Override
@@ -48,20 +41,14 @@ public class SoulCauldronBlock extends AbstractCauldronBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public SoulCauldronBlock(Settings settings) {
 		super(settings, BEHAVIOR_MAP);
 	}
 
 	public static void init() {
-		#if MC_VERSION >= MC_1_20_3
 			CauldronBehavior.EMPTY_CAULDRON_BEHAVIOR.map().put(BigGlobeItems.SOUL_LAVA_BUCKET, FILL_WITH_SOUL_LAVA);
 			BEHAVIOR_MAP.map().put(Items.BUCKET, EMPTY_SOUL_LAVA_CAULDRON);
-		#else
-			CauldronBehavior.EMPTY_CAULDRON_BEHAVIOR.put(BigGlobeItems.SOUL_LAVA_BUCKET, FILL_WITH_SOUL_LAVA);
-			BEHAVIOR_MAP.put(Items.BUCKET, EMPTY_SOUL_LAVA_CAULDRON);
-		#endif
 	}
 
 	@Override
@@ -82,29 +69,25 @@ public class SoulCauldronBlock extends AbstractCauldronBlock {
 		World world,
 		BlockPos pos,
 		Entity entity
-		#if MC_VERSION >= MC_1_21_5 , net.minecraft.entity.EntityCollisionHandler handler #endif
-		#if MC_VERSION >= MC_1_21_9 , boolean movingFastOrBlockPosIsInsideDestinationBox #endif
+
+
 	) {
 		super.onEntityCollision(
 			state,
 			world,
 			pos,
 			entity
-			#if MC_VERSION >= MC_1_21_5 , handler #endif
-			#if MC_VERSION >= MC_1_21_9 , movingFastOrBlockPosIsInsideDestinationBox #endif
+
+
 		);
-		#if MC_VERSION >= MC_1_21_6
-			entity.setOnFireFromLava();
-		#else
 			if (this.isEntityTouchingFluid(state, pos, entity)) {
 				entity.setOnFireFromLava();
 			}
-		#endif
 	}
 
 	@Override
 	@SuppressWarnings("deprecation")
-	public int getComparatorOutput(BlockState state, World world, BlockPos pos #if MC_VERSION >= MC_1_21_9 , Direction direction #endif) {
+	public int getComparatorOutput(BlockState state, World world, BlockPos pos ) {
 		return 3;
 	}
 }

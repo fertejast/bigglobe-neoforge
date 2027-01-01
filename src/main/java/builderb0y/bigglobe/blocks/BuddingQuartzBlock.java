@@ -14,7 +14,6 @@ import builderb0y.bigglobe.util.Directions;
 
 public class BuddingQuartzBlock extends BuddingAmethystBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<BuddingQuartzBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(BuddingQuartzBlock.class);
 
 		@Override
@@ -22,7 +21,6 @@ public class BuddingQuartzBlock extends BuddingAmethystBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public BuddingQuartzBlock(Settings settings) {
 		super(settings);

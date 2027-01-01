@@ -131,11 +131,11 @@ public class BigGlobeStructures {
 		return Registry.register(Registries.STRUCTURE_PIECE, BigGlobeMod.modID(name), type);
 	}
 
-	public static <T_Structure extends Structure> StructureType<T_Structure> registerType(String name, #if MC_VERSION >= MC_1_20_5 MapCodec #else Codec #endif <T_Structure> codec) {
+	public static <T_Structure extends Structure> StructureType<T_Structure> registerType(String name,  MapCodec  <T_Structure> codec) {
 		return Registry.register(Registries.STRUCTURE_TYPE, BigGlobeMod.modID(name), () -> codec);
 	}
 
-	public static <T_Placement extends StructurePlacement> StructurePlacementType<T_Placement> registerPlacement(String name, #if MC_VERSION >= MC_1_20_5 MapCodec #else Codec #endif <T_Placement> codec) {
+	public static <T_Placement extends StructurePlacement> StructurePlacementType<T_Placement> registerPlacement(String name,  MapCodec  <T_Placement> codec) {
 		return Registry.register(Registries.STRUCTURE_PLACEMENT, BigGlobeMod.modID(name), () -> codec);
 	}
 

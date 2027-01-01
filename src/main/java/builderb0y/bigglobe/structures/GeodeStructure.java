@@ -50,11 +50,7 @@ import builderb0y.bigglobe.versions.HeightLimitViewVersions;
 
 public class GeodeStructure extends BigGlobeStructure implements RawGenerationStructure {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<GeodeStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(GeodeStructure.class);
-	#else
-		public static final Codec<GeodeStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(GeodeStructure.class).codec();
-	#endif
 
 	public final Grid3D noise;
 	public final @VerifyRandomRange(min = 0.0D, minInclusive = false, max = 112.0D) RandomSource radius;

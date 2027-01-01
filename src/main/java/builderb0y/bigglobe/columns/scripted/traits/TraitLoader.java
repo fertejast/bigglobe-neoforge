@@ -40,7 +40,7 @@ public class TraitLoader {
 		Map<RegistryEntry<WorldTrait>, WorldTraitProvider> result = new HashMap<>(32);
 		TraitLoadingException failure = null;
 		for (Resource resource : resources) {
-			context.logger().logMessageLazy(() -> "Loading traits from " + resource.#if MC_VERSION >= MC_1_20_5 getPackId() #else getResourcePackName() #endif);
+			context.logger().logMessageLazy(() -> "Loading traits from " + resource. getPackId() );
 			try (BufferedReader reader = resource.getReader()) {
 				result.putAll(context.withData(new UnknownData<>(JsonOps.INSTANCE, JsonParser.parseReader(reader))).decodeWith(MAP_CODER));
 			}

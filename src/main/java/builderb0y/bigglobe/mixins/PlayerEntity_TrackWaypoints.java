@@ -34,38 +34,6 @@ public class PlayerEntity_TrackWaypoints implements WaypointTracker {
 		return this.bigglobe_waypoints;
 	}
 
-	#if MC_VERSION >= MC_1_21_6
-
-		@Inject(method = "<init>", at = @At("RETURN"))
-		private void bigglobe_initPlayerWaypointManager(
-			World world,
-			GameProfile profile,
-			CallbackInfo callback
-		) {
-			this.bigglobe_waypoints = PlayerWaypointManager.create((PlayerEntity)(Object)(this));
-		}
-
-		@Inject(method = "readCustomData", at = @At("RETURN"))
-		private void bigglobe_loadHyperspaceEntrance(net.minecraft.storage.ReadView view, CallbackInfo callback) {
-			if (this.bigglobe_waypoints != null) {
-				this.bigglobe_waypoints.entrance = view.read("bigglobe_hyperspace_entrance", BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(PackedWorldPos.CoderHolder.CODER)).orElse(null);
-			}
-		}
-
-		@Inject(method = "writeCustomData", at = @At("RETURN"))
-		private void bigglobe_saveHyperspaceEntrance(net.minecraft.storage.WriteView view, CallbackInfo callback) {
-			if (this.bigglobe_waypoints != null && this.bigglobe_waypoints.entrance != null) {
-				view.put(
-					"bigglobe_hyperspace_entrance",
-					BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(
-						PackedWorldPos.CoderHolder.CODER
-					),
-					this.bigglobe_waypoints.entrance
-				);
-			}
-		}
-
-	#else
 
 		@Inject(method = "<init>", at = @At("RETURN"))
 		private void bigglobe_initPlayerWaypointManager(
@@ -107,5 +75,4 @@ public class PlayerEntity_TrackWaypoints implements WaypointTracker {
 			}
 		}
 
-	#endif
 }

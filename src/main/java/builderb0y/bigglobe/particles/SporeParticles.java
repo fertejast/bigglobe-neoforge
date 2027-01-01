@@ -24,11 +24,9 @@ import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 import builderb0y.bigglobe.versions.RegistryVersions;
 
-#if MC_VERSION >= MC_1_20_5
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.util.math.random.Random;
-#endif
 
 public class SporeParticles {
 
@@ -43,11 +41,7 @@ public class SporeParticles {
 
 	public static class Effect implements ParticleEffect {
 
-		#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<Effect> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(Effect.class);
-		#else
-		public static final Codec<Effect> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(Effect.class).codec();
-		#endif
 
 		public final int red, green, blue;
 
@@ -73,7 +67,7 @@ public class SporeParticles {
 		}
 
 		@Override
-		public String #if MC_VERSION >= MC_1_20_5 toString #else asString #endif() {
+		public String  toString () {
 			return "SporeParticles$Effect: { red: " + this.red + ", green: " + this.green + ", blue: " + this.blue + " }";
 		}
 	}
@@ -83,10 +77,9 @@ public class SporeParticles {
 		public static final Type INSTANCE = new Type();
 
 		public Type() {
-			super(false #if MC_VERSION < MC_1_20_5 , ServerFactory.INSTANCE #endif);
+			super(false );
 		}
 
-		#if MC_VERSION >= MC_1_20_5
 
 			@Override
 			public MapCodec<Effect> getCodec() {
@@ -97,13 +90,6 @@ public class SporeParticles {
 			public PacketCodec<? super RegistryByteBuf, Effect> getPacketCodec() {
 				return PacketCodec.of(Effect::write, Effect::read);
 			}
-		#else
-
-			@Override
-			public Codec<Effect> getCodec() {
-				return Effect.CODEC;
-			}
-		#endif
 	}
 
 	@Environment(EnvType.CLIENT)
@@ -115,16 +101,6 @@ public class SporeParticles {
 			this.spriteProvider = spriteProvider;
 		}
 
-		#if MC_VERSION >= MC_1_21_9
-
-			@Override
-			public @Nullable Particle createParticle(Effect parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, Random random) {
-				WaterSuspendParticle particle = new WaterSuspendParticle(world, x, y, z, velocityX, velocityY, velocityZ, this.spriteProvider.getSprite(random));
-				particle.setColor(parameters.red / 255.0F, parameters.green / 255.0F, parameters.blue / 255.0F);
-				return particle;
-			}
-
-		#else
 
 			@Override
 			public @Nullable Particle createParticle(Effect parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
@@ -133,33 +109,6 @@ public class SporeParticles {
 				return particle;
 			}
 
-		#endif
 	}
 
-	#if MC_VERSION < MC_1_20_5
-
-		@SuppressWarnings("deprecation")
-		public static class ServerFactory implements ParticleEffect.Factory<Effect> {
-
-			public static final ServerFactory INSTANCE = new ServerFactory();
-
-			@Override
-			public Effect read(ParticleType<Effect> type, StringReader reader) throws CommandSyntaxException {
-				return new Effect(nextComponent(reader), nextComponent(reader), nextComponent(reader));
-			}
-
-			public static int nextComponent(StringReader reader) throws CommandSyntaxException {
-				reader.expect(' ');
-				int value = reader.readInt();
-				if (value < 0) throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.integerTooLow().createWithContext(reader, value, 0);
-				if (value > 255) throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.integerTooHigh().createWithContext(reader, value, 255);
-				return value;
-			}
-
-			@Override
-			public Effect read(ParticleType<Effect> type, PacketByteBuf buffer) {
-				return new Effect(buffer.readUnsignedByte(), buffer.readUnsignedByte(), buffer.readUnsignedByte());
-			}
-		}
-	#endif
 }

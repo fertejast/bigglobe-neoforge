@@ -19,12 +19,10 @@ import net.minecraft.world.WorldView;
 
 public abstract class SurfaceMaterialDecorationBlock extends Block implements Waterloggable {
 
-	#if MC_VERSION >= MC_1_20_3
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		public abstract MapCodec getCodec();
-	#endif
 
 	public SurfaceMaterialDecorationBlock(AbstractBlock.Settings settings) {
 		super(settings);
@@ -54,26 +52,15 @@ public abstract class SurfaceMaterialDecorationBlock extends Block implements Wa
 	@Deprecated
 	@SuppressWarnings("deprecation")
 	public BlockState getStateForNeighborUpdate(
-		#if MC_VERSION >= MC_1_21_2
-			BlockState state,
-			WorldView world,
-			net.minecraft.world.tick.ScheduledTickView tickView,
-			BlockPos pos,
-			Direction direction,
-			BlockPos neighborPos,
-			BlockState neighborState,
-			Random random
-		#else
 			BlockState state,
 			Direction direction,
 			BlockState neighborState,
 			WorldAccess world,
 			BlockPos pos,
 			BlockPos neighborPos
-		#endif
 	) {
 		if (state.get(Properties.WATERLOGGED)) {
-			#if MC_VERSION >= MC_1_21_2 tickView #else world #endif .scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+ world  .scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
 		}
 		if (direction == Direction.DOWN && !this.canPlaceAt(state, world, pos)) {
 			return BlockStates.AIR;

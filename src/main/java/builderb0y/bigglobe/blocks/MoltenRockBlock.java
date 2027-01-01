@@ -31,7 +31,6 @@ import builderb0y.bigglobe.util.RandomSelector;
 
 public class MoltenRockBlock extends Block {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<MoltenRockBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(MoltenRockBlock.class);
 
 		@Override
@@ -39,7 +38,6 @@ public class MoltenRockBlock extends Block {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public final @VerifyIntRange(min = 1, max = 8) int heat;
 
@@ -52,23 +50,12 @@ public class MoltenRockBlock extends Block {
 	@Deprecated
 	@SuppressWarnings("deprecation")
 	public BlockState getStateForNeighborUpdate(
-		#if MC_VERSION >= MC_1_21_2
-			BlockState state,
-			WorldView world,
-			net.minecraft.world.tick.ScheduledTickView tickView,
-			BlockPos pos,
-			Direction direction,
-			BlockPos neighborPos,
-			BlockState neighborState,
-			Random random
-		#else
 			BlockState state,
 			Direction direction,
 			BlockState neighborState,
 			WorldAccess world,
 			BlockPos pos,
 			BlockPos neighborPos
-		#endif
 	) {
 		if (
 			world instanceof ServerWorld serverWorld &&
@@ -119,13 +106,9 @@ public class MoltenRockBlock extends Block {
 		if (
 			world instanceof ServerWorld serverWorld &&
 			entity instanceof LivingEntity living &&
-			#if MC_VERSION < MC_1_21_0
-				//MC 1.21 checks this condition automatically.
-				!EnchantmentHelper.hasFrostWalker(living) &&
-			#endif
 			world.random.nextInt((10 - this.heat) * 10) == 0
 		) {
-			entity.damage(#if MC_VERSION >= MC_1_21_2 serverWorld, #endif world.getDamageSources().hotFloor(), this.heat * 0.5F);
+			entity.damage( world.getDamageSources().hotFloor(), this.heat * 0.5F);
 		}
 	}
 

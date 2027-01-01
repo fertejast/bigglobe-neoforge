@@ -17,7 +17,6 @@ import builderb0y.bigglobe.versions.BlockStateVersions;
 @AddPseudoField("suspicious_stew_effect")
 public class NetherFlowerBlock extends FlowerBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<NetherFlowerBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(NetherFlowerBlock.class);
 
 		@Override
@@ -25,9 +24,7 @@ public class NetherFlowerBlock extends FlowerBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
-	#if MC_VERSION >= MC_1_20_5
 
 		public NetherFlowerBlock(RegistryEntry<StatusEffect> suspicious_stew_effect, float effect_duration, Settings settings) {
 			super(suspicious_stew_effect, effect_duration, settings);
@@ -40,22 +37,6 @@ public class NetherFlowerBlock extends FlowerBlock {
 		public float effect_duration() {
 			return this.getStewEffects().effects().get(0).duration() / 20.0F;
 		}
-	#else
-
-		public NetherFlowerBlock(RegistryEntry<StatusEffect> suspicious_stew_effect, int effect_duration, Settings settings) {
-			super(suspicious_stew_effect.value(), effect_duration, settings);
-		}
-
-		#if MC_VERSION >= MC_1_20_3
-			public RegistryEntry<StatusEffect> suspicious_stew_effect() {
-				return this.getStewEffects().get(0).effect().getRegistryEntry();
-			}
-
-			public int effect_duration() {
-				return this.getStewEffects().get(0).duration();
-			}
-		#endif
-	#endif
 
 	@Override
 	public boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {

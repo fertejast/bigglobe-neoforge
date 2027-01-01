@@ -101,15 +101,9 @@ public class LocateStructuresCommand extends AsyncCommand {
 								)
 							)
 							.styled((Style style) -> (
-								#if MC_VERSION >= MC_1_21_5
-									style
-									.withHoverEvent(new HoverEvent.ShowText(Text.translatable("commands.bigglobe.locate.clickToTeleport")))
-									.withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + center.getX() + " " + center.getY() + " " + center.getZ()))
-								#else
 									style
 									.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("commands.bigglobe.locate.clickToTeleport")))
 									.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + center.getX() + " " + center.getY() + " " + center.getZ()))
-								#endif
 							));
 						}, false);
 					});

@@ -53,11 +53,7 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 @AddPseudoField("biome_source")
 public class EmptyChunkGenerator extends ChunkGenerator {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<EmptyChunkGenerator> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(EmptyChunkGenerator.class);
-	#else
-		public static final Codec<EmptyChunkGenerator> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(EmptyChunkGenerator.class).codec();
-	#endif
 
 	public static record Height(int min_y, int max_y) {}
 	public final Height height;
@@ -79,7 +75,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 	}
 
 	@Override
-	public #if MC_VERSION >= MC_1_20_5 MapCodec #else Codec #endif <? extends ChunkGenerator> getCodec() {
+	public  MapCodec  <? extends ChunkGenerator> getCodec() {
 		return CODEC;
 	}
 
@@ -91,7 +87,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 		BiomeAccess biomeAccess,
 		StructureAccessor structureAccessor,
 		Chunk chunk
-		#if MC_VERSION < MC_1_21_2 , net.minecraft.world.gen.GenerationStep.Carver carverStep #endif
+ , net.minecraft.world.gen.GenerationStep.Carver carverStep 
 	) {
 
 	}
@@ -113,9 +109,6 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public CompletableFuture<Chunk> populateNoise(
-		#if MC_VERSION < MC_1_21_0
-			Executor executor,
-		#endif
 		Blender blender,
 		NoiseConfig noiseConfig,
 		StructureAccessor structureAccessor,
@@ -148,11 +141,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public void
-		#if MC_VERSION >= MC_1_21_2
-			appendDebugHudText
-		#else
 			getDebugHudText
-		#endif
 	(List<String> text, NoiseConfig noiseConfig, BlockPos pos) {
 
 	}
@@ -180,7 +169,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 		StructureAccessor structureAccessor,
 		Chunk chunk,
 		StructureTemplateManager structureTemplateManager
-		#if MC_VERSION >= MC_1_21_4 , RegistryKey<World> dimension #endif
+
 	) {
 
 	}

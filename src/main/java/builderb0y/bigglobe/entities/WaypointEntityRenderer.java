@@ -25,11 +25,7 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 	public static final Identifier TEXTURE = BigGlobeMod.mcID("textures/particle/flash.png");
 	public static RenderLayer LIGHTNING_LAYER;
 	static {
-		#if MC_VERSION >= MC_1_21_11
-			RenderLayer layer = RenderLayers.lightning();
-		#else
 			RenderLayer layer = RenderLayer.getLightning();
-		#endif
 		got:
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
 			try {
@@ -194,10 +190,8 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 				}
 			}
 		}
-		#if MC_VERSION < MC_1_21_2
 			WaypointWarpRenderer renderer = WaypointWarpRenderer.INSTANCE;
 			if (renderer != null) renderer.markWaypointVisible(state.x, state.y, state.z, state.age, state.health);
-		#endif
 	}
 
 	public static void vertex(
@@ -212,44 +206,16 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 		float a,
 		Vector4f scratch
 	) {
-		#if MC_VERSION < MC_1_20_5
-			//use w=0 instead of w=1 because the translation
-			//component of the matrices offsets from being relative
-			//to the entity to being relative to the camera.
-			//however, our positions are already relative to the camera,
-			//so offset is necessary.
-			matrices.getPositionMatrix().transform(scratch.set(x, y, z, 0.0F));
-			x = scratch.x;
-			y = scratch.y;
-			z = scratch.z;
-		#endif
-		buffer.vertex(x, y, z).color(r, g, b, a) #if MC_VERSION < MC_1_21_0 .next() #endif;
+		buffer.vertex(x, y, z).color(r, g, b, a) ;
 	}
 
-	#if MC_VERSION < MC_1_20_4
 
-		//1.20.4 has this built in, so this override is only necessary in older versions.
-		@Override
-		public boolean hasLabel(WaypointEntity entity) {
-			return (
-				entity.shouldRenderName() || (
-					entity.hasCustomName() &&
-					MinecraftClient.getInstance().crosshairTarget instanceof EntityHitResult hit &&
-					hit.getEntity() == entity
-				)
-			);
-		}
-
-	#endif
-
-	#if MC_VERSION < MC_1_21_2
 
 		@Override
 		public Identifier getTexture(WaypointEntity entity) {
 			return TEXTURE;
 		}
 
-	#endif
 
 	@Override
 	public WaypointEntityRenderer.State createState() {
@@ -266,9 +232,7 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 
 	public static class State extends BigGlobeEntityRenderer.State {
 
-		#if MC_VERSION <= MC_1_21_1
 			public float age;
-		#endif
 		public float health, partialTicks;
 		public WaypointEntity.Orbit[] orbits;
 	}

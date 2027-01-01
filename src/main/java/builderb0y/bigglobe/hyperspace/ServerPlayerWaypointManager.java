@@ -52,7 +52,7 @@ public class ServerPlayerWaypointManager extends PlayerWaypointManager {
 						HyperspaceCollapseTicketType.TYPE,
 						pos,
 						server.getPlayerManager().getViewDistance()
-						#if MC_VERSION < MC_1_21_5 , pos #endif
+ , pos 
 					);
 				}
 			}
@@ -76,9 +76,6 @@ public class ServerPlayerWaypointManager extends PlayerWaypointManager {
 	public void reducePlayerHealthTo(float targetHealth) {
 		if (this.player.getHealth() > targetHealth) {
 			this.player.damage(
-				#if MC_VERSION >= MC_1_21_2
-					EntityVersions.getServerWorld(this.serverPlayer()),
-				#endif
 				this.player.getDamageSources().outOfWorld(),
 				this.player.getHealth() - targetHealth
 			);

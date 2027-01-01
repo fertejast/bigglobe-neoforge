@@ -48,7 +48,7 @@ public class PaletteIdReplacer {
 				BlockState to = replacements.runtimeStates.get(from);
 				if (to != null) {
 					changed = true;
-					lookup[id] = BigGlobeMath.toShortExact(palette.index(to #if MC_VERSION >= MC_1_21_9 , container #endif));
+					lookup[id] = BigGlobeMath.toShortExact(palette.index(to ));
 				}
 				else {
 					lookup[id] = BigGlobeMath.toShortExact(id);

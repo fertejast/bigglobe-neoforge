@@ -40,19 +40,6 @@ public class LodSystem implements SafeCloseable {
 	public static final long CHUNK_REBUILD_DELAY = 2000L;
 
 	static {
-		#if MC_VERSION >= MC_1_21_9
-			net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_EXTRACTION.register(context -> {
-				LodSystem system = LodSystemHolder.of(context.worldRenderer()).bigglobe_getLodSystem();
-				if (system != null) {
-					system.renderState.setup(context);
-					system.renderingThisFrame = shouldRenderLods(context.camera());
-				}
-			});
-			net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.START_MAIN.register(context -> {
-				LodSystem system = LodSystemHolder.of(context.worldRenderer()).bigglobe_getLodSystem();
-				if (system != null) system.draw();
-			});
-		#else
 			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_SETUP.register(
 				context -> {
 					LodSystem system = LodSystemHolder.of(context.worldRenderer()).bigglobe_getLodSystem();
@@ -63,7 +50,6 @@ public class LodSystem implements SafeCloseable {
 					}
 				}
 			);
-		#endif
 	}
 
 	public static void init() {}
@@ -248,11 +234,7 @@ public class LodSystem implements SafeCloseable {
 
 		GLException failure = null;
 
-		#if MC_VERSION >= MC_1_21_2
-			Profiler profiler = net.minecraft.util.profiler.Profilers.get();
-		#else
 			Profiler profiler = this.renderState.profiler;
-		#endif
 
 		profiler.push("BG LODs");
 

@@ -210,11 +210,7 @@ public class NbtScriptEnvironment {
 	public static NbtElement getElement(NbtElement element, int index) {
 		if (element instanceof AbstractNbtList list) {
 			if (index >= 0 && index < list.size()) {
-				#if MC_VERSION >= MC_1_21_5
-					return list.method_10534(index);
-				#else
 					return (NbtElement)(list.get(index));
-				#endif
 			}
 		}
 		return null;
@@ -225,39 +221,8 @@ public class NbtScriptEnvironment {
 			throw new NullPointerException("Can't set index " + index + " on " + element + " to a null value");
 		}
 		if (element instanceof AbstractNbtList list) {
-			#if MC_VERSION >= MC_1_21_5
-				//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-				if (list instanceof NbtByteArray byteArray) {
-					if (value instanceof AbstractNbtNumber newValue) {
-						byte[] raw = byteArray.getByteArray();
-						NbtByte oldValue = NbtByte.of(raw[index]);
-						raw[index] = newValue.byteValue();
-						return oldValue;
-					}
-				}
-				else if (list instanceof NbtIntArray intArray) {
-					if (value instanceof AbstractNbtNumber newValue) {
-						int[] raw = intArray.getIntArray();
-						NbtInt oldValue = NbtInt.of(raw[index]);
-						raw[index] = newValue.intValue();
-						return oldValue;
-					}
-				}
-				else if (list instanceof NbtLongArray longArray) {
-					if (value instanceof AbstractNbtNumber newValue) {
-						long[] raw = longArray.getLongArray();
-						NbtLong oldValue = NbtLong.of(raw[index]);
-						raw[index] = newValue.longValue();
-						return oldValue;
-					}
-				}
-				else if (list instanceof NbtList normalList) {
-					return normalList.set(index, value);
-				}
-			#else
 				//see how much easier everything was in old versions?
 				return list.set(index, value);
-			#endif
 		}
 		throw new IllegalArgumentException("Can't set element at index " + index + " on " + element + " to " + value);
 	}

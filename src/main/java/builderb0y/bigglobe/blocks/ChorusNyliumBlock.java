@@ -23,7 +23,6 @@ public class ChorusNyliumBlock extends Block implements Fertilizable {
 
 	public static final RegistryKey<ConfiguredFeature<?, ?>> FEATURE_KEY = RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, BigGlobeMod.modID("patch_chorus_spores"));
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<ChorusNyliumBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(ChorusNyliumBlock.class);
 
 		@Override
@@ -31,7 +30,6 @@ public class ChorusNyliumBlock extends Block implements Fertilizable {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public ChorusNyliumBlock(Settings settings) {
 		super(settings);
@@ -42,7 +40,7 @@ public class ChorusNyliumBlock extends Block implements Fertilizable {
 		WorldView world,
 		BlockPos pos,
 		BlockState state
-		#if MC_VERSION < MC_1_20_2 , boolean isClient #endif
+
 	) {
 		return true;
 	}

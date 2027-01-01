@@ -22,20 +22,11 @@ public abstract class ClientWorld_CustomTimeSpeed extends World {
 	private double bigglobe_customTime;
 
 	public ClientWorld_CustomTimeSpeed() {
-		#if MC_VERSION >= MC_1_21_2
-			super(null, null, null, null, false, false, 0L, 0);
-		#else
 			super(null, null, null, null, null, false, false, 0L, 0);
-		#endif
 	}
 
-	#if MC_VERSION >= MC_1_21_2
-		@WrapOperation(method = "tickTime", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld$Properties;setTimeOfDay(J)V"))
-		private void bigglobe_tickTime(Properties instance, long timeOfDay, Operation<Void> original)
-	#else
 		@WrapOperation(method = "tickTime", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;setTimeOfDay(J)V"))
 		private void bigglobe_tickTime(ClientWorld instance, long timeOfDay, Operation<Void> original)
-	#endif
 	{
 		ClientState state = ClientState.get(this.getRegistryKey());
 		if (state != null) {

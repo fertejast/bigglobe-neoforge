@@ -19,18 +19,10 @@ public class FlowableFluid_DontFlowInRivers {
 
 	@Inject(method = "onScheduledTick", at = @At("HEAD"), cancellable = true)
 	private void bigglobe_dontFlowInRivers(
-		#if MC_VERSION >= MC_1_21_2
-			ServerWorld world,
-			BlockPos pos,
-			BlockState blockState,
-			FluidState fluidState,
-			CallbackInfo callback
-		#else
 			World world,
 			BlockPos pos,
 			FluidState state,
 			CallbackInfo callback
-		#endif
 	) {
 		if (world.getBlockState(pos).getBlock() instanceof RiverWaterBlock) {
 			callback.cancel();

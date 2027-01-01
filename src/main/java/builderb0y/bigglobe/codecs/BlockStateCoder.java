@@ -64,17 +64,9 @@ public class BlockStateCoder extends NamedCoder<BlockState> {
 
 	public static Map<Identifier, Block> RENAMED_BLOCKS = new Object2ObjectOpenHashMap<>(2);
 	static {
-		#if MC_VERSION >= MC_1_21_9
-			RENAMED_BLOCKS.put(BigGlobeMod.mcID("chain"), Blocks.IRON_CHAIN);
-		#else
 			RENAMED_BLOCKS.put(BigGlobeMod.mcID("iron_chain"), Blocks.CHAIN);
-		#endif
 
-		#if MC_VERSION >= MC_1_20_3
 			RENAMED_BLOCKS.put(BigGlobeMod.mcID("grass"), Blocks.SHORT_GRASS);
-		#else
-			RENAMED_BLOCKS.put(BigGlobeMod.mcID("short_grass"), Blocks.GRASS);
-		#endif
 	}
 	public static final BlockStateCoder INSTANCE = new BlockStateCoder("BlockStateCoder.INSTANCE");
 

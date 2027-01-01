@@ -38,15 +38,8 @@ import builderb0y.bigglobe.versions.ActionResultVersions;
 import builderb0y.bigglobe.versions.BlockStateVersions;
 import builderb0y.bigglobe.versions.GameruleVersions;
 
-#if MC_VERSION >= MC_1_21_0
 	import net.minecraft.item.tooltip.TooltipType;
 	import net.minecraft.item.Item.TooltipContext;
-#elif MC_VERSION >= MC_1_20_5
-	import net.minecraft.client.item.TooltipType;
-	import net.minecraft.item.Item.TooltipContext;
-#else
-	import net.minecraft.client.item.TooltipContext;
-#endif
 
 public class SpelunkingRopeBlock extends FallingBlock {
 
@@ -60,7 +53,6 @@ public class SpelunkingRopeBlock extends FallingBlock {
 		SOUTH_EXTRUSION = VoxelShapes.cuboidUnchecked(0.375D, 0.0D, 0.75D,  0.625D, 0.25D, 1.0D  ),
 		WEST_EXTRUSION  = VoxelShapes.cuboidUnchecked(0.0D,   0.0D, 0.375D, 0.25D,  0.25D, 0.625D);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<SpelunkingRopeBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(SpelunkingRopeBlock.class);
 
 		@Override
@@ -68,34 +60,17 @@ public class SpelunkingRopeBlock extends FallingBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public SpelunkingRopeBlock(Settings settings) {
 		super(settings);
 	}
 
-	#if MC_VERSION >= MC_1_21_5
-
-		@Override
-		public int getColor(BlockState state, BlockView world, BlockPos pos) {
-			return 0; //doesn't create particles anyway.
-		}
-
-	#elif MC_VERSION >= MC_1_20_5
 
 		@Override
 		public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType options) {
 			super.appendTooltip(stack, context, tooltip, options);
 			tooltip.add(Text.translatable("item.bigglobe.spelunking_rope.tooltip"));
 		}
-	#else
-
-		@Override
-		public void appendTooltip(ItemStack stack, @Nullable BlockView world, List<Text> tooltip, TooltipContext options) {
-			super.appendTooltip(stack, world, tooltip, options);
-			tooltip.add(Text.translatable("item.bigglobe.spelunking_rope.tooltip"));
-		}
-	#endif
 
 	@Override
 	public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
@@ -218,14 +193,7 @@ public class SpelunkingRopeBlock extends FallingBlock {
 	}
 
 	@Override
-	#if MC_VERSION >= MC_1_21_2
-		public net.minecraft.util.ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-	#elif MC_VERSION >= MC_1_20_5 && MC_VERSION < MC_1_21_2
 		public net.minecraft.util.ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-	#else
-		public net.minecraft.util.ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-		ItemStack stack = player.getStackInHand(hand);
-	#endif
 		if (stack.getItem() == BigGlobeItems.SPELUNKING_ROPE) {
 			BlockPos.Mutable mutablePos = pos.mutableCopy().move(0, -1, 0);
 			if (this.placeRopesAuto(world, mutablePos, state, player, stack)) {

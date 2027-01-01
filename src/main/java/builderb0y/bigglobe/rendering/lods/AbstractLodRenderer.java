@@ -48,11 +48,7 @@ public abstract class AbstractLodRenderer implements LodRenderer {
 			this.heap = new VertexHeap(LodVertexFormat.FORMAT, quadCount);
 			this.elementBuffer = new ElementBuffer();
 			this.vao = glGenVertexArrays();
-			#if MC_VERSION >= MC_1_21_5
-				this.depthBuffer = new FakeScratchDepthBuffer();
-			#else
 				this.depthBuffer = new RealScratchDepthBuffer();
-			#endif
 			this.matrixStorage = new MatrixStorageWorkaround();
 
 			this.setupVao();

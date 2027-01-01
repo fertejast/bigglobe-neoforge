@@ -30,21 +30,12 @@ public abstract class Chunk_NotifyLodSystem {
 
 	@Shadow public abstract ChunkPos getPos();
 
-	#if MC_VERSION >= MC_1_21_2
-
-		@Inject(method = "tryMarkSaved", at = @At(value = "FIELD", target = "Lnet/minecraft/world/chunk/Chunk;needsSaving:Z", opcode = Opcodes.PUTFIELD))
-		private void bigglobe_notifyLodSystem(CallbackInfoReturnable<Boolean> callback) {
-			this.bigglobe_tryNotify();
-		}
-
-	#else
 
 		@Inject(method = "setNeedsSaving", at = @At("HEAD"))
 		private void bigglobe_notifyLodSystem(boolean needsSaving, CallbackInfo callback) {
 			if (!needsSaving) this.bigglobe_tryNotify();
 		}
 
-	#endif
 
 	@Unique
 	private void bigglobe_tryNotify() {

@@ -34,19 +34,9 @@ public class LodFrustum {
 	}
 
 	public void setup(
-		#if MC_VERSION >= MC_1_21_9
-			net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext context
-		#else
 			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
-		#endif
 	) {
-		#if MC_VERSION >= MC_1_21_9
-			this.modelViewMatrix.set(context.viewMatrix());
-		#elif MC_VERSION >= MC_1_20_5
 			this.modelViewMatrix.set(context.positionMatrix());
-		#else
-			this.modelViewMatrix.set(context.matrixStack().peek().getPositionMatrix());
-		#endif
 
 		Vec3d cameraPos = RenderVersions.getCameraPosition(context.camera());
 		this.x = cameraPos.x;
@@ -55,11 +45,7 @@ public class LodFrustum {
 
 		GameRenderer renderer = context.gameRenderer();
 
-		#if MC_VERSION >= MC_1_21_5
-			float vanillaViewDistance = renderer.getViewDistanceBlocks();
-		#else
 			float vanillaViewDistance = renderer.getViewDistance();
-		#endif
 		float aboveDifference = (float)(this.y - HeightLimitViewVersions.getMaxY(context.world()));
 		if (aboveDifference > 0.0F) {
 			vanillaViewDistance = Math.max(vanillaViewDistance, aboveDifference * 0.5F);

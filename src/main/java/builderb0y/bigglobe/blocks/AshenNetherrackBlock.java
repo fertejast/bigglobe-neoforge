@@ -23,7 +23,6 @@ public class AshenNetherrackBlock extends Block implements Fertilizable {
 
 	public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_CHARRED_GRASS = RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, BigGlobeMod.modID("patch_charred_grass"));
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<AshenNetherrackBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(AshenNetherrackBlock.class);
 
 		@Override
@@ -31,7 +30,6 @@ public class AshenNetherrackBlock extends Block implements Fertilizable {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public AshenNetherrackBlock(Settings settings) {
 		super(settings);
@@ -42,7 +40,7 @@ public class AshenNetherrackBlock extends Block implements Fertilizable {
 		WorldView world,
 		BlockPos pos,
 		BlockState state
-		#if MC_VERSION < MC_1_20_2 , boolean isClient #endif
+
 	) {
 		return true;
 	}

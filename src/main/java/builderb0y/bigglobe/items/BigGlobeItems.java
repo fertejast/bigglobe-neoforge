@@ -41,24 +41,12 @@ import builderb0y.bigglobe.fluids.BigGlobeFluids;
 import builderb0y.bigglobe.versions.ItemStackVersions;
 import builderb0y.bigglobe.versions.RegistryVersions;
 
-#if MC_VERSION < MC_1_21_4
 	import net.minecraft.client.item.ModelPredicateProviderRegistry;
-#endif
 
-#if MC_VERSION >= MC_1_21_0
 	import net.minecraft.world.biome.GrassColors;
 	import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 	import net.fabricmc.fabric.api.loot.v3.LootTableSource;
-#else
-	import net.minecraft.client.color.world.GrassColors;
-	import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
-	import net.fabricmc.fabric.api.loot.v2.LootTableSource;
-#endif
 
-#if MC_VERSION < MC_1_20_5
-	import net.minecraft.loot.LootManager;
-	import net.minecraft.util.Identifier;
-#endif
 
 public class BigGlobeItems {
 
@@ -83,12 +71,6 @@ public class BigGlobeItems {
 			new BlockItem(
 				BigGlobeBlocks.SPELUNKING_ROPE,
 				settings(BigGlobeBlocks.SPELUNKING_ROPE)
-				#if MC_VERSION >= MC_1_21_5
-					.component(
-						net.minecraft.component.DataComponentTypes.LORE,
-						lore("item.bigglobe.spelunking_rope.tooltip")
-					)
-				#endif
 			)
 		),
 		CRYSTALLINE_PRISMARINE   = registerPlacer(BigGlobeBlocks.CRYSTALLINE_PRISMARINE),
@@ -148,9 +130,6 @@ public class BigGlobeItems {
 				settings(BigGlobeBlocks.CHARRED_DOOR)
 			)
 		),
-		#if MC_VERSION >= MC_1_21_9
-		CHARRED_SHELF            = registerPlacer(BigGlobeBlocks.CHARRED_SHELF),
-		#endif
 		SOUL_MAGMA               = registerPlacer(BigGlobeBlocks.SOUl_MAGMA),
 		ROUGH_QUARTZ             = registerPlacer(BigGlobeBlocks.ROUGH_QUARTZ),
 		BUDDING_QUARTZ           = registerPlacer(BigGlobeBlocks.BUDDING_QUARTZ),
@@ -189,32 +168,15 @@ public class BigGlobeItems {
 	);
 	public static final PercussiveHammerItem PERCUSSIVE_HAMMER = register(
 		"percussive_hammer",
-		#if MC_VERSION >= MC_1_21_5
-			new PercussiveHammerItem(
-				settings("percussive_hammer")
-				.tool(
-					ToolMaterial.IRON,
-					BigGlobeBlockTags.MINEABLE_PERCUSSIVE_HAMMER,
-					2.0F,
-					-2.0F,
-					0.0F
-				)
-				.maxDamage(166) //2/3'rds of the iron pickaxe durability, rounded down.
-			)
-		#else
 			new PercussiveHammerItem(
 				2.0F,
 				-2.8F,
-				#if MC_VERSION >= MC_1_21_2
-					ToolMaterial.IRON
-				#else
 					ToolMaterials.IRON
-				#endif,
+,
 				BigGlobeBlockTags.MINEABLE_PERCUSSIVE_HAMMER,
 				settings("percussive_hammer")
 				.maxDamage(166) //2/3'rds of the iron pickaxe durability, rounded down.
 			)
-		#endif
 	);
 	public static final SlingshotItem SLINGSHOT = register(
 		"slingshot",
@@ -253,9 +215,7 @@ public class BigGlobeItems {
 		new SmithingTemplateItem(
 			Text.translatable("item.bigglobe.voidmetal_upgrade.applies_to").formatted(Formatting.BLUE),
 			Text.translatable("item.bigglobe.voidmetal_upgrade.ingredients").formatted(Formatting.BLUE),
-			#if MC_VERSION < MC_1_21_2
 				Text.translatable("upgrade.bigglobe.voidmetal_upgrade").formatted(Formatting.GRAY),
-			#endif
 			Text.translatable("item.bigglobe.voidmetal_upgrade.base_slot_description"),
 			Text.translatable("item.bigglobe.voidmetal_upgrade.additions_slot_description"),
 			Arrays.asList(
@@ -267,31 +227,9 @@ public class BigGlobeItems {
 			Collections.singletonList(
 				BigGlobeMod.mcID("item/empty_slot_ingot")
 			)
-			#if MC_VERSION >= MC_1_21_2
-				, new Item.Settings()
-				.registryKey(key("voidmetal_upgrade"))
-				.rarity(Rarity.UNCOMMON)
-			#endif
 		)
 	);
 
-	#if MC_VERSION >= MC_1_21_5
-
-		public static final Item
-			VOIDMETAL_HELMET     = register("voidmetal_helmet",     new Item(settings("voidmetal_helmet"    ).armor(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.HELMET    ))),
-			VOIDMETAL_CHESTPLATE = register("voidmetal_chestplate", new Item(settings("voidmetal_chestplate").armor(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.CHESTPLATE))),
-			VOIDMETAL_LEGGINGS   = register("voidmetal_leggings",   new Item(settings("voidmetal_leggings"  ).armor(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.LEGGINGS  ))),
-			VOIDMETAL_BOOTS      = register("voidmetal_boots",      new Item(settings("voidmetal_boots"     ).armor(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.BOOTS     )));
-
-	#elif MC_VERSION >= MC_1_21_2
-
-		public static final ArmorItem
-			VOIDMETAL_HELMET     = register("voidmetal_helmet",     new ArmorItem(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.HELMET,     settings("voidmetal_helmet"    ))),
-			VOIDMETAL_CHESTPLATE = register("voidmetal_chestplate", new ArmorItem(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.CHESTPLATE, settings("voidmetal_chestplate"))),
-			VOIDMETAL_LEGGINGS   = register("voidmetal_leggings",   new ArmorItem(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.LEGGINGS,   settings("voidmetal_leggings"  ))),
-			VOIDMETAL_BOOTS      = register("voidmetal_boots",      new ArmorItem(VoidmetalArmorMaterial.INSTANCE, net.minecraft.item.equipment.EquipmentType.BOOTS,      settings("voidmetal_boots"     )));
-
-	#elif MC_VERSION >= MC_1_20_5
 
 		public static final ArmorItem
 			VOIDMETAL_HELMET     = register("voidmetal_helmet",     new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.HELMET,     settings("voidmetal_helmet"    ).maxDamage(ArmorItem.Type.HELMET    .getMaxDamage(37)))),
@@ -299,62 +237,27 @@ public class BigGlobeItems {
 			VOIDMETAL_LEGGINGS   = register("voidmetal_leggings",   new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.LEGGINGS,   settings("voidmetal_leggings"  ).maxDamage(ArmorItem.Type.LEGGINGS  .getMaxDamage(37)))),
 			VOIDMETAL_BOOTS      = register("voidmetal_boots",      new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.BOOTS,      settings("voidmetal_boots"     ).maxDamage(ArmorItem.Type.BOOTS     .getMaxDamage(37))));
 
-	#else
-
-		public static final ArmorItem
-			VOIDMETAL_HELMET     = register("voidmetal_helmet",     new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.HELMET,     settings("voidmetal_helmet"    ))),
-			VOIDMETAL_CHESTPLATE = register("voidmetal_chestplate", new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.CHESTPLATE, settings("voidmetal_chestplate"))),
-			VOIDMETAL_LEGGINGS   = register("voidmetal_leggings",   new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.LEGGINGS,   settings("voidmetal_leggings"  ))),
-			VOIDMETAL_BOOTS      = register("voidmetal_boots",      new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.BOOTS,      settings("voidmetal_boots"     )));
-
-	#endif
 
 	static { BigGlobeMod.LOGGER.debug("Done registering items."); }
 
-	#if MC_VERSION >= MC_1_21_5
-
-		public static net.minecraft.component.type.LoreComponent lore(String key) {
-			List<Text> list = Collections.singletonList(Text.translatable(key));
-			return new net.minecraft.component.type.LoreComponent(list, list);
-		}
-
-	#endif
 
 	public static RegistryKey<Item> key(String name) {
 		return RegistryKey.of(RegistryKeys.ITEM, BigGlobeMod.modID(name));
 	}
 
 	public static Item.Settings settings(String name) {
-		#if MC_VERSION >= MC_1_21_2
-			return new Item.Settings().registryKey(key(name));
-		#else
 			return new Item.Settings();
-		#endif
 	}
 
 	public static Item.Settings settings(Block block) {
 		Identifier id = Registries.BLOCK.getId(block);
 		Item.Settings settings = new Item.Settings();
-		#if MC_VERSION >= MC_1_21_2
-		settings = (
-			settings
-			.registryKey(RegistryKey.of(RegistryKeys.ITEM, id))
-			.useBlockPrefixedTranslationKey()
-		);
-		#endif
 		return settings;
 	}
 
 	public static BlockItem registerPlacer(Block block) {
 		Identifier id = Registries.BLOCK.getId(block);
 		Item.Settings settings = new Item.Settings();
-		#if MC_VERSION >= MC_1_21_2
-		settings = (
-			settings
-			.registryKey(RegistryKey.of(RegistryKeys.ITEM, id))
-			.useBlockPrefixedTranslationKey()
-		);
-		#endif
 		return Registry.register(
 			Registries.ITEM,
 			id,
@@ -364,42 +267,20 @@ public class BigGlobeItems {
 
 	public static <I extends Item> I register(String name, I item) {
 		Identifier id = BigGlobeMod.modID(name);
-		#if MC_VERSION >= MC_1_21_2
-			if (!item.getTranslationKey().equals(Util.createTranslationKey(item instanceof BlockItem ? "block" : "item", id))) {
-				throw new IllegalArgumentException("Name mismatch");
-			}
-		#endif
 		return Registry.register(Registries.ITEM, id, item);
 	}
 
 	public static void init() {
-		#if MC_VERSION >= MC_1_21_2
-			net.fabricmc.fabric.api.registry.FuelRegistryEvents.BUILD.register((net.minecraft.item.FuelRegistry.Builder builder, net.fabricmc.fabric.api.registry.FuelRegistryEvents.Context context) -> {
-				int baseTime = context.baseSmeltTime();
-				builder.add(SOUL_LAVA_BUCKET, baseTime * 100);
-				builder.add(SULFUR,           baseTime * 6);
-				builder.add(SULFUR_BLOCK,     baseTime * 60);
-			});
-		#else
 			net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(SOUL_LAVA_BUCKET, 20000);
 			net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(SULFUR, 1200);
 			net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(SULFUR_BLOCK, 12000);
-		#endif
 
 		LootTableEvents.MODIFY.register(
 			(
-				#if MC_VERSION >= MC_1_20_5
 					RegistryKey<LootTable> id,
-				#else
-					ResourceManager resourceManager,
-					LootManager lootManager,
-					Identifier id,
-				#endif
 				LootTable.Builder tableBuilder,
 				LootTableSource source
-				#if MC_VERSION >= MC_1_21_0
 				, RegistryWrapper.WrapperLookup registries
-				#endif
 			)
 			-> {
 				if (source.isBuiltin() && LootTables.END_CITY_TREASURE_CHEST.equals(id)) {
@@ -427,11 +308,7 @@ public class BigGlobeItems {
 		CompostingChanceRegistry.INSTANCE.add(
 			SHORT_GRASS,
 			CompostingChanceRegistry.INSTANCE.get(
-				#if MC_VERSION >= MC_1_20_3
 					Items.SHORT_GRASS
-				#else
-					Items.GRASS
-				#endif
 			)
 			* 0.5F
 		);
@@ -444,7 +321,6 @@ public class BigGlobeItems {
 	@Environment(EnvType.CLIENT)
 	@SuppressWarnings("UnstableApiUsage")
 	public static void initClient() {
-		#if MC_VERSION < MC_1_21_4
 			ColorProviderRegistry.ITEM.register(
 				(ItemStack stack, int tintIndex) -> GrassColors.getColor(0.5D, 1.0D),
 				OVERGROWN_PODZOL,
@@ -452,9 +328,8 @@ public class BigGlobeItems {
 			);
 			ModelPredicateProviderRegistry.register(SLINGSHOT, BigGlobeMod.modID("loaded"), (ItemStack stack, ClientWorld world, LivingEntity entity, int seed) -> {
 				if (entity == null || entity.getActiveItem() != stack) return 0.0F;
-				return ((float)(stack.getMaxUseTime(#if MC_VERSION >= MC_1_21_0 entity #endif) - entity.getItemUseTimeLeft())) / 20.0F;
+				return ((float)(stack.getMaxUseTime( entity ) - entity.getItemUseTimeLeft())) / 20.0F;
 			});
-		#endif
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.WARPED_BUTTON, CHARRED_LOG, CHARRED_WOOD, STRIPPED_CHARRED_LOG, STRIPPED_CHARRED_WOOD, CHARRED_PLANKS, CHARRED_STAIRS, CHARRED_SLAB, CHARRED_FENCE, CHARRED_FENCE_GATE, CHARRED_DOOR, CHARRED_TRAPDOOR, CHARRED_PRESSURE_PLATE, CHARRED_BUTTON);
 			entries.addAfter(Items.DARK_PRISMARINE_SLAB, SLATED_PRISMARINE, SLATED_PRISMARINE_STAIRS, SLATED_PRISMARINE_SLAB);
@@ -474,13 +349,10 @@ public class BigGlobeItems {
 			entries.addAfter(Items.FLOWERING_AZALEA_LEAVES, CHARRED_LEAVES);
 			entries.addAfter(Items.FLOWERING_AZALEA, CHARRED_SAPLING);
 			entries.addBefore(Items.BROWN_MUSHROOM, MUSHROOM_SPORES);
-			entries.addBefore(#if MC_VERSION >= MC_1_20_3 Items.SHORT_GRASS #else Items.GRASS #endif, SHORT_GRASS);
+			entries.addBefore( Items.SHORT_GRASS , SHORT_GRASS);
 			entries.addAfter(Items.DEAD_BUSH, CHARRED_GRASS);
 			entries.addAfter(Items.DANDELION, ROSE);
-			entries.addAfter(#if MC_VERSION >= MC_1_21_4 Items.OPEN_EYEBLOSSOM #else Items.TORCHFLOWER #endif, BLAZING_BLOSSOM, SOUL_SILVERPETAL, GLOWING_GOLDENROD);
-			#if MC_VERSION >= MC_1_21_5
-			entries.addAfter(Items.WILDFLOWERS, RED_WILDFLOWERS, BLUEBONNETS, VIOLETS);
-			#endif
+			entries.addAfter( Items.TORCHFLOWER , BLAZING_BLOSSOM, SOUL_SILVERPETAL, GLOWING_GOLDENROD);
 			entries.addBefore(Items.CRIMSON_ROOTS, WART_WEED);
 			entries.addAfter(Items.STONE, ROCK);
 			entries.addAfter(Items.END_STONE, OVERGROWN_END_STONE, CHORUS_NYLIUM);
@@ -490,12 +362,9 @@ public class BigGlobeItems {
 			VOID_CLOUDS.values().stream().map(BlockItem::getDefaultStack).forEachOrdered(entries::add);
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register((FabricItemGroupEntries entries) -> {
-			entries.addAfter(#if MC_VERSION >= MC_1_21_9 Items.COPPER_CHAINS.waxedOxidized() #else Items.CHAIN #endif, ROPE_ANCHOR, SPELUNKING_ROPE);
+			entries.addAfter( Items.CHAIN , ROPE_ANCHOR, SPELUNKING_ROPE);
 			entries.addAfter(Items.MAGMA_BLOCK, SOUL_MAGMA);
 			entries.addAfter(Items.WARPED_HANGING_SIGN, CHARRED_SIGN, CHARRED_HANGING_SIGN);
-			#if MC_VERSION >= MC_1_21_9
-				entries.addAfter(Items.WARPED_SHELF, CHARRED_SHELF);
-			#endif
 		});
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.REDSTONE_ORE, ANCIENT_AUTOMATA, AUTOMATA);

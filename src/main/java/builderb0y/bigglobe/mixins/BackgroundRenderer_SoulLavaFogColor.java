@@ -17,36 +17,9 @@ import net.minecraft.client.world.ClientWorld;
 import builderb0y.bigglobe.rendering.SoulLavaFogHandler;
 
 @Environment(EnvType.CLIENT)
-#if MC_VERSION >= MC_1_21_6
-	@Mixin(net.minecraft.client.render.fog.LavaFogModifier.class)
-#else
 	@Mixin(net.minecraft.client.render.BackgroundRenderer.class)
-#endif
 public class BackgroundRenderer_SoulLavaFogColor {
 
-	#if MC_VERSION >= MC_1_21_6
-
-		@ModifyReturnValue(method = "getFogColor", at = @At("RETURN"))
-		private int bigglobe_useBlueFogColorInSoulLava(int original) {
-			if (SoulLavaFogHandler.inSoulLava) {
-				return (original & 0xFF00FF00) | (Integer.rotateLeft(original, 16) & 0x00FF00FF);
-			}
-			return original;
-		}
-
-	#elif MC_VERSION >= MC_1_21_2
-
-		@ModifyReturnValue(method = "getFogColor", at = @At("TAIL"))
-		private static Vector4f bigglobe_useBlueFogColorInSoulLava(Vector4f color) {
-			if (SoulLavaFogHandler.inSoulLava) {
-				float tmp = color.x;
-				color.x = color.z;
-				color.z = tmp;
-			}
-			return color;
-		}
-
-	#else
 
 		@Shadow private static float red;
 		@Shadow private static float blue;
@@ -60,5 +33,4 @@ public class BackgroundRenderer_SoulLavaFogColor {
 			}
 		}
 
-	#endif
 }

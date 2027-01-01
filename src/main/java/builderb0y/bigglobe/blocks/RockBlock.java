@@ -24,7 +24,6 @@ public class RockBlock extends SurfaceMaterialDecorationBlock {
 	public static final VoxelShape SHAPE = VoxelShapes.cuboidUnchecked(0.0D, 0.0D, 0.0D, 1.0D, 0.125D, 1.0D);
 	public static final IntProperty ROCKS = IntProperty.of("rocks", 1, 6);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<RockBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(RockBlock.class);
 
 		@Override
@@ -32,7 +31,6 @@ public class RockBlock extends SurfaceMaterialDecorationBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public RockBlock(Settings settings) {
 		super(settings);

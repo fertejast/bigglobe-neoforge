@@ -57,11 +57,7 @@ import builderb0y.bigglobe.versions.BlockStateVersions;
 
 public class LargeDungeonStructure extends AbstractDungeonStructure {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<LargeDungeonStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(LargeDungeonStructure.class);
-	#else
-		public static final Codec<LargeDungeonStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(LargeDungeonStructure.class).codec();
-	#endif
 
 	public LargeDungeonStructure(
 		Config config,

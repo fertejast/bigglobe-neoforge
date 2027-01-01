@@ -205,38 +205,6 @@ public class RespawnCommand {
 
 			float yaw = EntityVersions.getRespawnAngle(player);
 			Vec3d actualPosition = (
-				#if MC_VERSION >= MC_1_21_9
-					ServerPlayerEntity.findRespawnPosition(
-						world,
-						new ServerPlayerEntity.Respawn(
-							new WorldProperties.SpawnPoint(
-								new GlobalPos(
-									dimension,
-									position
-								),
-								yaw,
-								0.0F
-							),
-							false
-						),
-						false
-					)
-					.map(ServerPlayerEntity.RespawnPos::pos)
-					.orElse(null)
-				#elif MC_VERSION >= MC_1_21_5
-					ServerPlayerEntity.findRespawnPosition(
-						world,
-						new ServerPlayerEntity.Respawn(
-							dimension,
-							position,
-							yaw,
-							false
-						),
-						false
-					)
-					.map(ServerPlayerEntity.RespawnPos::pos)
-					.orElse(null)
-				#elif MC_VERSION >= MC_1_21_0
 					ServerPlayerEntity.findRespawnPosition(
 						world,
 						position,
@@ -246,16 +214,6 @@ public class RespawnCommand {
 					)
 					.map(ServerPlayerEntity.RespawnPos::pos)
 					.orElse(null)
-				#else
-					PlayerEntity.findRespawnPosition(
-						world,
-						position,
-						yaw,
-						false,
-						true
-					)
-					.orElse(null)
-				#endif
 			);
 			if (actualPosition == null) {
 				if (force) {

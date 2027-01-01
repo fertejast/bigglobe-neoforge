@@ -46,11 +46,11 @@ public class RockEntity extends ThrownItemEntity {
 	}
 
 	public RockEntity(EntityType<? extends RockEntity> entityType, double d, double e, double f, World world) {
-		super(entityType, d, e, f, world #if MC_VERSION >= MC_1_21_2 , new ItemStack(BigGlobeItems.ROCK) #endif);
+		super(entityType, d, e, f, world );
 	}
 
 	public RockEntity(EntityType<? extends RockEntity> entityType, LivingEntity livingEntity, World world) {
-		super(entityType, livingEntity, world #if MC_VERSION >= MC_1_21_2 , new ItemStack(BigGlobeItems.ROCK) #endif);
+		super(entityType, livingEntity, world );
 	}
 
 	@Override
@@ -63,9 +63,6 @@ public class RockEntity extends ThrownItemEntity {
 		super.onEntityHit(entityHitResult);
 		if (EntityVersions.getWorld(this) instanceof ServerWorld serverWorld) {
 			entityHitResult.getEntity().damage(
-				#if MC_VERSION >= MC_1_21_2
-					serverWorld,
-				#endif
 				this.getDamageSources().thrown(this, this.getOwner()),
 				(float)(this.getVelocity().length() * 6.0D)
 			);
@@ -171,7 +168,7 @@ public class RockEntity extends ThrownItemEntity {
 	}
 
 	@Override
-	public #if MC_VERSION >= MC_1_20_5 double #else float #endif getGravity() {
+	public  double  getGravity() {
 		return 0.05F;
 	}
 }

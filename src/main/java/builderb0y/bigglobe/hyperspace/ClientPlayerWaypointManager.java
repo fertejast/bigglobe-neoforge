@@ -57,7 +57,7 @@ public class ClientPlayerWaypointManager extends PlayerWaypointManager {
 		if (super.addWaypoint(waypoint, sync)) {
 			if (sync) {
 				ClientWorld world = EntityVersions.getClientWorld(this.clientPlayer());
-				WaypointEntity entity = BigGlobeEntityTypes.WAYPOINT.create(world #if MC_VERSION >= MC_1_21_2 , SpawnReason.SPAWN_ITEM_USE #endif);
+				WaypointEntity entity = BigGlobeEntityTypes.WAYPOINT.create(world );
 				if (entity != null) {
 					entity.setPosition(waypoint.displayPosition().x(), waypoint.displayPosition().y() - 1.0D, waypoint.displayPosition().z());
 					entity.health = WaypointEntity.MAX_HEALTH;
@@ -66,7 +66,7 @@ public class ClientPlayerWaypointManager extends PlayerWaypointManager {
 					entity.setId(waypoint.destination().entityId());
 					entity.setCustomName(waypoint.destination().name());
 					entity.setColor(waypoint.destination().color());
-					world.addEntity(#if MC_VERSION < MC_1_20_2 entity.getId(), #endif entity);
+					world.addEntity( entity);
 				}
 			}
 			return true;

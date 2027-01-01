@@ -733,19 +733,6 @@ public class LodGenerator implements SafeCloseable {
 							if (shouldRender) {
 								matrixStack.push();
 								matrixStack.translate(pos.getX(), pos.getY(), pos.getZ());
-								#if MC_VERSION >= MC_1_21_5
-									renderer.render(
-										columnBlockView,
-										blockRenderManager.getModel(centerSegment.value),
-										centerSegment.value,
-										pos,
-										matrixStack,
-										provider,
-										true,
-										centerSegment.value.getRenderingSeed(pos),
-										OverlayTexture.DEFAULT_UV
-									);
-								#else
 									renderer.render(
 										columnBlockView,
 										blockRenderManager.getModel(centerSegment.value),
@@ -758,7 +745,6 @@ public class LodGenerator implements SafeCloseable {
 										centerSegment.value.getRenderingSeed(pos),
 										OverlayTexture.DEFAULT_UV
 									);
-								#endif
 								FluidState fluidState = centerSegment.value.getFluidState();
 								if (!fluidState.isEmpty()) {
 									FluidRenderHandler fabricHandler = FluidRenderHandlerRegistry.INSTANCE.get(fluidState.getFluid());
@@ -791,25 +777,11 @@ public class LodGenerator implements SafeCloseable {
 		}
 	}
 
-	#if MC_VERSION >= MC_1_21_11
-
-		public static BlockRenderLayer layerOf(FluidState state) {
-			return BlockRenderLayers.getFluidLayer(state);
-		}
-
-	#elif MC_VERSION >= MC_1_21_8
-
-		public static BlockRenderLayer layerOf(FluidState state) {
-			return RenderLayers.getFluidLayer(state);
-		}
-
-	#else
 
 		public static RenderLayer layerOf(FluidState state) {
 			return RenderLayers.getFluidLayer(state);
 		}
 
-	#endif
 
 	public static enum LoadMode {
 		GENERATE_ONLY,
@@ -985,21 +957,12 @@ public class LodGenerator implements SafeCloseable {
 			return this.lists[0].minY();
 		}
 
-		#if MC_VERSION >= MC_1_21_2
-
-			@Override
-			public int getTopYInclusive() {
-				return this.lists[0].maxY;
-			}
-
-		#else
 
 			@Override
 			public int getTopY() {
 				return this.lists[0].maxY();
 			}
 
-		#endif
 
 		@Override
 		public int getLightLevel(LightType type, BlockPos pos) {

@@ -38,7 +38,6 @@ public class RopeAnchorBlock extends HorizontalFacingBlock {
 		VoxelShapes.cuboidUnchecked(0.25D, 0.375D, 0.25D, 0.75D, 0.5D, 0.75D)
 	);
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<RopeAnchorBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(RopeAnchorBlock.class);
 
 		@Override
@@ -46,7 +45,6 @@ public class RopeAnchorBlock extends HorizontalFacingBlock {
 		public MapCodec getCodec() {
 			return CODEC;
 		}
-	#endif
 
 	public RopeAnchorBlock(Settings settings) {
 		super(settings);
@@ -58,9 +56,9 @@ public class RopeAnchorBlock extends HorizontalFacingBlock {
 	@SuppressWarnings("deprecation")
 	public void onStateReplaced(
 		BlockState state,
-		#if MC_VERSION >= MC_1_21_5 ServerWorld #else World #endif world,
+ World  world,
 		BlockPos pos,
-		#if MC_VERSION < MC_1_21_5 BlockState newState, #endif
+ BlockState newState, 
 		boolean moved
 	) {
 		if (state.get(HAS_ROPE)) {
@@ -75,18 +73,11 @@ public class RopeAnchorBlock extends HorizontalFacingBlock {
 				SPELUNKING_ROPE.getFallDelay()
 			);
 		}
-		super.onStateReplaced(state, world, pos, #if MC_VERSION < MC_1_21_5 newState, #endif moved);
+		super.onStateReplaced(state, world, pos,  newState,  moved);
 	}
 
 	@Override
-	#if MC_VERSION >= MC_1_21_2
-		public net.minecraft.util.ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-	#elif MC_VERSION >= MC_1_20_5 && MC_VERSION < MC_1_21_2
 		public net.minecraft.util.ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-	#else
-		public net.minecraft.util.ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-		ItemStack stack = player.getStackInHand(hand);
-	#endif
 		if (stack.isEmpty() && player.isSneaking()) {
 			if (this.retractRopeAuto(world, pos, state, player)) {
 				if (!world.isClient() && !player.isCreative()) {
@@ -190,23 +181,12 @@ public class RopeAnchorBlock extends HorizontalFacingBlock {
 	@Deprecated
 	@SuppressWarnings("deprecation")
 	public BlockState getStateForNeighborUpdate(
-		#if MC_VERSION >= MC_1_21_2
-			BlockState state,
-			WorldView world,
-			net.minecraft.world.tick.ScheduledTickView tickView,
-			BlockPos pos,
-			Direction direction,
-			BlockPos neighborPos,
-			BlockState neighborState,
-			Random random
-		#else
 			BlockState state,
 			Direction direction,
 			BlockState neighborState,
 			WorldAccess world,
 			BlockPos pos,
 			BlockPos neighborPos
-		#endif
 	) {
 		return (
 			direction == Direction.DOWN

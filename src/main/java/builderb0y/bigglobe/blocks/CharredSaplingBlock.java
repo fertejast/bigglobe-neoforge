@@ -9,21 +9,14 @@ import net.minecraft.world.BlockView;
 
 import builderb0y.bigglobe.versions.BlockStateVersions;
 
-#if MC_VERSION >= MC_1_20_3
 	import net.minecraft.block.SaplingGenerator;
 
 	import builderb0y.autocodec.annotations.AddPseudoField;
 	import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
-#else
-	import net.minecraft.block.sapling.SaplingGenerator;
-#endif
 
-#if MC_VERSION >= MC_1_20_3
 @AddPseudoField("generator")
-#endif
 public class CharredSaplingBlock extends SaplingBlock {
 
-	#if MC_VERSION >= MC_1_20_3
 		public static final MapCodec<CharredSaplingBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(CharredSaplingBlock.class);
 
 		@Override
@@ -35,7 +28,6 @@ public class CharredSaplingBlock extends SaplingBlock {
 		public SaplingGenerator generator() {
 			return this.generator;
 		}
-	#endif
 
 	public CharredSaplingBlock(SaplingGenerator generator, Settings settings) {
 		super(generator, settings);

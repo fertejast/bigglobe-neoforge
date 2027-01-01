@@ -25,7 +25,7 @@ public abstract class ServerPlayerEntity_FixNetherRoofGlitch extends PlayerEntit
 	@Shadow public ServerPlayNetworkHandler networkHandler;
 
 	public ServerPlayerEntity_FixNetherRoofGlitch() {
-		super(null, null #if MC_VERSION < MC_1_21_6 , 0.0F, null #endif);
+		super(null, null  , 0.0F, null );
 	}
 
 	@Inject(method = "tick", at = @At("RETURN"))

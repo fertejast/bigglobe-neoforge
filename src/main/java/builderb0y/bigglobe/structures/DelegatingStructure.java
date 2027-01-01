@@ -31,11 +31,7 @@ import builderb0y.bigglobe.util.UnregisteredObjectException;
 
 public class DelegatingStructure extends Structure implements SizedStructure {
 
-	#if MC_VERSION >= MC_1_20_5
 		public static final MapCodec<DelegatingStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(DelegatingStructure.class);
-	#else
-		public static final Codec<DelegatingStructure> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(DelegatingStructure.class).codec();
-	#endif
 
 	public final RegistryEntry<Structure> delegate;
 	public final @EncodeInline NullableConfig nullable_config;

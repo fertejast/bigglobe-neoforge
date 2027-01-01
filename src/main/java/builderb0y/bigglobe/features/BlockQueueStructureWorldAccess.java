@@ -45,9 +45,6 @@ import builderb0y.bigglobe.blocks.BlockStates;
 
 import net.minecraft.resource.featuretoggle.FeatureSet;
 
-#if MC_VERSION >= MC_1_21_11
-	import net.minecraft.world.attribute.EnvironmentAttributeAccess;
-#endif
 
 public class BlockQueueStructureWorldAccess implements StructureWorldAccess {
 
@@ -174,33 +171,7 @@ public class BlockQueueStructureWorldAccess implements StructureWorldAccess {
 		return this.world.getRandom();
 	}
 
-	#if MC_VERSION >= MC_1_21_11
 
-		@Override
-		public EnvironmentAttributeAccess getEnvironmentAttributes() {
-			return this.world.getEnvironmentAttributes();
-		}
-
-	#endif
-
-	#if MC_VERSION >= MC_1_21_5
-
-		@Override
-		public void addParticleClient(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-			this.world.addParticleClient(parameters, x, y, z, velocityX, velocityY, velocityZ);
-		}
-
-		@Override
-		public void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
-			this.world.playSound(source, pos, sound, category, volume, pitch);
-		}
-
-		@Override
-		public void syncWorldEvent(@Nullable Entity source, int eventId, BlockPos pos, int data) {
-			this.world.syncWorldEvent(source, eventId, pos, data);
-		}
-
-	#else
 
 		@Override
 		public void playSound(@Nullable PlayerEntity player, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
@@ -217,10 +188,9 @@ public class BlockQueueStructureWorldAccess implements StructureWorldAccess {
 			this.world.syncWorldEvent(player, eventId, pos, data);
 		}
 
-	#endif
 
 	@Override
-	public void emitGameEvent(#if MC_VERSION >= MC_1_20_5 RegistryEntry<GameEvent> #else GameEvent #endif event, Vec3d emitterPos, Emitter emitter) {
+	public void emitGameEvent( RegistryEntry<GameEvent>  event, Vec3d emitterPos, Emitter emitter) {
 		this.world.emitGameEvent(event, emitterPos, emitter);
 	}
 

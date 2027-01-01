@@ -17,12 +17,10 @@ import builderb0y.bigglobe.versions.BlockStateVersions;
 
 public abstract class ChorusSporeBlock extends PlantBlock implements Fertilizable {
 
-	#if MC_VERSION >= MC_1_20_3
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		public abstract MapCodec getCodec();
-	#endif
 
 	public final RegistryEntry<Block> grow_into;
 
@@ -46,7 +44,7 @@ public abstract class ChorusSporeBlock extends PlantBlock implements Fertilizabl
 		WorldView world,
 		BlockPos pos,
 		BlockState state
-		#if MC_VERSION < MC_1_20_2 , boolean isClient #endif
+
 	) {
 		return true;
 	}

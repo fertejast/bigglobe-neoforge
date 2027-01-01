@@ -77,7 +77,6 @@ public abstract class StructureAccessor_UseStructureManagerInBigGlobeWorlds {
 		}
 	}
 
-	#if MC_VERSION >= MC_1_20_5
 
 		@ModifyArg(
 			method = {
@@ -98,27 +97,6 @@ public abstract class StructureAccessor_UseStructureManagerInBigGlobeWorlds {
 			};
 		}
 
-	#else
-
-		@ModifyArg(
-			method = {
-				"getStructureContaining(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/registry/tag/TagKey;)Lnet/minecraft/structure/StructureStart;"
-			},
-			at = @At(
-				value = "INVOKE",
-				target = "Lnet/minecraft/world/gen/StructureAccessor;getStructureStarts(Lnet/minecraft/util/math/ChunkPos;Ljava/util/function/Predicate;)Ljava/util/List;"
-			)
-		)
-		private Predicate<Structure> bigglobe_handleDelegates(Predicate<Structure> original) {
-			return (Structure structure) -> {
-				while (structure instanceof DelegatingStructure delegating) {
-					structure = delegating.delegate().value();
-				}
-				return original.test(structure);
-			};
-		}
-
-	#endif
 
 	@Unique
 	private StructureGenerationParams bigglobe_makeParams(ServerWorld world, BigGlobeScriptedChunkGenerator generator, ChunkPos chunkPos) {

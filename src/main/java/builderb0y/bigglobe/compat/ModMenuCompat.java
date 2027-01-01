@@ -26,11 +26,7 @@ public class ModMenuCompat implements ModMenuApi {
 
 		public static Screen getConfigScreen(Screen parent) {
 			return (
-				#if MC_VERSION >= MC_1_21_11
-					me.shedaniel.autoconfig.AutoConfigClient
-				#else
 					me.shedaniel.autoconfig.AutoConfig
-				#endif
 				.getConfigScreen(BigGlobeConfig.class.asSubclass(ConfigData.class), parent).get()
 			);
 		}
