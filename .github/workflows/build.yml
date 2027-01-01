@@ -14,7 +14,7 @@ jobs:
           git tag --list 'V6*'
           git checkout V6.0.3
           ls
-          chmod +x gradlew && ./gradlew publishToMavenLocal --no-daemon
+          chmod +x gradlew && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew publishToMavenLocal --no-daemon
           find ~/.m2/repository/builderb0y
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace
