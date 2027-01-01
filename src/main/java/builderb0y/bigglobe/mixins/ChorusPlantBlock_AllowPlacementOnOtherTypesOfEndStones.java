@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
 @Mixin(ChorusPlantBlock.class)
 public class ChorusPlantBlock_AllowPlacementOnOtherTypesOfEndStones {
 
-	@Redirect(method = { "updateShape", "canSurvive" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isOf(Lnet/minecraft/world/level/block/Block;)Z"))
+	@Redirect(method = { "updateShape", "canSurvive" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
 	private boolean bigglobe_allowPlacementOnOtherTypesOfEndStones1(BlockState state, Block block) {
 		return block == Blocks.END_STONE ? state.is(BigGlobeBlockTags.END_STONES) : state.is(block);
 	}
 
-	@Redirect(method = "getStateWithConnections", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isOf(Lnet/minecraft/world/level/block/Block;)Z"))
+	@Redirect(method = "getStateWithConnections", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
 	private  static  boolean bigglobe_allowPlacementOnOtherTypesOfEndStones2(BlockState state, Block block) {
 		return block == Blocks.END_STONE ? state.is(BigGlobeBlockTags.END_STONES) : state.is(block);
 	}

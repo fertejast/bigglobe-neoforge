@@ -19,7 +19,7 @@ public class BackgroundRenderer_SoulLavaFogColor {
 		@Shadow private static float fogRed;
 		@Shadow private static float fogBlue;
 
-		@Inject(method = "setupColor", at = @At(value = "INVOKE", target = "net/minecraft/client/render/BackgroundRenderer.getFogModifier(Lnet/minecraft/entity/Entity;F)Lnet/minecraft/client/render/BackgroundRenderer$StatusEffectFogModifier;"))
+		@Inject(method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/FogRenderer;getPriorityFogFunction(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/FogRenderer$MobEffectFogFunction;"))
 		private static void bigglobe_useBlueFogColorInSoulLava(Camera camera, float tickDelta, ClientLevel world, int viewDistance, float skyDarkness, CallbackInfo callback) {
 			if (SoulLavaFogHandler.inSoulLava) {
 				float tmp = fogRed;

@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.structures.EndCityStructure;
 @Mixin(EndCityStructure.class)
 public class EndCityStructure_UnHardcodeMinimumY {
 
-	@ModifyConstant(method = "getStructurePosition", constant = @Constant(intValue = 60))
+	@ModifyConstant(method = "findGenerationPoint", constant = @Constant(intValue = 60))
 	private int bigglobe_replaceMinimumY(int oldValue, Structure.GenerationContext context) {
 		if (context.chunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator) {
 			return generator.getMinY() + 1;

@@ -117,7 +117,7 @@ public class MixinCheck {
 								for (Object selector : list(v.get("method"))) {
 									List<MethodNode> matches = select(target, (String)selector);
 									if (matches.isEmpty()) {
-										System.out.println(simple + ": method " + selector + " not in " + targetName + "; same name " + target.methods.stream().filter(x -> ((String)selector).startsWith(x.name)).map(x -> x.name + x.desc).limit(5).toList()); problems++; continue;
+										System.out.println(simple + ": method " + selector + " not in " + targetName + "; same name " + target.methods.stream().filter(x -> ((String)selector).startsWith(x.name)).map(x -> x.name + x.desc).limit(5).toList() + "; lambdas " + target.methods.stream().filter(x -> x.name.startsWith("lambda$")).map(x -> x.name + x.desc + " " + calls(x)).toList()); problems++; continue;
 									}
 									for (Object at : list(v.get("at"))) {
 										Object t = values((AnnotationNode)at).get("target");

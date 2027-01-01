@@ -13,7 +13,7 @@ import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 	@Mixin(Husk.class)
 	public class HuskEntity_AllowSpawningUndergroundInBigGlobeWorlds {
 
-		@ModifyExpressionValue(method = "canSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/ServerLevelAccessor;canSeeSky(Lnet/minecraft/core/BlockPos;)Z"))
+		@ModifyExpressionValue(method = "checkHuskSpawnRules", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/ServerLevelAccessor;canSeeSky(Lnet/minecraft/core/BlockPos;)Z"))
 		private static boolean bigglobe_allowHusksToSpawnUndergroundInBigGlobeWorlds(boolean original, @Local(argsOnly = true) ServerLevelAccessor world) {
 			return original || ((ServerChunkCache)(world.getChunkSource())).getGenerator() instanceof BigGlobeScriptedChunkGenerator;
 		}

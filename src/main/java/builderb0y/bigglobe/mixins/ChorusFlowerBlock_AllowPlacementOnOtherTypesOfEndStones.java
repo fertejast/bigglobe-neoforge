@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 @Mixin(ChorusFlowerBlock.class)
 public class ChorusFlowerBlock_AllowPlacementOnOtherTypesOfEndStones {
 
-	@Redirect(method = { "randomTick", "canSurvive" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isOf(Lnet/minecraft/world/level/block/Block;)Z"))
+	@Redirect(method = { "randomTick", "canSurvive" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
 	private boolean bigglobe_allowPlacementOnOtherTypesOfEndStones1(BlockState state, Block block) {
 		return block == Blocks.END_STONE ? state.is(BigGlobeBlockTags.END_STONES) : state.is(block);
 	}

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(WoodlandMansionStructure.class)
 public class WoodlandMansionStructure_DontHardCodeSeaLevel {
 
-	@ModifyConstant(method = "getStructurePosition", constant = @Constant(intValue = 60))
+	@ModifyConstant(method = "findGenerationPoint", constant = @Constant(intValue = 60))
 	private int bigglobe_getActualSeaLevel(int sixty, Structure.GenerationContext context) {
 		return context.chunkGenerator().getSeaLevel() - 3;
 	}

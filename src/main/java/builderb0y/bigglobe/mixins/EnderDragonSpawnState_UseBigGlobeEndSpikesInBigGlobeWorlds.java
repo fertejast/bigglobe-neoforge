@@ -12,7 +12,7 @@ import builderb0y.bigglobe.features.BigGlobeFeatures;
 @Mixin(targets = "net/minecraft/world/level/dimension/end/DragonRespawnAnimation$3")
 public class EnderDragonSpawnState_UseBigGlobeEndSpikesInBigGlobeWorlds {
 
-	@ModifyExpressionValue(method = "run", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/levelgen/feature/Feature;END_SPIKE:Lnet/minecraft/world/level/levelgen/feature/Feature;"))
+	@ModifyExpressionValue(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/levelgen/feature/Feature;END_SPIKE:Lnet/minecraft/world/level/levelgen/feature/Feature;"))
 	private Feature<SpikeConfiguration> bigglobe_redirectSpikeFeature(Feature<SpikeConfiguration> oldValue, ServerLevel world) {
 		if (world.getChunkSource().getGenerator() instanceof BigGlobeScriptedChunkGenerator generator && generator.end_overrides != null) {
 			return BigGlobeFeatures.END_SPIKE_RESPAWN;

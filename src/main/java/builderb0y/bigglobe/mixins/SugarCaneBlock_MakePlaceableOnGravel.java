@@ -11,7 +11,7 @@ import builderb0y.bigglobe.blocks.BigGlobeBlockTags;
 @Mixin(SugarCaneBlock.class)
 public class SugarCaneBlock_MakePlaceableOnGravel {
 
-	@ModifyExpressionValue(method = "canSurvive", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isIn(Lnet/minecraft/tags/TagKey;)Z", ordinal = 1))
+	@ModifyExpressionValue(method = "canSurvive", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/tags/TagKey;)Z", ordinal = 1))
 	private boolean bigglobe_makePlaceableOnGravel(boolean oldValue, @Local(index = 4) BlockState downState) {
 		return oldValue || downState.is(BigGlobeBlockTags.GRAVELS);
 	}

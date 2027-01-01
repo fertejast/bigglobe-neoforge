@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.feature.ChorusPlantFeature;
 @Mixin(ChorusPlantFeature.class)
 public class ChorusPlantFeature_AllowPlacementOnOtherTypesOfEndStones {
 
-	@Redirect(method = "place(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isOf(Lnet/minecraft/world/level/block/Block;)Z"))
+	@Redirect(method = "place(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
 	private boolean bigglobe_allowPlacementOnOtherTypesOfEndStones(BlockState state, Block block) {
 		return block == Blocks.END_STONE ? state.is(BigGlobeBlockTags.END_STONES) : state.is(block);
 	}

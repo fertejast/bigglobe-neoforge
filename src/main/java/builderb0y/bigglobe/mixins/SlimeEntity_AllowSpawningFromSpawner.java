@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Slime.class)
 public class SlimeEntity_AllowSpawningFromSpawner {
 
-	@Inject(method = "checkSlimeSpawnRules", at = @At(value = "INVOKE", target = "net/minecraft/world/WorldAccess.getBiome(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/registry/entry/RegistryEntry;"), cancellable = true)
+	@Inject(method = "checkSlimeSpawnRules", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelAccessor;getBiome(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;"), cancellable = true)
 	private static void bigglobe_allowSpawningFromSpawner(EntityType<Slime> type, LevelAccessor world, MobSpawnType spawnReason, BlockPos pos, RandomSource random, CallbackInfoReturnable<Boolean> callback) {
 		if (spawnReason == MobSpawnType.SPAWNER) {
 			callback.setReturnValue(Boolean.TRUE);
