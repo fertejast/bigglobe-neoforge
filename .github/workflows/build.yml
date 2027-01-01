@@ -18,6 +18,11 @@ jobs:
           find ~/.m2/repository/builderb0y
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace
+      - name: Check mixin targets
+        run: |
+          cp=$(find ~/.gradle ~/.m2 -name 'asm-9*.jar' | grep -v sources | head -1):$(find ~/.gradle -name 'asm-tree-9*.jar' | grep -v sources | head -1)
+          jars=$(find build/moddev/artifacts -name '*.jar' ! -name '*sources*' ! -name '*resources*')
+          java -cp "$cp" tools/MixinCheck.java build/classes/java/main/builderb0y/bigglobe/mixins $jars
       - name: Smoke test (game test server)
         run: |
           timeout 600 ./gradlew runGameTestServer --no-daemon > smoke.log 2>&1 || echo "exit $?"

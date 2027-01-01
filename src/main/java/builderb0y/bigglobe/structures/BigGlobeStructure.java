@@ -44,7 +44,7 @@ public abstract class BigGlobeStructure extends Structure implements SizedStruct
 	}
 
 	public @EncodeInline StructureSettings getConfig() {
-		return this.settings;
+		return this.getModifiedStructureSettings();
 	}
 
 	public static long chunkSeed(GenerationContext context, long salt) {
