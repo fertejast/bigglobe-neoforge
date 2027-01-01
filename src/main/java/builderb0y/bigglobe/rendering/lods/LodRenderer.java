@@ -40,7 +40,7 @@ public interface LodRenderer extends SafeCloseable {
 		}
 
 		public void setup(
-				net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
+				builderb0y.bigglobe.rendering.WorldRenderContext context
 		) {
 			this.lodSystemHolder = LodSystemHolder.of(context.worldRenderer());
 			this.partialTicks = RenderVersions.partialTicks(context);

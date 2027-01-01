@@ -33,7 +33,7 @@ public class ScriptedRecipe extends CustomRecipe {
 	}
 
 	@Override
-	public ItemStack craft(CraftingInput inventory, Provider lookup) {
+	public ItemStack assemble(CraftingInput inventory, Provider lookup) {
 		return this.value.output().output(new CraftingGrid(
 			inventory.items().stream(),
 			inventory.width(),

@@ -1,7 +1,11 @@
 package builderb0y.bigglobe.fluids;
 
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
-import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -10,21 +14,36 @@ import builderb0y.bigglobe.BigGlobeMod;
 
 public class BigGlobeFluids {
 
+	public static final FluidType SOUL_LAVA_TYPE = Registry.register(
+		NeoForgeRegistries.FLUID_TYPES,
+		BigGlobeMod.modID("soul_lava"),
+		new FluidType(FluidType.Properties.create().lightLevel(15).density(3000).viscosity(6000).temperature(1300))
+	);
+
 	public static final FlowingFluid
 		SOUL_LAVA         = register("soul_lava",         new SoulLavaFluid.Still()),
 		FLOWING_SOUL_LAVA = register("flowing_soul_lava", new SoulLavaFluid.Flowing());
 
 	public static void init() {}
 
-	public static void initClient() {
-		FluidRenderHandlerRegistry.INSTANCE.register(
-			SOUL_LAVA,
-			FLOWING_SOUL_LAVA,
-			new SimpleFluidRenderHandler(
-				BigGlobeMod.modID("block/soul_lava_still"),
-				BigGlobeMod.modID("block/soul_lava_flowing")
-			)
-		);
+	public static void initClient(IEventBus modBus) {
+		modBus.addListener((RegisterClientExtensionsEvent event) -> {
+			event.registerFluidType(
+				new IClientFluidTypeExtensions() {
+
+					@Override
+					public ResourceLocation getStillTexture() {
+						return BigGlobeMod.modID("block/soul_lava_still");
+					}
+
+					@Override
+					public ResourceLocation getFlowingTexture() {
+						return BigGlobeMod.modID("block/soul_lava_flowing");
+					}
+				},
+				SOUL_LAVA_TYPE
+			);
+		});
 	}
 
 	public static <F extends Fluid> F register(String name, F fluid) {

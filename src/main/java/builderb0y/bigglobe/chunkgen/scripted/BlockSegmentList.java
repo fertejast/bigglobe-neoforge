@@ -110,7 +110,7 @@ public class BlockSegmentList extends AbstractObjectSegmentList<BlockState, Bloc
 		}
 
 		public int getBlockLight() {
-			return this.value.getLuminance();
+			return this.value.getLightEmission();
 		}
 
 		public int minY() {

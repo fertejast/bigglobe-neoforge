@@ -206,7 +206,7 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 
 
 		@Override
-		public ResourceLocation getTexture(WaypointEntity entity) {
+		public ResourceLocation getTextureLocation(WaypointEntity entity) {
 			return TEXTURE;
 		}
 

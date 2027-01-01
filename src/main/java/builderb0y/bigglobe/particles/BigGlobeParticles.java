@@ -7,7 +7,7 @@ public class BigGlobeParticles {
 		SporeParticles.init();
 	}
 
-	public static void initClient() {
-		SporeParticles.initClient();
+	public static void initClient(net.neoforged.bus.api.IEventBus modBus) {
+		SporeParticles.initClient(modBus);
 	}
 }

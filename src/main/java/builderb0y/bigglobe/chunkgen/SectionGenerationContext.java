@@ -2,7 +2,6 @@ package builderb0y.bigglobe.chunkgen;
 
 import java.util.Arrays;
 import net.minecraft.util.BitStorage;
-import net.minecraft.world.chunk.*;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;

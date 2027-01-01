@@ -37,19 +37,19 @@ public class RenderVersions {
 	}
 
 	public static Matrix4fc modelViewMatrix(
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
+			builderb0y.bigglobe.rendering.WorldRenderContext context
 	) {
 			return context.positionMatrix();
 	}
 
 	public static Matrix4fc projectionMatrix(
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
+			builderb0y.bigglobe.rendering.WorldRenderContext context
 	) {
 			return context.projectionMatrix();
 	}
 
 	public static float partialTicks(
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
+			builderb0y.bigglobe.rendering.WorldRenderContext context
 	) {
 			return context.tickCounter().getGameTimeDeltaPartialTick(false);
 	}

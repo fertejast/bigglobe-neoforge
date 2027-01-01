@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.rendering.lods;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,16 +37,16 @@ public class LodSystem implements SafeCloseable {
 	public static final long CHUNK_REBUILD_DELAY = 2000L;
 
 	static {
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_SETUP.register(
-				context -> {
+			NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
+			if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+			builderb0y.bigglobe.rendering.WorldRenderContext context = new builderb0y.bigglobe.rendering.WorldRenderContext(event);
 					LodSystem system = LodSystemHolder.of(context.worldRenderer()).bigglobe_getLodSystem();
 					if (system != null) {
 						system.renderState.setup(context);
 						system.renderingThisFrame = shouldRenderLods(context.camera());
 						system.draw();
 					}
-				}
-			);
+		});
 	}
 
 	public static void init() {}

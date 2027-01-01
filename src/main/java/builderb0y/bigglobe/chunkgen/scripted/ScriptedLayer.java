@@ -69,7 +69,7 @@ public class ScriptedLayer extends Layer {
 		@Wrapper
 		public static class Holder extends ScriptHolder<ScriptedLayer.Impl> implements ScriptedLayer.Impl, SetBasedMutableDependencyView {
 
-			public final Set<Holder<? extends DependencyView>> dependencies = new HashSet<>();
+			public final Set<net.minecraft.core.Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 			public Holder(ScriptUsage usage) {
 				super(usage);
@@ -77,7 +77,7 @@ public class ScriptedLayer extends Layer {
 			}
 
 			@Override
-			public Set<Holder<? extends DependencyView>> getDependencies() {
+			public Set<net.minecraft.core.Holder<? extends DependencyView>> getDependencies() {
 				return this.dependencies;
 			}
 

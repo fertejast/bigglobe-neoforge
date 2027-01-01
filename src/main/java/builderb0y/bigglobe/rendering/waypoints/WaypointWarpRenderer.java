@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.rendering.waypoints;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import java.util.TreeSet;
 
 import net.minecraft.client.Minecraft;
@@ -22,7 +24,9 @@ public class WaypointWarpRenderer implements SafeCloseable {
 	public static void init() {
 		try {
 			INSTANCE = new WaypointWarpRenderer();
-				net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
+				NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
+			if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+			builderb0y.bigglobe.rendering.WorldRenderContext context = new builderb0y.bigglobe.rendering.WorldRenderContext(event);
 					WaypointWarpRenderer renderer = INSTANCE;
 					if (renderer != null) {
 						if (!renderer.visibleWaypoints.isEmpty()) {
@@ -30,7 +34,7 @@ public class WaypointWarpRenderer implements SafeCloseable {
 							renderer.endFrame();
 						}
 					}
-				});
+		});
 		}
 		catch (Exception exception) {
 			BigGlobeMod.LOGGER.error("Waypoint warp renderer unavailable:", exception);

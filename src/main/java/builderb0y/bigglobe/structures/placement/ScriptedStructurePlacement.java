@@ -135,7 +135,7 @@ public class ScriptedStructurePlacement extends StructurePlacement implements St
 							.addVariableLoad("chunkRange", TypeInfos.INT)
 							.addVariable("hints", Handlers.builder(ScriptedColumnLookup.HINTS).addImplicitArgument(loadLookup).buildVariable())
 							.configure(ScriptedColumn.hintsEnvironment())
-							.addFunction("addStart", Handlers.builder(ScriptedStructurePlacement.class, "outputStart").addArguments(load("builder", type(Stream.Builder.class)), "II").buildFunction()),
+							.addFunction("addStart", Handlers.builder(ScriptedStructurePlacement.class, "outputStart").addArguments(load("builder", builderb0y.scripting.bytecode.InsnTrees.type(Stream.Builder.class)), "II").buildFunction()),
 
 							new ExternalEnvironmentParams()
 							.withLookup(loadLookup)

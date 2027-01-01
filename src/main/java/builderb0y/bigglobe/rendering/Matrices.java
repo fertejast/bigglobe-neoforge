@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.rendering;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import builderb0y.bigglobe.math.BigGlobeMath;
@@ -21,11 +23,14 @@ public class Matrices {
 		dayTimeInSeconds;
 
 	public static void init() {
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(Matrices::update);
+			NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, (RenderLevelStageEvent event) -> {
+			if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+			update(new builderb0y.bigglobe.rendering.WorldRenderContext(event));
+		});
 	}
 
 	public static void update(
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
+			builderb0y.bigglobe.rendering.WorldRenderContext context
 	) {
 		Vec3 cameraPos = RenderVersions.getCameraPosition(context.camera());
 		cameraX = cameraPos.x;

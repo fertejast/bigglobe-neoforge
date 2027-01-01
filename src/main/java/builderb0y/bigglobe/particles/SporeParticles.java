@@ -1,10 +1,11 @@
 package builderb0y.bigglobe.particles;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -28,8 +29,10 @@ public class SporeParticles {
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, BigGlobeMod.modID("spore"), Type.INSTANCE);
 	}
 
-	public static void initClient() {
-		ParticleFactoryRegistry.getInstance().register(Type.INSTANCE, ClientFactory::new);
+	public static void initClient(IEventBus modBus) {
+		modBus.addListener((RegisterParticleProvidersEvent event) -> {
+			event.registerSpriteSet(Type.INSTANCE, ClientFactory::new);
+		});
 	}
 
 	public static class Effect implements ParticleOptions {

@@ -7,8 +7,6 @@ import java.text.DecimalFormatSymbols;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands.CommandSelection;
@@ -60,12 +58,14 @@ public class BigGlobeCommands {
 
 	public static void initClient() {
 		BigGlobeMod.LOGGER.debug("Registering client command event handler...");
-		ClientCommandRegistrationCallback.EVENT.register(BigGlobeCommands::registerClientCommands);
+		NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent event) -> {
+			registerClientCommands(event.getDispatcher(), event.getBuildContext());
+		});
 		BigGlobeMod.LOGGER.debug("Done registering client command event handler.");
 	}
 
 	public static void registerClientCommands(
-		CommandDispatcher<FabricClientCommandSource> dispatcher,
+		CommandDispatcher<CommandSourceStack> dispatcher,
 		CommandBuildContext registryAccess
 	) {
 		BigGlobeMod.LOGGER.debug("Registering client commands to dispatcher...");

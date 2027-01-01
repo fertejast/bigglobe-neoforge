@@ -26,6 +26,11 @@ import builderb0y.bigglobe.versions.GameruleVersions;
 public abstract class SoulLavaFluid extends FlowingFluid {
 
 	@Override
+	public net.neoforged.neoforge.fluids.FluidType getFluidType() {
+		return BigGlobeFluids.SOUL_LAVA_TYPE;
+	}
+
+	@Override
 	public Fluid getFlowing() {
 		return BigGlobeFluids.FLOWING_SOUL_LAVA;
 	}

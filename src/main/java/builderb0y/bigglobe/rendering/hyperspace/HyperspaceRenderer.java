@@ -1,6 +1,7 @@
 package builderb0y.bigglobe.rendering.hyperspace;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,7 +28,8 @@ public class HyperspaceRenderer implements SafeCloseable {
 			BigGlobeMod.LOGGER.error("Hyperspace rendering unavailable:", exception);
 			return;
 		}
-		ClientTickEvents.START_WORLD_TICK.register((ClientLevel world) -> {
+		NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre event) -> {
+			if (!(event.getLevel() instanceof ClientLevel world)) return;
 			//instance can be re-nullified if it encounters an error while rendering.
 			if (INSTANCE != null && world.dimension() == HyperspaceConstants.WORLD_KEY) {
 				INSTANCE.noiseShader.tick();

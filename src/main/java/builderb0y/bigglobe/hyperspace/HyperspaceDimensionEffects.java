@@ -1,5 +1,10 @@
 package builderb0y.bigglobe.hyperspace;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
+import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4f;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.world.phys.Vec3;
 	import org.jetbrains.annotations.Nullable;
@@ -11,9 +16,15 @@ import builderb0y.bigglobe.BigGlobeMod;
 				super(Float.NaN, false, DimensionSpecialEffects.SkyType.NONE, true, false);
 		}
 
-		public static void init() {
-				net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(BigGlobeMod.modID("hyperspace"), new HyperspaceDimensionEffects());
-				net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerCloudRenderer(HyperspaceConstants.WORLD_KEY, context -> {});
+		public static void init(IEventBus modBus) {
+			modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> {
+				event.register(BigGlobeMod.modID("hyperspace"), new HyperspaceDimensionEffects());
+			});
+		}
+
+		@Override
+		public boolean renderClouds(ClientLevel level, int ticks, float partialTick, PoseStack poseStack, double camX, double camY, double camZ, Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
+			return true;
 		}
 
 		@Override

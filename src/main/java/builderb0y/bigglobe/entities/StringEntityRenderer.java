@@ -205,7 +205,7 @@ public class StringEntityRenderer extends BigGlobeEntityRenderer<StringEntity, S
 
 
 		@Override
-		public ResourceLocation getTexture(StringEntity entity) {
+		public ResourceLocation getTextureLocation(StringEntity entity) {
 			return TEXTURE;
 		}
 

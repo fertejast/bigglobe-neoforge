@@ -1,5 +1,8 @@
 package builderb0y.bigglobe.blocks;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -8,8 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.EnumMap;
 import java.util.Optional;
 
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
@@ -1021,12 +1022,12 @@ public class BigGlobeBlocks {
 	}
 
 	public static void initClient() {
-		BlockRenderLayerMap.INSTANCE.putBlocks(
-			RenderType.cutoutMipped(),
+		for (Block block : new Block[] {
 			OVERGROWN_PODZOL
-		);
-		BlockRenderLayerMap.INSTANCE.putBlocks(
-			RenderType.cutout(),
+		}) {
+			ItemBlockRenderTypes.setRenderLayer(block, RenderType.cutoutMipped());
+		}
+		for (Block block : new Block[] {
 			ROSE,
 			POTTED_ROSE,
 			SHORT_GRASS,
@@ -1051,9 +1052,14 @@ public class BigGlobeBlocks {
 			SHORT_CHORUS_SPORES,
 			MEDIUM_CHORUS_SPORES,
 			TALL_CHORUS_SPORES
-		);
+		}) {
+			ItemBlockRenderTypes.setRenderLayer(block, RenderType.cutout());
+		}
+	}
 
-		ColorProviderRegistry.BLOCK.register(
+	public static void registerColors(IEventBus modBus) {
+		modBus.addListener((RegisterColorHandlersEvent.Block event) -> {
+			event.register(
 			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> (
 				world != null && pos != null
 				? BiomeColors.getAverageGrassColor(world, pos)
@@ -1062,13 +1068,13 @@ public class BigGlobeBlocks {
 			OVERGROWN_PODZOL,
 			SHORT_GRASS
 		);
-		ColorProviderRegistry.BLOCK.register(
+		event.register(
 			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> {
 				return world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1;
 			},
 			RIVER_WATER
 		);
-		ColorProviderRegistry.BLOCK.register(
+		event.register(
 			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> {
 				if (tintIndex != 0) {
 					return world != null && pos != null ? BiomeColors.getAverageGrassColor(world, pos) : GrassColor.getDefaultColor();
@@ -1080,5 +1086,6 @@ public class BigGlobeBlocks {
 			BLUEBONNETS,
 			VIOLETS
 		);
+		});
 	}
 }

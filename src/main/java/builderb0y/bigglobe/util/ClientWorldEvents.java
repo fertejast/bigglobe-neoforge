@@ -1,18 +1,30 @@
 package builderb0y.bigglobe.util;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 
 public class ClientWorldEvents {
 
-	public static final Event<WorldChanged> WORLD_CHANGED = EventFactory.createArrayBacked(WorldChanged.class, (WorldChanged[] events) -> {
-		return (ClientLevel woldWorld, ClientLevel newWorld) -> {
-			for (WorldChanged event : events) {
-				event.worldChanged(woldWorld, newWorld);
-			}
-		};
-	});
+	public static final Event WORLD_CHANGED = new Event();
+
+	public static class Event {
+
+		private final List<WorldChanged> listeners = new ArrayList<>();
+
+		public void register(WorldChanged listener) {
+			this.listeners.add(listener);
+		}
+
+		public WorldChanged invoker() {
+			return (ClientLevel oldWorld, ClientLevel newWorld) -> {
+				for (WorldChanged listener : this.listeners) {
+					listener.worldChanged(oldWorld, newWorld);
+				}
+			};
+		}
+	}
 
 	public static interface WorldChanged {
 

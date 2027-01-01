@@ -43,7 +43,7 @@ public class TorchArrowRenderer extends ArrowRenderer<TorchArrowEntity > {
 
 
 	@Override
-	public ResourceLocation getTexture(
+	public ResourceLocation getTextureLocation(
 			TorchArrowEntity entity
 	) {
 		return TEXTURE;

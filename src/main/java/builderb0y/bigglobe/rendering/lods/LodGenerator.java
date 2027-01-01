@@ -8,8 +8,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -739,30 +737,18 @@ public class LodGenerator implements SafeCloseable {
 										provider.getBuffer(ItemBlockRenderTypes.getChunkRenderType(centerSegment.value)),
 										true,
 										RandomSource.create(),
-										centerSegment.value.getRenderingSeed(pos),
+										centerSegment.value.getSeed(pos),
 										OverlayTexture.NO_OVERLAY
 									);
 								FluidState fluidState = centerSegment.value.getFluidState();
 								if (!fluidState.isEmpty()) {
-									FluidRenderHandler fabricHandler = FluidRenderHandlerRegistry.INSTANCE.get(fluidState.getType());
-									if (fabricHandler != null) {
-										fabricHandler.renderFluid(
-											pos,
+									blockRenderManager.renderLiquid(
+										pos,
 											columnBlockView,
 											provider.getBuffer(layerOf(fluidState)),
 											centerSegment.value,
 											fluidState
-										);
-									}
-									else {
-										blockRenderManager.renderLiquid(
-											pos,
-											columnBlockView,
-											provider.getBuffer(layerOf(fluidState)),
-											centerSegment.value,
-											fluidState
-										);
-									}
+									);
 								}
 								matrixStack.popPose();
 							}

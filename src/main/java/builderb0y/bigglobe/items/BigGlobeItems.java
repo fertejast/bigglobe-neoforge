@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.items;
 
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -12,7 +13,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -304,13 +304,18 @@ public class BigGlobeItems {
 		modBus.addListener(BigGlobeItems::addToTabs);
 	}
 
-	@SuppressWarnings("UnstableApiUsage")
-	public static void initClient() {
-			ColorProviderRegistry.ITEM.register(
+	public static void registerColors(IEventBus modBus) {
+		modBus.addListener((RegisterColorHandlersEvent.Item event) -> {
+			event.register(
 				(ItemStack stack, int tintIndex) -> GrassColor.get(0.5D, 1.0D),
 				OVERGROWN_PODZOL,
 				SHORT_GRASS
 			);
+		});
+	}
+
+	@SuppressWarnings("UnstableApiUsage")
+	public static void initClient() {
 			ItemProperties.register(SLINGSHOT, BigGlobeMod.modID("loaded"), (ItemStack stack, ClientLevel world, LivingEntity entity, int seed) -> {
 				if (entity == null || entity.getUseItem() != stack) return 0.0F;
 				return ((float)(stack.getUseDuration( entity ) - entity.getUseItemRemainingTicks())) / 20.0F;

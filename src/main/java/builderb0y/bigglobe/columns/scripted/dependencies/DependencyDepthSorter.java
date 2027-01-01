@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.columns.scripted.dependencies;
 
+import java.util.List;
 import net.neoforged.fml.loading.FMLPaths;
 import java.awt.*;
 import java.awt.font.FontRenderContext;
@@ -151,7 +152,7 @@ public class DependencyDepthSorter {
 			String dependencyString = (
 				skipNonColumnEntries(entry.value().streamDirectDependencies(entry, this.traits), this.traits)
 				.map(UnregisteredObjectException::getKey)
-				.sorted(Comparator.comparing(ResourceKey::getValue))
+				.sorted(Comparator.comparing(ResourceKey::location))
 				.map(DependencyDepthSorter::keyToString)
 				.map((String id) -> '"' + id + '"')
 				.collect(Collectors.joining(" "))

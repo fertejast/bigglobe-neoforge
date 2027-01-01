@@ -29,7 +29,7 @@ public class LodFrustum {
 	}
 
 	public void setup(
-			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
+			builderb0y.bigglobe.rendering.WorldRenderContext context
 	) {
 			this.modelViewMatrix.set(context.positionMatrix());
 
