@@ -22,7 +22,6 @@
 		"DataPacks_StoreResourceManager",
 		"Dev_NbtCompound_SanityCheckValues",
 		"Dev_ServerPlayNetworkHandler_StopGeneratingChunksForSpectators",
-		"DhScriptedWorldGenerator_BackwardsCompatibility",
 		"DimensionOptions_CheckHeights",
 		"DispenserBlock_BehaviorsAccess",
 		"EndCityStructure_UnHardcodeMinimumY",
@@ -110,7 +109,6 @@
 		"InGameHud_DebugHudGetter",
 		"MinecraftClient_LoadingFinishedHook",
 		"MinecraftClient_SetWorldEvent",
-		"Sodium_WorldSlice_UseNoiseInBigGlobeWorlds",
 		"WorldRenderer_HoldLodSystem",
 		"WorldRenderer_RenderHyperspaceSky",
 		"WorldType_ChangeTranslation"
