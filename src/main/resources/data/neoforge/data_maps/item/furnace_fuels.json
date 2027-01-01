@@ -1,0 +1,13 @@
+{
+	"values": {
+		"bigglobe:soul_lava_bucket": {
+			"burn_time": 20000
+		},
+		"bigglobe:sulfur": {
+			"burn_time": 1200
+		},
+		"bigglobe:sulfur_block": {
+			"burn_time": 12000
+		}
+	}
+}

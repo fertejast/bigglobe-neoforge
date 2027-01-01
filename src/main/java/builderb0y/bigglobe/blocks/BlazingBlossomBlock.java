@@ -99,4 +99,9 @@ public class BlazingBlossomBlock extends NetherFlowerBlock {
 			);
 		}
 	}
+
+	@Override
+	public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Mob mob) {
+		return net.minecraft.world.level.pathfinder.PathType.DAMAGE_FIRE;
+	}
 }

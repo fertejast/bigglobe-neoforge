@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.hyperspace;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,7 +17,6 @@ when waypoints are added or removed from this view (and syncing is enabled),
 an entity will be summoned or discarded in the client's world.
 entities are also added when a chunk containing a waypoint is loaded on the client.
 */
-@Environment(EnvType.CLIENT)
 public class ClientPlayerWaypointManager extends PlayerWaypointManager {
 
 	public ClientPlayerWaypointManager(LocalPlayer player) {

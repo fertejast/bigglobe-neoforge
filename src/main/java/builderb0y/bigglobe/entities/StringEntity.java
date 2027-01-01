@@ -1,17 +1,17 @@
 package builderb0y.bigglobe.entities;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import java.util.function.Consumer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.*;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.LongStream;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -78,8 +78,10 @@ public class StringEntity extends Entity {
 	//minecraft doesn't guarantee that order, so I'm guaranteeing it manually.
 	public static final WeakHashMap<Level, ArrayList<StringEntity>> TO_TICK = new WeakHashMap<>();
 	static {
-		ServerTickEvents.END_WORLD_TICK.register(StringEntity::onWorldTickEnd);
-		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
+			if (event.getLevel() instanceof ServerLevel world) onWorldTickEnd(world);
+		});
+		if (FMLEnvironment.dist == Dist.CLIENT) {
 			initClient();
 		}
 	}
@@ -88,12 +90,12 @@ public class StringEntity extends Entity {
 	//the wrong side, and apparently some JVMs preload lambda method parameter types.
 	//so, I have to use an anonymous class instead of a lambda to prevent crashes.
 	@SuppressWarnings("Convert2Lambda")
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
-		ClientTickEvents.END_CLIENT_TICK.register(new EndTick() {
+		NeoForge.EVENT_BUS.addListener(new Consumer<ClientTickEvent.Post>() {
 
 			@Override
-			public void onEndTick(Minecraft client) {
+			public void accept(ClientTickEvent.Post event) {
+				Minecraft client = Minecraft.getInstance();
 				if (client.level != null) {
 					onWorldTickEnd(client.level);
 				}

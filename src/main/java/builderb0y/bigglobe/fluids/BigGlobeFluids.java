@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.fluids;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.minecraft.core.Registry;
@@ -18,7 +16,6 @@ public class BigGlobeFluids {
 
 	public static void init() {}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		FluidRenderHandlerRegistry.INSTANCE.register(
 			SOUL_LAVA,

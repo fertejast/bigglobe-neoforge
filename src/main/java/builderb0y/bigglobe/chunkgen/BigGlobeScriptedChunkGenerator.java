@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.chunkgen;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +22,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.Util;
@@ -32,21 +33,15 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.entity.*;
-import net.minecraft.registry.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.structure.*;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
-import net.minecraft.util.math.*;
 import net.minecraft.util.random.WeightedRandomList;
-import net.minecraft.world.*;
-import net.minecraft.world.chunk.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -175,7 +170,8 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 		public static final MapCodec<BigGlobeScriptedChunkGenerator> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(BigGlobeScriptedChunkGenerator.class);
 
 	static {
-		ServerLifecycleEvents.SERVER_STARTED.register((MinecraftServer server) -> {
+		NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
+			MinecraftServer server = event.getServer();
 			if (BigGlobeConfig.INSTANCE.get().dataPackDebugging.dependencyGraphs) {
 				for (ServerLevel world : server.getAllLevels()) {
 					if (world.getChunkSource().getGenerator() instanceof BigGlobeScriptedChunkGenerator generator) {

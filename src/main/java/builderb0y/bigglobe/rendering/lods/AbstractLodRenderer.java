@@ -3,8 +3,6 @@ package builderb0y.bigglobe.rendering.lods;
 import java.util.Collections;
 import java.util.List;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.BigGlobeMod;
@@ -22,7 +20,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 
 import static org.lwjgl.opengl.GL32C.*;
 
-@Environment(EnvType.CLIENT)
 public abstract class AbstractLodRenderer implements LodRenderer {
 
 	public VertexHeap heap;

@@ -1,11 +1,8 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import static org.lwjgl.opengl.GL32C.*;
 
-@Environment(EnvType.CLIENT)
 public class CombinedLodShader extends VanillaLodShader {
 
 	public int transformations;

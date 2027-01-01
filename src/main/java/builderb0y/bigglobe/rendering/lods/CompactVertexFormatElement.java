@@ -1,9 +1,6 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
-@Environment(EnvType.CLIENT)
 public interface CompactVertexFormatElement {
 
 	public default void put1f(long pointer, float v0) {

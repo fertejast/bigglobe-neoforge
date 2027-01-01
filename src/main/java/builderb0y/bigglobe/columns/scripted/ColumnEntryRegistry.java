@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.columns.scripted;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.lang.invoke.LambdaMetafactory;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -8,7 +10,6 @@ import java.util.*;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.Holder;
@@ -231,7 +232,7 @@ public class ColumnEntryRegistry {
 			if (SKIP_STACK_TRACES) {
 				BigGlobeMod.LOGGER.error("ColumnEntryRegistry loading stack traces are disabled. You are not allowed to report bugs.");
 			}
-			ServerLifecycleEvents.SERVER_STOPPED.register((MinecraftServer server) -> reset());
+			NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> reset());
 		}
 
 		public boolean client;

@@ -1,20 +1,16 @@
 package builderb0y.bigglobe.blocks;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.minecraft.sounds.SoundEvents;
 import java.util.EnumMap;
 import java.util.Optional;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
-import net.fabricmc.fabric.api.registry.FlattenableBlockRegistry;
-import net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry;
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
-import net.fabricmc.fabric.api.registry.TillableBlockRegistry;
 
-import net.minecraft.block.*;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -82,8 +78,8 @@ public class BigGlobeBlocks {
 
 	static { BigGlobeMod.LOGGER.debug("Registering blocks..."); }
 
-	public static final BlockSetType CHARRED_BLOCK_SET_TYPE = new BlockSetTypeBuilder().pressurePlateActivationRule(PressurePlateSensitivity.EVERYTHING).register(BigGlobeMod.modID("charred"));
-	public static final WoodType CHARRED_WOOD_TYPE = new WoodTypeBuilder().register(BigGlobeMod.modID("charred"), CHARRED_BLOCK_SET_TYPE);
+	public static final BlockSetType CHARRED_BLOCK_SET_TYPE = BlockSetType.register(new BlockSetType("bigglobe:charred", true, true, true, PressurePlateSensitivity.EVERYTHING, SoundType.WOOD, SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundEvents.WOODEN_BUTTON_CLICK_ON));
+	public static final WoodType CHARRED_WOOD_TYPE = WoodType.register(new WoodType("bigglobe:charred", CHARRED_BLOCK_SET_TYPE));
 
 	public static final OvergrownSandBlock OVERGROWN_SAND = register(
 		"overgrown_sand",
@@ -521,7 +517,13 @@ public class BigGlobeBlocks {
 			BlockBehaviour.Properties.ofFullCopy(Blocks.MAGMA_BLOCK)
 			.mapColor(MapColor.LAPIS)
 			.isValidSpawn((state, world, pos, type) -> type.fireImmune()) //not copied by copy().
-		)
+		) {
+		
+			@Override
+			public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Mob mob) {
+				return net.minecraft.world.level.pathfinder.PathType.DAMAGE_FIRE;
+			}
+		}
 	);
 	public static final SoulCauldronBlock SOUL_CAULDRON = register(
 		"soul_cauldron",
@@ -998,22 +1000,26 @@ public class BigGlobeBlocks {
 	public static void init() {
 		register("stick", VanillaBlocks.STICK);
 		register("flint", VanillaBlocks.FLINT);
-		FlattenableBlockRegistry.register(OVERGROWN_PODZOL, Blocks.DIRT_PATH.defaultBlockState());
-		TillableBlockRegistry.register(OVERGROWN_PODZOL, HoeItem::onlyIfAirAbove, Blocks.FARMLAND.defaultBlockState());
-		StrippableBlockRegistry.register(CHARRED_LOG, STRIPPED_CHARRED_LOG);
-		StrippableBlockRegistry.register(CHARRED_WOOD, STRIPPED_CHARRED_WOOD);
-		LandPathNodeTypesRegistry.register(BLAZING_BLOSSOM, PathType.DAMAGE_FIRE, PathType.DANGER_FIRE);
-		LandPathNodeTypesRegistry.register(SOUl_MAGMA, PathType.DAMAGE_FIRE, PathType.DANGER_FIRE);
-		for (MoltenRockBlock block : MOLTEN_ROCKS) {
-			LandPathNodeTypesRegistry.register(block, PathType.DAMAGE_FIRE, PathType.DANGER_FIRE);
-		}
+		NeoForge.EVENT_BUS.addListener((BlockEvent.BlockToolModificationEvent event) -> {
+			BlockState state = event.getState();
+			ItemAbility ability = event.getItemAbility();
+			if (ability == ItemAbilities.SHOVEL_FLATTEN && state.is(OVERGROWN_PODZOL)) {
+				event.setFinalState(Blocks.DIRT_PATH.defaultBlockState());
+			}
+			else if (ability == ItemAbilities.HOE_TILL && state.is(OVERGROWN_PODZOL) && HoeItem.onlyIfAirAbove(event.getContext())) {
+				event.setFinalState(Blocks.FARMLAND.defaultBlockState());
+			}
+			else if (ability == ItemAbilities.AXE_STRIP && (state.is(CHARRED_LOG) || state.is(CHARRED_WOOD))) {
+				Block stripped = state.is(CHARRED_LOG) ? STRIPPED_CHARRED_LOG : STRIPPED_CHARRED_WOOD;
+				event.setFinalState(stripped.withPropertiesOf(state));
+			}
+		});
 		((MutableBlockEntityType)(BlockEntityType.SIGN)).bigglobe_addValidBlock(CHARRED_SIGN);
 		((MutableBlockEntityType)(BlockEntityType.SIGN)).bigglobe_addValidBlock(CHARRED_WALL_SIGN);
 		((MutableBlockEntityType)(BlockEntityType.HANGING_SIGN)).bigglobe_addValidBlock(CHARRED_HANGING_SIGN);
 		((MutableBlockEntityType)(BlockEntityType.HANGING_SIGN)).bigglobe_addValidBlock(CHARRED_WALL_HANGING_SIGN);
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		BlockRenderLayerMap.INSTANCE.putBlocks(
 			RenderType.cutoutMipped(),

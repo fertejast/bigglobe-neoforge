@@ -2,14 +2,11 @@ package builderb0y.bigglobe.rendering;
 
 import java.util.Objects;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import builderb0y.bigglobe.util.SafeCloseable;
 
 import static org.lwjgl.system.MemoryUtil.*;
 
-@Environment(EnvType.CLIENT)
 public class NativeMemory implements SafeCloseable {
 
 	public long address;

@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.hyperspace;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -53,7 +51,6 @@ public abstract class PlayerWaypointManager extends WaypointManager<PlayerWaypoi
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static PlayerWaypointManager forPlayerClient(Player player) {
 		if (player.getClass() == LocalPlayer.class) {
 			return new ClientPlayerWaypointManager((LocalPlayer)(player));

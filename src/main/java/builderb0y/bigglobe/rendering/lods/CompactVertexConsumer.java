@@ -1,11 +1,8 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.FastColor;
 import builderb0y.bigglobe.rendering.NativeMemory;
 
-@Environment(EnvType.CLIENT)
 public class CompactVertexConsumer extends VersionedVertexConsumer {
 
 	public final NativeMemory memory;

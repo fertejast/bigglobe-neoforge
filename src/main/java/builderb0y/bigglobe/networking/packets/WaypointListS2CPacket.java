@@ -6,8 +6,6 @@ import java.util.function.ToIntFunction;
 
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -100,7 +98,6 @@ public class WaypointListS2CPacket implements S2CPlayPacketHandler<List<SyncedWa
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public List<SyncedWaypointData> decode(FriendlyByteBuf buffer) {
 		boolean isHyperspace = buffer.readBoolean();
 		int worldCount = buffer.readVarInt();
@@ -126,7 +123,6 @@ public class WaypointListS2CPacket implements S2CPlayPacketHandler<List<SyncedWa
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public void process(List<SyncedWaypointData> waypoints, PacketSender responseSender) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {

@@ -1,10 +1,11 @@
 package builderb0y.bigglobe.entities;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import java.util.Arrays;
 import java.util.random.RandomGenerator;
 
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
@@ -41,7 +42,9 @@ public class WaypointEntity extends Entity {
 
 	public static final float MAX_HEALTH = 5.0F;
 	static {
-		AttackEntityCallback.EVENT.register((Player player, Level world, InteractionHand hand, Entity entity, @Nullable EntityHitResult hitResult) -> {
+		NeoForge.EVENT_BUS.addListener((AttackEntityEvent event) -> {
+			Player player = event.getEntity();
+			Entity entity = event.getTarget();
 			if (
 				entity instanceof WaypointEntity waypoint &&
 				waypoint.isFake &&
@@ -53,13 +56,13 @@ public class WaypointEntity extends Entity {
 						WaypointRemoveC2SPacket.INSTANCE.send(waypoint.data.id());
 					}
 				}
-				return InteractionResult.FAIL;
-			}
-			else {
-				return InteractionResult.PASS;
+				event.setCanceled(true);
 			}
 		});
-		UseEntityCallback.EVENT.register((Player player, Level world, InteractionHand hand, Entity entity, @Nullable EntityHitResult hitResult) -> {
+		NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract event) -> {
+			Player player = event.getEntity();
+			Entity entity = event.getTarget();
+			InteractionHand hand = event.getHand();
 			if (
 				entity instanceof WaypointEntity waypoint &&
 				waypoint.isFake &&
@@ -71,10 +74,8 @@ public class WaypointEntity extends Entity {
 				if (!player.isSpectator()) {
 					WaypointRenameC2SPacket.INSTANCE.send(waypoint.data.id(), hand);
 				}
-				return InteractionResult.FAIL;
-			}
-			else {
-				return InteractionResult.PASS;
+				event.setCancellationResult(InteractionResult.FAIL);
+				event.setCanceled(true);
 			}
 		});
 	}

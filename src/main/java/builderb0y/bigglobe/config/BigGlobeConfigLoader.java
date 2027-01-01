@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.config;
 
+import net.neoforged.fml.loading.FMLPaths;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -20,7 +21,6 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.stream.JsonReader;
 import com.mojang.serialization.JsonOps;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -45,7 +45,7 @@ public class BigGlobeConfigLoader {
 	};
 	public static final String CONFIG_FILE_NAME = BigGlobeMod.MODNAME + ".json5";
 	public static final Path
-		CONFIG_FOLDER         = FabricLoader.getInstance().getConfigDir().toAbsolutePath().resolve(BigGlobeMod.MODID),
+		CONFIG_FOLDER         = FMLPaths.CONFIGDIR.get().toAbsolutePath().resolve(BigGlobeMod.MODID),
 		CONFIG_FILE           = CONFIG_FOLDER.resolve(CONFIG_FILE_NAME),
 		TEMPORARY_CONFIG_FILE = CONFIG_FOLDER.resolve(CONFIG_FILE_NAME + ".tmp");
 

@@ -2,8 +2,6 @@ package builderb0y.bigglobe.rendering.hyperspace;
 
 import java.util.random.RandomGenerator;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -22,7 +20,6 @@ import builderb0y.bigglobe.rendering.ScreenTriangleShader;
 
 import static org.lwjgl.opengl.GL20C.*;
 
-@Environment(EnvType.CLIENT)
 public class HyperspaceVolumetricNoiseShader extends ScreenTriangleShader {
 
 	public int

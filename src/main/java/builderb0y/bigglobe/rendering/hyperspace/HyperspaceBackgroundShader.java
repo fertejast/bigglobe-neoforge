@@ -1,14 +1,11 @@
 package builderb0y.bigglobe.rendering.hyperspace;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.rendering.ScreenTriangleShader;
 
 import static org.lwjgl.opengl.GL20C.*;
 
-@Environment(EnvType.CLIENT)
 public class HyperspaceBackgroundShader extends ScreenTriangleShader {
 
 	public int inverseModelView, inverseProjection, cameraPosition, time, collapse;

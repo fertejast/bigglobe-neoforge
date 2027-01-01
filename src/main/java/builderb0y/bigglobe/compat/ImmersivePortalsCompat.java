@@ -2,8 +2,6 @@ package builderb0y.bigglobe.compat;
 
 import java.util.function.BiConsumer;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,14 +18,12 @@ public class ImmersivePortalsCompat {
 
 	public static void init() {}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {}
 
 	public static void forEachDimension(MinecraftServer server, ServerPlayer player, BiConsumer<ServerLevel, ServerPlayer> action) {
 		action.accept(EntityVersions.getServerWorld(player), player);
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static @Nullable LodSystemHolder getLodSystem(ResourceKey<Level> dimensionKey) {
 		ClientLevel world = Minecraft.getInstance().level;
 		if (world != null && world.dimension() == dimensionKey) {

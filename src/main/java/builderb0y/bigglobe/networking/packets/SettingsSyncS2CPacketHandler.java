@@ -6,8 +6,6 @@ import java.util.zip.GZIPOutputStream;
 
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.ByteBufOutputStream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
@@ -66,7 +64,6 @@ public class SettingsSyncS2CPacketHandler implements S2CPlayPacketHandler<Settin
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public @Nullable Receiving decode(FriendlyByteBuf buffer) {
 		try {
 			GZIPInputStream stream = new GZIPInputStream(new ByteBufInputStream(buffer));
@@ -88,7 +85,6 @@ public class SettingsSyncS2CPacketHandler implements S2CPlayPacketHandler<Settin
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public void process(Receiving receiving, PacketSender responseSender) {
 		ClientLevel world = Minecraft.getInstance().level;
 		if (world != null) {

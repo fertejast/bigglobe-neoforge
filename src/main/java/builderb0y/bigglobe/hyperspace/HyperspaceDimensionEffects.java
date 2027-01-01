@@ -1,14 +1,10 @@
 package builderb0y.bigglobe.hyperspace;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.world.phys.Vec3;
-import net.fabricmc.api.EnvType;
 	import org.jetbrains.annotations.Nullable;
 import builderb0y.bigglobe.BigGlobeMod;
 
-	@Environment(EnvType.CLIENT)
 	public class HyperspaceDimensionEffects extends DimensionSpecialEffects {
 
 		public HyperspaceDimensionEffects() {

@@ -1,11 +1,8 @@
 package builderb0y.bigglobe.entities;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.LoadingModList;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import net.minecraft.client.render.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -17,7 +14,6 @@ import builderb0y.bigglobe.rendering.waypoints.WaypointWarpRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-@Environment(EnvType.CLIENT)
 public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntity, WaypointEntityRenderer.State> {
 
 	public static final ResourceLocation TEXTURE = BigGlobeMod.mcID("textures/particle/flash.png");
@@ -25,7 +21,7 @@ public class WaypointEntityRenderer extends BigGlobeEntityRenderer<WaypointEntit
 	static {
 			RenderType layer = RenderType.lightning();
 		got:
-		if (FabricLoader.getInstance().isModLoaded("iris")) {
+		if ((LoadingModList.get().getModFileById("iris") != null)) {
 			try {
 				layer = (RenderType)(Class.forName("net.irisshaders.iris.pathways.LightningHandler").getDeclaredField("IRIS_LIGHTNING").get(null));
 				BigGlobeMod.LOGGER.info("Using new iris lightning render layer.");

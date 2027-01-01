@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.rendering.hyperspace;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,7 +15,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 
 import static org.lwjgl.opengl.GL32C.*;
 
-@Environment(EnvType.CLIENT)
 public class HyperspaceRenderer implements SafeCloseable {
 
 	public static HyperspaceRenderer INSTANCE;

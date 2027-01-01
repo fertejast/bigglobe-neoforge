@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.entities;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
@@ -11,7 +9,6 @@ import builderb0y.bigglobe.BigGlobeMod;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 
-@Environment(EnvType.CLIENT)
 public class TorchArrowRenderer extends ArrowRenderer<TorchArrowEntity > {
 
 	public static final ResourceLocation TEXTURE = BigGlobeMod.modID("textures/entity/projectiles/torch_arrow.png");

@@ -5,9 +5,6 @@ import java.util.List;
 
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -25,8 +22,7 @@ import builderb0y.bigglobe.versions.EntityVersions;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
-	@EnvironmentInterface(value = EnvType.CLIENT, itf = ClientPlayNetworking.PlayPayloadHandler.class)
-	public class BigGlobeNetwork implements
+		public class BigGlobeNetwork implements
 		ClientPlayNetworking.PlayPayloadHandler<BigGlobePayload>,
 		ServerPlayNetworking.PlayPayloadHandler<BigGlobePayload>
 {
@@ -77,7 +73,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 
 		@Override
-		@Environment(EnvType.CLIENT)
 		public void receive(BigGlobePayload payload, ClientPlayNetworking.Context context) {
 			byte id = payload.buffer().readByte();
 			if (this.getHandler(id) instanceof S2CPlayPacketHandler<?> packetHandler) {
@@ -99,7 +94,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 			}
 		}
 
-	@Environment(EnvType.CLIENT)
 	public <T> void doReceive(
 		Minecraft client,
 		FriendlyByteBuf buffer,
@@ -135,7 +129,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 		LOGGER.debug("Done initializing common network.");
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		LOGGER.debug("Initializing client network...");
 		ClientPlayNetworking.registerGlobalReceiver( BigGlobePayload.ID , INSTANCE);

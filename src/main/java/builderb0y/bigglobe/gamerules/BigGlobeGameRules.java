@@ -6,9 +6,6 @@ import net.minecraft.world.level.GameRules.BooleanValue;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.networking.packets.DangerousRapidsPacket;
 import builderb0y.bigglobe.networking.packets.TimeSpeedS2CPacketHandler;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
-	import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
-	import net.fabricmc.fabric.api.gamerule.v1.rule.DoubleRule;
 
 public class BigGlobeGameRules {
 
@@ -16,10 +13,10 @@ public class BigGlobeGameRules {
 
 
 		public static final GameRules.Key<DoubleRule> DAYLIGHT_CYCLE_SPEED = (
-			GameRuleRegistry.register(
+			GameRules.register(
 				"bigglobe:daylightCycleSpeed",
 				GameRules.Category.UPDATES,
-				GameRuleFactory.createDoubleRule(1.0D, 0.0D, (MinecraftServer server, DoubleRule rule) -> {
+				DoubleRule.create(1.0D, 0.0D, (MinecraftServer server, DoubleRule rule) -> {
 					server.getPlayerList().getPlayers().forEach(
 						TimeSpeedS2CPacketHandler.INSTANCE::send
 					);
@@ -27,17 +24,17 @@ public class BigGlobeGameRules {
 			)
 		);
 		public static final GameRules.Key<BooleanValue> SOUL_LAVA_SOURCE_CONVERSION = (
-			GameRuleRegistry.register(
+			GameRules.register(
 				"bigglobe:soulLavaSourceConversion",
 				GameRules.Category.UPDATES,
-				GameRuleFactory.createBooleanRule(false)
+				BooleanValue.create(false)
 			)
 		);
 		public static final GameRules.Key<BooleanValue> DANGEROUS_RAPIDS = (
-			GameRuleRegistry.register(
+			GameRules.register(
 				"bigglobe:dangerousRapids",
 				GameRules.Category.UPDATES,
-				GameRuleFactory.createBooleanRule(true, (MinecraftServer server, BooleanValue rule) -> {
+				BooleanValue.create(true, (MinecraftServer server, BooleanValue rule) -> {
 					server.getPlayerList().getPlayers().forEach(
 						DangerousRapidsPacket.INSTANCE::send
 					);

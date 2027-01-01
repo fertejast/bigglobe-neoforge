@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.codecs;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -14,9 +16,6 @@ import com.mojang.serialization.DynamicOps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
@@ -189,7 +188,7 @@ public class BlockStateCoder extends NamedCoder<BlockState> {
 		if (server != null) {
 			return new BetterHardCodedRegistry<>(RegistryVersions.getRegistry(server.registryAccess(), Registries.BLOCK));
 		}
-		else if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		else if (FMLEnvironment.dist == Dist.CLIENT) {
 			return findBlockRegistryClient();
 		}
 		else {
@@ -197,7 +196,6 @@ public class BlockStateCoder extends NamedCoder<BlockState> {
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static BetterRegistry<Block> findBlockRegistryClient() {
 		ClientLevel world = Minecraft.getInstance().level;
 		return new BetterHardCodedRegistry<>(world != null ? RegistryVersions.getRegistry(world.registryAccess(), Registries.BLOCK) : BuiltInRegistries.BLOCK);
@@ -208,7 +206,7 @@ public class BlockStateCoder extends NamedCoder<BlockState> {
 		if (server != null) {
 			return block.isEnabled(server.getWorldData().enabledFeatures());
 		}
-		else if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		else if (FMLEnvironment.dist == Dist.CLIENT) {
 			return isEnabledClient(block);
 		}
 		else {
@@ -216,7 +214,6 @@ public class BlockStateCoder extends NamedCoder<BlockState> {
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static boolean isEnabledClient(Block block) {
 		ClientLevel world = Minecraft.getInstance().level;
 		return world == null || block.isEnabled(world.enabledFeatures());

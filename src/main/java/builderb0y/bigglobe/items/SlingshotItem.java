@@ -1,15 +1,13 @@
 package builderb0y.bigglobe.items;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.lang.StackWalker.Option;
 import java.lang.StackWalker.StackFrame;
 import java.util.function.Predicate;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.item.*;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -94,9 +92,8 @@ public class SlingshotItem extends ProjectileWeaponItem
 
 	public static final StackWalker STACK_WALKER = StackWalker.getInstance(Option.RETAIN_CLASS_REFERENCE);
 	/** this is a client-side class, so we need to be extra careful to not load it on the server. */
-	public static final Class<?> PLAYER_ENTITY_RENDERER = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? getPlayerEntityRenderer() : null;
+	public static final Class<?> PLAYER_ENTITY_RENDERER = FMLEnvironment.dist == Dist.CLIENT ? getPlayerEntityRenderer() : null;
 
-	@Environment(EnvType.CLIENT)
 	public static Class<?> getPlayerEntityRenderer() {
 		return PlayerRenderer.class;
 	}

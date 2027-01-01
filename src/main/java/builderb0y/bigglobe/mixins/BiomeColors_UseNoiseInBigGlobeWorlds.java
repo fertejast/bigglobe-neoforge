@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.mixins;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -13,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import builderb0y.bigglobe.ClientState;
 
 @Mixin(BiomeColors.class)
-@Environment(EnvType.CLIENT)
 public class BiomeColors_UseNoiseInBigGlobeWorlds {
 
 	@Inject(method = "getAverageColor", at = @At("HEAD"), cancellable = true)

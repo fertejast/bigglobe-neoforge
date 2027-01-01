@@ -1,11 +1,11 @@
 package builderb0y.bigglobe.commands;
 
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.Arrays;
 import java.util.Comparator;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
@@ -28,7 +28,7 @@ import builderb0y.bigglobe.versions.RegistryVersions;
 public class DevDebugCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		if (!FabricLoader.getInstance().isDevelopmentEnvironment()) return;
+		if (!(!FMLEnvironment.production)) return;
 		dispatcher.register(
 			Commands
 			.literal(BigGlobeMod.MODID + ":debug")

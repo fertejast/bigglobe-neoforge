@@ -2,8 +2,6 @@ package builderb0y.bigglobe.versions;
 
 import java.util.Collections;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -34,7 +32,6 @@ public class EntityVersions {
 			return player.serverLevel();
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static ClientLevel getClientWorld(LocalPlayer player) {
 			return player.clientLevel;
 	}

@@ -1,14 +1,11 @@
 package builderb0y.bigglobe.rendering.waypoints;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.rendering.ScreenTriangleShader;
 
 import static org.lwjgl.opengl.GL20C.*;
 
-@Environment(EnvType.CLIENT)
 public class WaypointWarpShader extends ScreenTriangleShader {
 
 	public int colortex, depthtex, modelViewMatrix, inverseModelViewMatrix, projectionMatrix, inverseProjectionMatrix, time, waypointCount, waypoints;

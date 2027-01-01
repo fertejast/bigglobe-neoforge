@@ -1,6 +1,7 @@
 package builderb0y.bigglobe.hyperspace;
 
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +12,11 @@ import builderb0y.bigglobe.versions.EntityVersions;
 public class HyperspaceFlight {
 
 	static {
-		ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(HyperspaceFlight::onPlayerChangedDimension);
+		NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
+			if (event.getEntity() instanceof ServerPlayer player) {
+				onPlayerChangedDimension(player, player.server.getLevel(event.getFrom()), player.server.getLevel(event.getTo()));
+			}
+		});
 	}
 
 	public static void onPlayerTick(Player player) {

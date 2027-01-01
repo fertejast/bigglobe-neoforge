@@ -6,7 +6,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.registry.*;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.RegistryOps.RegistryInfo;
 import net.minecraft.resources.RegistryOps.RegistryInfoLookup;

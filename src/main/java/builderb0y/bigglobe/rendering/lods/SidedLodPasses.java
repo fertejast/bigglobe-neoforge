@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.RenderType;
 import org.jetbrains.annotations.Nullable;
 import builderb0y.bigglobe.rendering.ResourceTracker;
@@ -10,7 +8,6 @@ import builderb0y.bigglobe.rendering.lods.LodPasses.Geometry;
 import builderb0y.bigglobe.versions.RenderVersions;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-@Environment(EnvType.CLIENT)
 public record SidedLodPasses(
 	@Nullable Pass opaque,
 	@Nullable Pass translucent
@@ -53,7 +50,6 @@ implements SafeCloseable {
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static record Builder(
 		SidedVertexConsumer opaque,
 		SidedVertexConsumer translucent

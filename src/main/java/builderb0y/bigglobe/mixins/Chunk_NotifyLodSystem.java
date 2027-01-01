@@ -1,8 +1,7 @@
 package builderb0y.bigglobe.mixins;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -42,7 +41,7 @@ public abstract class Chunk_NotifyLodSystem {
 				this.getPersistedStatus() == ChunkStatus.FULL &&
 				((Object)(this)) instanceof LevelChunk worldChunk &&
 				worldChunk.getLevel() instanceof ServerLevel serverWorld &&
-				FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT
+				FMLEnvironment.dist == Dist.CLIENT
 			) {
 				bigglobe_doNotify(serverWorld, this.getPos());
 			}
@@ -53,7 +52,6 @@ public abstract class Chunk_NotifyLodSystem {
 	}
 
 	@Unique
-	@Environment(EnvType.CLIENT)
 	private static void bigglobe_doNotify(ServerLevel world, ChunkPos chunkPos) {
 		LodSystemHolder holder = ImmersivePortalsCompat.getLodSystem(world.dimension());
 		if (holder != null) {

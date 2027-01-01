@@ -115,4 +115,9 @@ public class MoltenRockBlock extends Block {
 	public float getShadeBrightness(BlockState state, BlockGetter world, BlockPos pos) {
 		return 1.0F;
 	}
+
+	@Override
+	public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Mob mob) {
+		return net.minecraft.world.level.pathfinder.PathType.DAMAGE_FIRE;
+	}
 }

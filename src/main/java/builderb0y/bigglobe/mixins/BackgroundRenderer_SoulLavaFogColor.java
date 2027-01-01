@@ -2,8 +2,6 @@ package builderb0y.bigglobe.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import org.joml.Vector4f;
@@ -14,8 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import builderb0y.bigglobe.rendering.SoulLavaFogHandler;
 
-@Environment(EnvType.CLIENT)
-	@Mixin(net.minecraft.client.renderer.FogRenderer.class)
+@Mixin(net.minecraft.client.renderer.FogRenderer.class)
 public class BackgroundRenderer_SoulLavaFogColor {
 
 

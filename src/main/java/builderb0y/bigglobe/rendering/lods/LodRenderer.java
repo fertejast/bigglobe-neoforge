@@ -3,8 +3,6 @@ package builderb0y.bigglobe.rendering.lods;
 import java.util.Collections;
 import java.util.List;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.lwjgl.opengl.*;
 import builderb0y.bigglobe.ClientState;
@@ -14,7 +12,6 @@ import builderb0y.bigglobe.util.SafeCloseable;
 import builderb0y.bigglobe.versions.HeightLimitViewVersions;
 import builderb0y.bigglobe.versions.RenderVersions;
 
-@Environment(EnvType.CLIENT)
 public interface LodRenderer extends SafeCloseable {
 
 	public static class LodRenderState {

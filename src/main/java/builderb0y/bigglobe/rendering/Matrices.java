@@ -1,13 +1,10 @@
 package builderb0y.bigglobe.rendering;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.versions.RenderVersions;
 
-@Environment(EnvType.CLIENT)
 public class Matrices {
 
 	public static double

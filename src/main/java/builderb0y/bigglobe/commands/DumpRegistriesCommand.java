@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.commands;
 
+import net.neoforged.fml.loading.FMLPaths;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
@@ -13,7 +14,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderSet;
@@ -51,7 +51,7 @@ public class DumpRegistriesCommand {
 	}
 
 	public static void dumpEverything(CommandContext<CommandSourceStack> context) {
-		File root = new File(FabricLoader.getInstance().getGameDir().toFile(), "bigglobe_registry_dump");
+		File root = new File(FMLPaths.GAMEDIR.get().toFile(), "bigglobe_registry_dump");
 		delete(root);
 		File registryRoot   = new File(root, "registries");
 		File tagsRoot       = new File(root, "tags");

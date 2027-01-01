@@ -1,10 +1,11 @@
 package builderb0y.bigglobe.items;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import java.util.LinkedList;
 import java.util.List;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -27,8 +28,12 @@ public class PercussiveHammerItem extends  DiggerItem  {
 
 	public static final List<SoundPulse> pulses = new LinkedList<>();
 	static {
-		ServerTickEvents.END_WORLD_TICK.register(PercussiveHammerItem::tick);
-		ServerWorldEvents.UNLOAD.register((server, world) -> unload(world));
+		NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
+			if (event.getLevel() instanceof ServerLevel world) tick(world);
+		});
+		NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+			if (event.getLevel() instanceof ServerLevel world) unload(world);
+		});
 	}
 
 

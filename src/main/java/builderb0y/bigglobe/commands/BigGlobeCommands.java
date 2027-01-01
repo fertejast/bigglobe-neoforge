@@ -1,15 +1,14 @@
 package builderb0y.bigglobe.commands;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands.CommandSelection;
@@ -38,7 +37,9 @@ public class BigGlobeCommands {
 
 	public static void init() {
 		BigGlobeMod.LOGGER.debug("Registering command event handler...");
-		CommandRegistrationCallback.EVENT.register(BigGlobeCommands::registerCommands);
+		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
+			registerCommands(event.getDispatcher(), event.getBuildContext(), event.getCommandSelection());
+		});
 		BigGlobeMod.LOGGER.debug("Done registering command event handler.");
 	}
 
@@ -57,14 +58,12 @@ public class BigGlobeCommands {
 		BigGlobeMod.LOGGER.debug("Done registering commands to dispatcher.");
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		BigGlobeMod.LOGGER.debug("Registering client command event handler...");
 		ClientCommandRegistrationCallback.EVENT.register(BigGlobeCommands::registerClientCommands);
 		BigGlobeMod.LOGGER.debug("Done registering client command event handler.");
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static void registerClientCommands(
 		CommandDispatcher<FabricClientCommandSource> dispatcher,
 		CommandBuildContext registryAccess

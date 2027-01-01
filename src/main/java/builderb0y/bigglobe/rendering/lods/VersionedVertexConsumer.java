@@ -1,11 +1,8 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import builderb0y.bigglobe.util.SafeCloseable;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-@Environment(EnvType.CLIENT)
 public abstract class VersionedVertexConsumer
 	implements VertexConsumer, SafeCloseable
 {

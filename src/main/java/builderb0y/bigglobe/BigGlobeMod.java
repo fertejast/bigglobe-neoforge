@@ -1,5 +1,15 @@
 package builderb0y.bigglobe;
 
+import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import builderb0y.bigglobe.scripting.ServerPrintSink;
+import builderb0y.scripting.environments.BuiltinScriptEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -8,12 +18,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.Lifecycle;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
-import net.fabricmc.loader.api.FabricLoader;
 import org.apache.commons.io.file.PathUtils;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +30,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.registry.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -70,7 +73,8 @@ import builderb0y.bigglobe.versions.IdentifierVersions;
 import builderb0y.bigglobe.versions.RegistryVersions;
 import builderb0y.scripting.parsing.ExpressionParser;
 
-public class BigGlobeMod implements ModInitializer {
+@Mod(BigGlobeMod.MODID)
+public class BigGlobeMod {
 
 	public static final String
 		MODID   = "bigglobe",
@@ -86,16 +90,31 @@ public class BigGlobeMod implements ModInitializer {
 	public static BetterRegistry.Lookup currentRegistries;
 	public static ResourceManager currentResourceManager;
 
-	@Override
-	public void onInitialize() {
+	private boolean initialized;
+
+	public BigGlobeMod(IEventBus modBus) {
 		LOGGER.info("Initializing...");
 		BigGlobeConfig.init();
+		//all registries are unfrozen while RegisterEvent is firing,
+		//so everything is registered on the first one.
+		modBus.addListener((RegisterEvent event) -> {
+			if (!this.initialized) {
+				this.initialized = true;
+				initContent(modBus);
+			}
+		});
+		if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
+			BuiltinScriptEnvironment.PRINTER = new ServerPrintSink();
+		}
+	}
+
+	private static void initContent(IEventBus modBus) {
 
 		BigGlobeLoot.init();
 
 		BigGlobeFluids.init();
 		BigGlobeBlocks.init();
-		BigGlobeItems.init();
+		BigGlobeItems.init(modBus);
 		BigGlobeBlockEntityTypes.init();
 		BigGlobeEntityTypes.init();
 		BigGlobeSoundEvents.init();
@@ -123,7 +142,8 @@ public class BigGlobeMod implements ModInitializer {
 
 		Map<EntityType<?>, Object> restrictions = SpawnRestriction_BackingMapAccess.bigglobe_getRestrictions();
 		restrictions.putIfAbsent(EntityType.ZOGLIN, restrictions.get(EntityType.HOGLIN));
-		ServerLifecycleEvents.SERVER_STARTING.register((MinecraftServer server) -> {
+		NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> {
+			MinecraftServer server = event.getServer();
 			currentServer = server;
 			currentRegistries = new BetterRegistry.Lookup() {
 
@@ -139,7 +159,7 @@ public class BigGlobeMod implements ModInitializer {
 			};
 			currentResourceManager = new DelegatingResourceManager(server::getResourceManager);
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register((MinecraftServer server) -> {
+		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
 			currentServer = null;
 			currentRegistries = null;
 			currentResourceManager = null;
@@ -150,7 +170,7 @@ public class BigGlobeMod implements ModInitializer {
 			LOGGER.error("THIS WILL DELETE EVERYTHING IN YOUR WORLDS!");
 			LOGGER.error("If you care about your worlds, CLOSE THE GAME NOW AND REMOVE THIS FROM YOUR JAVA ARGUMENTS!");
 			LOGGER.error("################################################################");
-			ServerLifecycleEvents.SERVER_STARTING.register(BigGlobeMod::regenWorlds);
+			NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> regenWorlds(event.getServer()));
 		}
 		LOGGER.info("Done initializing.");
 	}
@@ -176,7 +196,7 @@ public class BigGlobeMod implements ModInitializer {
 	}
 
 	public static <T> BetterRegistry<T> getClientRegistry(ResourceKey<? extends Registry<? extends T>> key) {
-		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		if (FMLEnvironment.dist == Dist.CLIENT) {
 			return getClientRegistry0(key);
 		}
 		else {
@@ -184,7 +204,6 @@ public class BigGlobeMod implements ModInitializer {
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static <T> BetterRegistry<T> getClientRegistry0(ResourceKey<? extends Registry<? extends T>> key) {
 		ClientLevel world = Minecraft.getInstance().level;
 		if (world != null) {
@@ -212,10 +231,6 @@ public class BigGlobeMod implements ModInitializer {
 
 	public static @NotNull ResourceLocation mcID(@NotNull String path) {
 		return IdentifierVersions.vanilla(path);
-	}
-
-	public static <T> MappedRegistry<T> newRegistry(ResourceKey<Registry<T>> key) {
-		return FabricRegistryBuilder.from(new MappedRegistry<>(key, Lifecycle.experimental())).buildAndRegister();
 	}
 
 	public static void regenWorlds(MinecraftServer server) {

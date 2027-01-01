@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -24,13 +22,11 @@ public class WaypointRemoveS2CPacket implements S2CPlayPacketHandler<Integer> {
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public Integer decode(FriendlyByteBuf buffer) {
 		return buffer.readVarInt();
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public void process(Integer data, PacketSender responseSender) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {

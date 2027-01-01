@@ -1,8 +1,6 @@
 package builderb0y.bigglobe;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import builderb0y.bigglobe.blocks.BigGlobeBlocks;
 import builderb0y.bigglobe.commands.BigGlobeCommands;
@@ -17,7 +15,6 @@ import builderb0y.bigglobe.rendering.waypoints.WaypointWarpRenderer;
 import builderb0y.bigglobe.scripting.ClientPrintSink;
 import builderb0y.scripting.environments.BuiltinScriptEnvironment;
 
-@Environment(EnvType.CLIENT)
 public class BigGlobeClient implements ClientModInitializer {
 
 	@Override

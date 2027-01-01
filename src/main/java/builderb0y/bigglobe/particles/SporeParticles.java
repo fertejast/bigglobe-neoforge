@@ -4,8 +4,6 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,7 +28,6 @@ public class SporeParticles {
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, BigGlobeMod.modID("spore"), Type.INSTANCE);
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		ParticleFactoryRegistry.getInstance().register(Type.INSTANCE, ClientFactory::new);
 	}
@@ -88,7 +85,6 @@ public class SporeParticles {
 			}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static class ClientFactory implements ParticleProvider<Effect> {
 
 		public SpriteSet spriteProvider;

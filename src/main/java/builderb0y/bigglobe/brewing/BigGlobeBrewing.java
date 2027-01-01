@@ -1,9 +1,10 @@
 package builderb0y.bigglobe.brewing;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.items.BigGlobeItems;
 
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,7 +46,8 @@ public class BigGlobeBrewing {
 	static { BigGlobeMod.LOGGER.debug("Done registering potions."); }
 
 	public static void init() {
-			FabricBrewingRecipeRegistryBuilder.BUILD.register((PotionBrewing.Builder builder) -> {
+			NeoForge.EVENT_BUS.addListener((RegisterBrewingRecipesEvent event) -> {
+				PotionBrewing.Builder builder = event.getBuilder();
 				BigGlobeMod.LOGGER.debug("Registering potion recipes...");
 				builder.addMix(Potions.AWKWARD, BigGlobeItems.ASH, WITHER);
 				builder.addMix(WITHER, Items.REDSTONE, LONG_WITHER);

@@ -1,13 +1,10 @@
 package builderb0y.bigglobe.scripting;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import builderb0y.scripting.util.PrintSink;
 
-@Environment(EnvType.CLIENT)
 public class ClientPrintSink implements PrintSink {
 
 	@Override

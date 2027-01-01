@@ -1,12 +1,9 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.lwjgl.system.*;
 
 import builderb0y.bigglobe.math.BigGlobeMath;
 
-@Environment(EnvType.CLIENT)
 public class LodVertexFormat {
 
 	public static final CompactVertexFormatElement.Named

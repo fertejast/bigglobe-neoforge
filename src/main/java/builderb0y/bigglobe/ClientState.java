@@ -1,5 +1,7 @@
 package builderb0y.bigglobe;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -9,9 +11,6 @@ import java.util.function.Consumer;
 
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -23,7 +22,6 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.registry.*;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.RegistryOps.RegistryInfo;
 import net.minecraft.resources.RegistryOps.RegistryInfoLookup;
@@ -100,7 +98,7 @@ public class ClientState {
 	public boolean dangerousRapids;
 
 	static {
-		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+		if (FMLEnvironment.dist == Dist.CLIENT) {
 			initClient();
 		}
 	}
@@ -119,7 +117,6 @@ public class ClientState {
 		return world != null ? get(((DimensionalBlockView)(world)).bigglobe_getDimension()) : null;
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static @Nullable ClientState get() {
 		return get(Minecraft.getInstance().level);
 	}
@@ -186,7 +183,6 @@ public class ClientState {
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		ClientWorldEvents.WORLD_CHANGED.register((ClientLevel oldWorld, ClientLevel newWorld) -> {
 			if (newWorld == null) {

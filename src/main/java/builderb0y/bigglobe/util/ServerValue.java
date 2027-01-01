@@ -1,20 +1,20 @@
 package builderb0y.bigglobe.util;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.util.function.Supplier;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStopped;
 
 import net.minecraft.server.MinecraftServer;
 
-public class ServerValue<T> implements ServerStopped, Supplier<T> {
+public class ServerValue<T> implements Supplier<T> {
 
 	public final Supplier<T> supplier;
 	public T value;
 
 	public ServerValue(Supplier<T> supplier) {
 		this.supplier = supplier;
-		ServerLifecycleEvents.SERVER_STOPPED.register(this);
+		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> this.onServerStopped(event.getServer()));
 	}
 
 	@Override
@@ -26,7 +26,7 @@ public class ServerValue<T> implements ServerStopped, Supplier<T> {
 		return value;
 	}
 
-	@Override
+	
 	public void onServerStopped(MinecraftServer server) {
 		this.value = null;
 	}

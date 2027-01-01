@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,13 +15,11 @@ public class TimeSpeedS2CPacketHandler implements S2CPlayPacketHandler<Double> {
 	public static final TimeSpeedS2CPacketHandler INSTANCE = new TimeSpeedS2CPacketHandler();
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public Double decode(FriendlyByteBuf buffer) {
 		return buffer.readDouble();
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public void process(Double data, PacketSender responseSender) {
 		ClientState.forEach((ClientState state) -> state.timeSpeed = data);
 	}

@@ -1,0 +1,16 @@
+{
+	"values": {
+		"bigglobe:short_grass": {
+			"chance": 0.15
+		},
+		"bigglobe:red_wildflowers": {
+			"chance": 0.3
+		},
+		"bigglobe:violets": {
+			"chance": 0.3
+		},
+		"bigglobe:bluebonnets": {
+			"chance": 0.3
+		}
+	}
+}

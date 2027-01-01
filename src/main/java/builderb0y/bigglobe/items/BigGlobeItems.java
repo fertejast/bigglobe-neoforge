@@ -1,5 +1,9 @@
 package builderb0y.bigglobe.items;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.bus.api.IEventBus;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
@@ -8,12 +12,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -22,9 +21,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.item.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.registry.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.*;
@@ -56,8 +53,6 @@ import builderb0y.bigglobe.config.BigGlobeConfig;
 import builderb0y.bigglobe.fluids.BigGlobeFluids;
 import builderb0y.bigglobe.versions.ItemStackVersions;
 import builderb0y.bigglobe.versions.RegistryVersions;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-	import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 
 
 public class BigGlobeItems {
@@ -282,29 +277,19 @@ public class BigGlobeItems {
 		return Registry.register(BuiltInRegistries.ITEM, id, item);
 	}
 
-	public static void init() {
-			net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(SOUL_LAVA_BUCKET, 20000);
-			net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(SULFUR, 1200);
-			net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(SULFUR_BLOCK, 12000);
+	public static void init(IEventBus modBus) {
 
-		LootTableEvents.MODIFY.register(
-			(
-					ResourceKey<LootTable> id,
-				LootTable.Builder tableBuilder,
-				LootTableSource source
-				, HolderLookup.Provider registries
-			)
-			-> {
-				if (source.isBuiltin() && BuiltInLootTables.END_CITY_TREASURE.equals(id)) {
-					tableBuilder.withPool(
+		NeoForge.EVENT_BUS.addListener((LootTableLoadEvent event) -> {
+				if (BuiltInLootTables.END_CITY_TREASURE.location().equals(event.getName())) {
+					event.getTable().addPool(
 						LootPool.lootPool().add(
 							TagEntry
 							.expandTag(BigGlobeItemTags.AURA_BOTTLES)
 							.setWeight(100)
 							.setQuality(1)
-						)
-					)
-					.withPool(
+						).build()
+					);
+					event.getTable().addPool(
 						LootPool.lootPool().add(
 							LootItem
 							.lootTableItem(VOIDMETAL_UPGRADE)
@@ -312,25 +297,13 @@ public class BigGlobeItems {
 							.when(
 								LootItemRandomChanceCondition.randomChance(0.25F)
 							)
-						)
+						).build()
 					);
 				}
-			}
-		);
-		CompostingChanceRegistry.INSTANCE.add(
-			SHORT_GRASS,
-			CompostingChanceRegistry.INSTANCE.get(
-					Items.SHORT_GRASS
-			)
-			* 0.5F
-		);
-		Float wildflowerChance = CompostingChanceRegistry.INSTANCE.get(Items.PINK_PETALS);
-		CompostingChanceRegistry.INSTANCE.add(RED_WILDFLOWERS, wildflowerChance);
-		CompostingChanceRegistry.INSTANCE.add(VIOLETS, wildflowerChance);
-		CompostingChanceRegistry.INSTANCE.add(BLUEBONNETS, wildflowerChance);
+			});
+		modBus.addListener(BigGlobeItems::addToTabs);
 	}
 
-	@Environment(EnvType.CLIENT)
 	@SuppressWarnings("UnstableApiUsage")
 	public static void initClient() {
 			ColorProviderRegistry.ITEM.register(
@@ -342,13 +315,17 @@ public class BigGlobeItems {
 				if (entity == null || entity.getUseItem() != stack) return 0.0F;
 				return ((float)(stack.getUseDuration( entity ) - entity.getUseItemRemainingTicks())) / 20.0F;
 			});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS).register((FabricItemGroupEntries entries) -> {
+	}
+
+		private static void addToTabs(BuildCreativeModeTabContentsEvent event) {
+		TabEntries entries = new TabEntries(event);
+		if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
 			entries.addAfter(Items.WARPED_BUTTON, CHARRED_LOG, CHARRED_WOOD, STRIPPED_CHARRED_LOG, STRIPPED_CHARRED_WOOD, CHARRED_PLANKS, CHARRED_STAIRS, CHARRED_SLAB, CHARRED_FENCE, CHARRED_FENCE_GATE, CHARRED_DOOR, CHARRED_TRAPDOOR, CHARRED_PRESSURE_PLATE, CHARRED_BUTTON);
 			entries.addAfter(Items.DARK_PRISMARINE_SLAB, SLATED_PRISMARINE, SLATED_PRISMARINE_STAIRS, SLATED_PRISMARINE_SLAB);
 			entries.addBefore(Items.COAL_BLOCK, SULFUR_BLOCK);
 			entries.addAfter(Items.NETHERITE_BLOCK, VOIDMETAL_BLOCK);
-		});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register((FabricItemGroupEntries entries) -> {
+		}
+		if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
 			entries.addAfter(Items.GRASS_BLOCK, OVERGROWN_PODZOL);
 			entries.addBefore(Items.SAND, OVERGROWN_SAND);
 			entries.addAfter(Items.PRISMARINE, CRYSTALLINE_PRISMARINE, SLATED_PRISMARINE);
@@ -372,29 +349,29 @@ public class BigGlobeItems {
 			entries.addBefore(Items.CHORUS_PLANT, SHORT_CHORUS_SPORES, MEDIUM_CHORUS_SPORES, TALL_CHORUS_SPORES);
 			CLOUDS.values().stream().map(BlockItem::getDefaultInstance).forEachOrdered(entries::accept);
 			VOID_CLOUDS.values().stream().map(BlockItem::getDefaultInstance).forEachOrdered(entries::accept);
-		});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register((FabricItemGroupEntries entries) -> {
+		}
+		if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
 			entries.addAfter( Items.CHAIN , ROPE_ANCHOR, SPELUNKING_ROPE);
 			entries.addAfter(Items.MAGMA_BLOCK, SOUL_MAGMA);
 			entries.addAfter(Items.WARPED_HANGING_SIGN, CHARRED_SIGN, CHARRED_HANGING_SIGN);
-		});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register((FabricItemGroupEntries entries) -> {
+		}
+		if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
 			entries.addAfter(Items.REDSTONE_ORE, ANCIENT_AUTOMATA, AUTOMATA);
-		});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register((FabricItemGroupEntries entries) -> {
+		}
+		if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
 			entries.addBefore(Items.BUCKET, PERCUSSIVE_HAMMER);
 			entries.addAfter(Items.LAVA_BUCKET, SOUL_LAVA_BUCKET);
 			entries.addAfter(Items.FISHING_ROD, ROPE_ANCHOR, SPELUNKING_ROPE, TORCH_ARROW);
 			entries.addAfter(Items.LEAD, string(16), string(64), string(256));
 			if (PRIVATE_WAYPOINT != null) entries.addAfter(Items.ENDER_EYE, PRIVATE_WAYPOINT);
 			if (PUBLIC_WAYPOINT  != null) entries.addAfter(Items.ENDER_EYE, PUBLIC_WAYPOINT );
-		});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register((FabricItemGroupEntries entries) -> {
+		}
+		if (event.getTabKey() == CreativeModeTabs.COMBAT) {
 			entries.addAfter(Items.SPECTRAL_ARROW, TORCH_ARROW);
 			entries.addAfter(Items.NETHERITE_BOOTS, VOIDMETAL_HELMET, VOIDMETAL_CHESTPLATE, VOIDMETAL_LEGGINGS, VOIDMETAL_BOOTS);
 			entries.addAfter(Items.CROSSBOW, SLINGSHOT);
-		});
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register((FabricItemGroupEntries entries) -> {
+		}
+		if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
 			entries.addAfter(Items.CHARCOAL, SULFUR);
 			entries.addAfter(Items.GUNPOWDER, ASH);
 			entries.addAfter(Items.FLINT, ROCK);
@@ -402,7 +379,7 @@ public class BigGlobeItems {
 			entries.addAfter(Items.EXPERIENCE_BOTTLE, AURA_BOTTLES.values().toArray(Item[]::new));
 			entries.addAfter(Items.NETHERITE_INGOT, VOIDMETAL_INGOT);
 			entries.addAfter(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, VOIDMETAL_UPGRADE);
-		});
+		}
 	}
 
 	public static ItemStack string(int blocks) {

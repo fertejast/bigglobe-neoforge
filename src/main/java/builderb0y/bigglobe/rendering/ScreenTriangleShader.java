@@ -1,11 +1,8 @@
 package builderb0y.bigglobe.rendering;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import builderb0y.autocodec.util.AutoCodecUtil;
 
-@Environment(EnvType.CLIENT)
 public class ScreenTriangleShader extends Shader {
 
 	public ScreenTriangleShader() {

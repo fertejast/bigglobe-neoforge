@@ -1,5 +1,7 @@
 package builderb0y.bigglobe.config;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -15,9 +17,6 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.EnumHandler;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.EnumHandler.EnumDisplayOption;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.Excluded;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.Tooltip;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import org.lwjgl.opengl.*;
@@ -214,7 +213,6 @@ public class BigGlobeConfig {
 			SIDED_SEPARATE,
 			SIDED_COMBINED;
 
-			@Environment(EnvType.CLIENT)
 			public LodRenderer createRenderer(LodRendering config) {
 				int quads = config.maxQuads;
 				return switch (this) {
@@ -234,7 +232,6 @@ public class BigGlobeConfig {
 		@Excluded
 		public static transient RendererBackend previousRendererBackend = RendererBackend.AUTO;
 
-		@Environment(EnvType.CLIENT)
 		public LodRenderer createRendererBackend() {
 			return this.rendererBackend.createRenderer(this);
 		}
@@ -323,12 +320,11 @@ public class BigGlobeConfig {
 			this.generationBufferDistance = Math.max(this.generationBufferDistance, this.maxViewDistance);
 			this.fogDensity = Math.max(this.fogDensity, 0.0F);
 			this.fogHeightScale = Math.max(this.fogHeightScale, 0.0F);
-			if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+			if (FMLEnvironment.dist == Dist.CLIENT) {
 				this.maybeReloadLODs();
 			}
 		}
 
-		@Environment(EnvType.CLIENT)
 		public void maybeReloadLODs() {
 			Minecraft client = Minecraft.getInstance();
 			LodSystemHolder holder = client != null ? LodSystemHolder.of(client.levelRenderer) : null;

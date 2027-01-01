@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.rendering.ResourceTracker;
@@ -11,7 +9,6 @@ import builderb0y.bigglobe.versions.RenderVersions;
 
 import static org.lwjgl.opengl.GL32C.*;
 
-@Environment(EnvType.CLIENT)
 public class SimpleLodRenderer extends AbstractLodRenderer {
 
 	public DefaultLodState state = new DefaultLodState();

@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -32,7 +30,6 @@ import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.mixinInterfaces.LodSystemHolder;
 import builderb0y.bigglobe.versions.HeightLimitViewVersions;
 
-@Environment(EnvType.CLIENT)
 public class LodSystem implements SafeCloseable {
 
 	public static final long CHUNK_REBUILD_DELAY = 2000L;

@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,13 +15,11 @@ public class DangerousRapidsPacket implements S2CPlayPacketHandler<Boolean> {
 	public static final DangerousRapidsPacket INSTANCE = new DangerousRapidsPacket();
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public Boolean decode(FriendlyByteBuf buffer) {
 		return buffer.readBoolean();
 	}
 
 	@Override
-	@Environment(EnvType.CLIENT)
 	public void process(Boolean data, PacketSender responseSender) {
 		ClientState.forEach((ClientState state) -> state.dangerousRapids = data);
 	}

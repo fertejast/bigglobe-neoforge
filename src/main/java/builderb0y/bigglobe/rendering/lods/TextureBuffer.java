@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.rendering.lods;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import builderb0y.bigglobe.rendering.GLException;
 import builderb0y.bigglobe.rendering.GpuMemory;
@@ -10,7 +8,6 @@ import builderb0y.bigglobe.util.SafeCloseable;
 
 import static org.lwjgl.opengl.GL31C.*;
 
-@Environment(EnvType.CLIENT)
 public class TextureBuffer extends GpuMemory {
 
 	public static final long MAX_SIZE = (
