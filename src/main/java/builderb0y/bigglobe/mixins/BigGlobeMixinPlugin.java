@@ -11,11 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
-import java.util.function.Predicate;
 
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.Version;
-import net.fabricmc.loader.api.VersionParsingException;
 import org.objectweb.asm.tree.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -290,15 +286,6 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 		return null;
 	}
 
-	public static Version version(String version) {
-		try {
-			return Version.parse(version);
-		}
-		catch (VersionParsingException exception) {
-			throw AutoCodecUtil.rethrow(exception);
-		}
-	}
-
 	public static boolean checkMod(String mixinName, String modName) {
 		if ((LoadingModList.get().getModFileById(modName) != null)) {
 			LOGGER.info("Applying mixin " + mixinName + " because required mod " + modName + " is present.");
@@ -310,23 +297,6 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 		}
 	}
 
-	public static boolean checkMod(String mixinName, String modName, Predicate<Version> versionPredicate) {
-		if (
-			FabricLoader
-			.getInstance()
-			.getModContainer(modName)
-			.filter((ModContainer container) -> versionPredicate.test(container.getMetadata().getVersion()))
-			.isPresent()
-		) {
-			LOGGER.info("Applying mixin " + mixinName + " because a known version of required mod " + modName + " is present.");
-			return true;
-		}
-		else {
-			LOGGER.info("Not applying mixin " + mixinName + " because a known version of required mod " + modName + " is absent.");
-			return false;
-		}
-	}
-
 	public static boolean checkNoMod(String mixinName, String modName) {
 		if ((LoadingModList.get().getModFileById(modName) != null)) {
 			LOGGER.info("Not applying mixin " + mixinName + " because incompatible mod " + modName + " is present.");
@@ -334,23 +304,6 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 		}
 		else {
 			LOGGER.info("Applying mixin " + mixinName + " because incompatible mod " + modName + " is absent.");
-			return true;
-		}
-	}
-
-	public static boolean checkNoMod(String mixinName, String modName, Predicate<Version> versionPredicate) {
-		if (
-			FabricLoader
-			.getInstance()
-			.getModContainer(modName)
-			.filter((ModContainer container) -> versionPredicate.test(container.getMetadata().getVersion()))
-			.isPresent()
-		) {
-			LOGGER.info("Not applying mixin " + mixinName + " because a known version of incompatible mod " + modName + " is present.");
-			return false;
-		}
-		else {
-			LOGGER.info("Applying mixin " + mixinName + " because a known version of incompatible mod " + modName + " is absent.");
 			return true;
 		}
 	}
@@ -373,20 +326,7 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 		}
 		return switch (mixinClassName) {
 			case "builderb0y.bigglobe.mixins.BigGlobeConfig_ImplementConfigData" -> {
-				yield checkMod(mixinClassName, "cloth-config");
-			}
-			case "builderb0y.bigglobe.mixins.Sodium_WorldSlice_UseNoiseInBigGlobeWorlds" -> {
-				yield this.isEnabledInConfig(mixinClassName) && checkMod(mixinClassName, "sodium", (Version version) -> version.compareTo(version("0.5.0")) >= 0 && version.compareTo(version("0.6.0")) < 0);
-			}
-			case "builderb0y.bigglobe.mixins.ImmersivePortals_NetherPortalMatcher_PlacePortalHigherInBigGlobeWorlds" -> {
-				yield this.isEnabledInConfig(mixinClassName) && checkMod(mixinClassName, "imm_ptl_core");
-			}
-			case
-				"builderb0y.bigglobe.mixins.Voxy_ContextSelectionSystem_UseGeneratingStorageBackend",
-				"builderb0y.bigglobe.mixins.Voxy_WorldEngine_UseBigGlobeGenerator",
-				"builderb0y.bigglobe.mixins.Voxy_WorldSection_DataGetter"
-			-> {
-				yield this.isEnabledInConfig("builderb0y.bigglobe.mixins.VoxyIntegration") && checkMod(mixinClassName, "voxy");
+				yield checkMod(mixinClassName, "cloth_config");
 			}
 			case
 				"builderb0y.bigglobe.mixins.MobSpawnerLogic_SpawnLightning",
@@ -394,9 +334,6 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 				"builderb0y.bigglobe.mixins.TagGroupLoader_DontLoadMyF___ingTags"
 			-> {
 				yield this.isEnabledInConfig(mixinClassName) && checkNoMod(mixinClassName, "connectormod" /* 1.20.1 name */) && checkNoMod(mixinClassName, "connector" /* 1.21.1 name */);
-			}
-			case "builderb0y.bigglobe.mixins.DhScriptedWorldGenerator_BackwardsCompatibility" -> {
-				yield checkMod(mixinClassName, "distanthorizons");
 			}
 			default -> {
 				yield this.isEnabledInConfig(mixinClassName);
@@ -420,34 +357,5 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 	}
 
 	@Override
-	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-		if (targetClassName.equals("builderb0y.bigglobe.compat.dhChunkGen.DhScriptedWorldGenerator")) {
-			ASM_LOGGER.info("DhScriptedWorldGenerator class loaded");
-			try {
-				Class<?> returnTypeClass = Class.forName("com.seibel.distanthorizons.api.enums.worldGeneration.EDhApiWorldGeneratorReturnType");
-				returnTypeClass.getDeclaredField("API_DATA_SOURCES");
-				ASM_LOGGER.info("API_DATA_SOURCES available. No class modifications necessary.");
-			}
-			catch (Exception ignored) {
-				ASM_LOGGER.info("API_DATA_SOURCES not available. Attempting modifications...");
-				for (Iterator<MethodNode> iterator = targetClass.methods.iterator(); iterator.hasNext();) {
-					MethodNode method = iterator.next();
-					if (method.name.equals("generateLod")) {
-						ASM_LOGGER.info("Found generateLod(). Removing.");
-						iterator.remove();
-					}
-					else if (method.name.equals("getReturnType")) {
-						ASM_LOGGER.info("Found getReturnType(). Attempting to change to API_CHUNKS...");
-						for (AbstractInsnNode instruction = method.instructions.getFirst(); instruction != null; instruction = instruction.getNext()) {
-							if (instruction instanceof FieldInsnNode field) {
-								ASM_LOGGER.info("Found field. Changing to API_CHUNKS.");
-								field.name = "API_CHUNKS";
-								break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 }

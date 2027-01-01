@@ -1,6 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import builderb0y.bigglobe.ClientState;
@@ -20,7 +19,7 @@ public class DangerousRapidsPacket implements S2CPlayPacketHandler<Boolean> {
 	}
 
 	@Override
-	public void process(Boolean data, PacketSender responseSender) {
+	public void process(Boolean data) {
 		ClientState.forEach((ClientState state) -> state.dangerousRapids = data);
 	}
 

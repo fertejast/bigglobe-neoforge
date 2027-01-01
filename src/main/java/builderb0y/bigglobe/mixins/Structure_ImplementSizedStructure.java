@@ -2,7 +2,6 @@ package builderb0y.bigglobe.mixins;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-import net.minecraft.world.gen.structure.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure;
 import net.minecraft.world.level.levelgen.structure.structures.DesertPyramidStructure;

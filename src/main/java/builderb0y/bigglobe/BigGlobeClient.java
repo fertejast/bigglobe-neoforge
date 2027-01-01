@@ -24,7 +24,6 @@ public class BigGlobeClient implements ClientModInitializer {
 		BigGlobeBlocks.initClient();
 		BigGlobeItems.initClient();
 		BigGlobeEntityRenderers.init();
-		BigGlobeNetwork.initClient();
 		BigGlobeCommands.initClient();
 		BigGlobeParticles.initClient();
 		HyperspaceDimensionEffects.init();

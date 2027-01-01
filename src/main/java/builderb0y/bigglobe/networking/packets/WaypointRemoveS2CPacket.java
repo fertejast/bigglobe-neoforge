@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
@@ -27,7 +25,7 @@ public class WaypointRemoveS2CPacket implements S2CPlayPacketHandler<Integer> {
 	}
 
 	@Override
-	public void process(Integer data, PacketSender responseSender) {
+	public void process(Integer data) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
 			PlayerWaypointManager manager = PlayerWaypointManager.get(player);

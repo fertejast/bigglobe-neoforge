@@ -6,7 +6,6 @@ import java.util.function.ToIntFunction;
 
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.Registries;
@@ -123,7 +122,7 @@ public class WaypointListS2CPacket implements S2CPlayPacketHandler<List<SyncedWa
 	}
 
 	@Override
-	public void process(List<SyncedWaypointData> waypoints, PacketSender responseSender) {
+	public void process(List<SyncedWaypointData> waypoints) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
 			EntityVersions.setPortalCooldown(player, 20);

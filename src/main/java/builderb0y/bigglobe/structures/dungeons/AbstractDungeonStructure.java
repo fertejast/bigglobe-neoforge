@@ -1,5 +1,10 @@
 package builderb0y.bigglobe.structures.dungeons;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NumericTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

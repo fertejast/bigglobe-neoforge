@@ -1,6 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import builderb0y.bigglobe.ClientState;
@@ -20,7 +19,7 @@ public class TimeSpeedS2CPacketHandler implements S2CPlayPacketHandler<Double> {
 	}
 
 	@Override
-	public void process(Double data, PacketSender responseSender) {
+	public void process(Double data) {
 		ClientState.forEach((ClientState state) -> state.timeSpeed = data);
 	}
 

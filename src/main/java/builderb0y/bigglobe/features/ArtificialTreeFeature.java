@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.features;
 
+import net.minecraft.core.Holder;
 import java.util.*;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.BlockPos;

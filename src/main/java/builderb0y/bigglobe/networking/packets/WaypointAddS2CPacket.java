@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.Tag;
@@ -80,7 +78,7 @@ public class WaypointAddS2CPacket implements S2CPlayPacketHandler<SyncedWaypoint
 	}
 
 	@Override
-	public void process(SyncedWaypointData waypoint, PacketSender responseSender) {
+	public void process(SyncedWaypointData waypoint) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
 			PlayerWaypointManager manager = PlayerWaypointManager.get(player);

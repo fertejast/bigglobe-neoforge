@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,7 +31,7 @@ public class WaypointRemoveC2SPacket implements C2SPlayPacketHandler<Integer> {
 	}
 
 	@Override
-	public void process(ServerPlayer player, Integer id, PacketSender responseSender) {
+	public void process(ServerPlayer player, Integer id) {
 		if (!player.isSpectator()) {
 			ServerWaypointManager serverManager = ServerWaypointManager.get(EntityVersions.getServerWorld(player));
 			if (serverManager != null) {

@@ -6,7 +6,6 @@ import java.util.zip.GZIPOutputStream;
 
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.ByteBufOutputStream;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -85,7 +84,7 @@ public class SettingsSyncS2CPacketHandler implements S2CPlayPacketHandler<Settin
 	}
 
 	@Override
-	public void process(Receiving receiving, PacketSender responseSender) {
+	public void process(Receiving receiving) {
 		ClientLevel world = Minecraft.getInstance().level;
 		if (world != null) {
 			ClientGeneratorParams data;

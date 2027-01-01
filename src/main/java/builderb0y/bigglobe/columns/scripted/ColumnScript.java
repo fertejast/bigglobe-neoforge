@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.columns.scripted;
 
+import net.minecraft.core.Holder;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

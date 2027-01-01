@@ -126,7 +126,7 @@ public class ScriptedStructurePlacement extends StructurePlacement implements St
 					.addEnvironment(WoodPaletteScriptEnvironment.BASE)
 					.configureEnvironment(MinecraftScriptEnvironment.create())
 					.configureEnvironment((MutableScriptEnvironment environment) -> {
-						LoadInsnTree loadLookup = load("columns", type(ScriptedColumnLookup.class));
+						LoadInsnTree loadLookup = load("columns", builderb0y.scripting.bytecode.InsnTrees.type(ScriptedColumnLookup.class));
 						registry.setupExternalEnvironment(
 							environment
 							.addVariableLoad("worldSeed", TypeInfos.LONG)

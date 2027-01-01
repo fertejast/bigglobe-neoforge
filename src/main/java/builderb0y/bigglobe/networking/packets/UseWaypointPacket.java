@@ -1,6 +1,5 @@
 package builderb0y.bigglobe.networking.packets;
 
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -32,7 +31,7 @@ public class UseWaypointPacket implements C2SPlayPacketHandler<Integer> {
 	}
 
 	@Override
-	public void process(ServerPlayer player, Integer data, PacketSender responseSender) {
+	public void process(ServerPlayer player, Integer data) {
 		if (player.isOnPortalCooldown()) {
 			EntityVersions.setPortalCooldown(player, 20);
 			return;

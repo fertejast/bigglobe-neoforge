@@ -132,7 +132,7 @@ public class BigGlobeMod {
 		BigGlobeArgumentTypes.init();
 		BigGlobeCommands.init();
 		BigGlobeGameRules.init();
-		BigGlobeNetwork.init();
+		BigGlobeNetwork.init(modBus);
 		BigGlobeRecipeSerializers.init();
 		ExpressionParser.clinit();
 		BigGlobeParticles.init();

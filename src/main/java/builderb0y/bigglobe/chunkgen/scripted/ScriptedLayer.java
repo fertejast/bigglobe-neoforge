@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.chunkgen.scripted;
 
+import net.minecraft.core.Holder;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;

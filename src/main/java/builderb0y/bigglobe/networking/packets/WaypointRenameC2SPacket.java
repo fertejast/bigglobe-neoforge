@@ -2,7 +2,6 @@ package builderb0y.bigglobe.networking.packets;
 
 import java.util.Objects;
 
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +36,7 @@ public class WaypointRenameC2SPacket implements C2SPlayPacketHandler<WaypointRen
 	}
 
 	@Override
-	public void process(ServerPlayer player, Data data, PacketSender responseSender) {
+	public void process(ServerPlayer player, Data data) {
 		if (!player.isSpectator()) {
 			ServerWaypointManager manager = ServerWaypointManager.get(EntityVersions.getServerWorld(player));
 			if (manager != null) {

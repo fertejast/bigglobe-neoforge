@@ -1,5 +1,6 @@
 package builderb0y.bigglobe;
 
+import net.minecraft.core.Holder;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.HashMap;

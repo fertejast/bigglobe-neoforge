@@ -1,13 +1,16 @@
 package builderb0y.bigglobe.networking.base;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import net.minecraft.network.protocol.PacketFlow;
 import java.util.ArrayList;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.objects.Object2ByteMap;
 import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,12 +23,8 @@ import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.networking.packets.*;
 import builderb0y.bigglobe.versions.EntityVersions;
 
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
-		public class BigGlobeNetwork implements
-		ClientPlayNetworking.PlayPayloadHandler<BigGlobePayload>,
-		ServerPlayNetworking.PlayPayloadHandler<BigGlobePayload>
-{
+		public class BigGlobeNetwork implements IPayloadHandler<BigGlobePayload> {
 
 	public static final ResourceLocation NETWORK_ID = BigGlobeMod.modID("network");
 	public static final Logger LOGGER = LoggerFactory.getLogger(BigGlobeMod.MODNAME + "/Network");
@@ -73,65 +72,41 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 
 		@Override
-		public void receive(BigGlobePayload payload, ClientPlayNetworking.Context context) {
-			byte id = payload.buffer().readByte();
-			if (this.getHandler(id) instanceof S2CPlayPacketHandler<?> packetHandler) {
-				this.doReceive(context.client(), payload.buffer(), context.responseSender(), packetHandler);
-			}
-			else {
-				LOGGER.warn("No server to client play packet handler registered for ID " + Byte.toUnsignedInt(id));
-			}
-		}
-
-		@Override
-		public void receive(BigGlobePayload payload, ServerPlayNetworking.Context context) {
-			byte id = payload.buffer().readByte();
-			if (this.getHandler(id) instanceof C2SPlayPacketHandler<?> packetHandler) {
-				this.doReceive(EntityVersions.getServer(context.player()), context.player(), payload.buffer(), context.responseSender(), packetHandler);
-			}
-			else {
-				LOGGER.warn("No client to server play packet handler registered for ID " + Byte.toUnsignedInt(id));
+	public void handle(BigGlobePayload payload, IPayloadContext context) {
+		byte id = payload.buffer().readByte();
+		PacketHandler handler = this.getHandler(id);
+		if (context.flow() == PacketFlow.CLIENTBOUND) {
+			if (handler instanceof S2CPlayPacketHandler<?> packetHandler) {
+				this.doReceive(payload.buffer(), packetHandler);
+				return;
 			}
 		}
-
-	public <T> void doReceive(
-		Minecraft client,
-		FriendlyByteBuf buffer,
-		PacketSender responseSender,
-		S2CPlayPacketHandler<T> handler
-	) {
-			handler.process(handler.decode(buffer), responseSender);
+		else if (handler instanceof C2SPlayPacketHandler<?> packetHandler) {
+			this.doReceive((ServerPlayer)(context.player()), payload.buffer(), packetHandler);
+			return;
+		}
+		LOGGER.warn("No play packet handler registered for ID " + Byte.toUnsignedInt(id) + " (" + context.flow() + ')');
 	}
 
-	public <T> void doReceive(
-		MinecraftServer server,
-		ServerPlayer player,
-		FriendlyByteBuf buffer,
-		PacketSender responseSender,
-		C2SPlayPacketHandler<T> handler
-	) {
-			handler.process(player, handler.decode(player, buffer), responseSender);
+	public <T> void doReceive(FriendlyByteBuf buffer, S2CPlayPacketHandler<T> handler) {
+		handler.process(handler.decode(buffer));
+	}
+
+	public <T> void doReceive(ServerPlayer player, FriendlyByteBuf buffer, C2SPlayPacketHandler<T> handler) {
+		handler.process(player, handler.decode(player, buffer));
 	}
 
 	public void sendToPlayer(ServerPlayer player, FriendlyByteBuf buffer) {
-		ServerPlayNetworking.send(player,  new BigGlobePayload(buffer) );
+		PacketDistributor.sendToPlayer(player, new BigGlobePayload(buffer));
 	}
 
 	public void sendToServer(FriendlyByteBuf buffer) {
-		ClientPlayNetworking.send( new BigGlobePayload(buffer) );
+		PacketDistributor.sendToServer(new BigGlobePayload(buffer));
 	}
 
-	public static void init() {
-		LOGGER.debug("Initializing common network...");
-		PayloadTypeRegistry.playC2S().register(BigGlobePayload.ID, BigGlobePayload.CODEC);
-		PayloadTypeRegistry.playS2C().register(BigGlobePayload.ID, BigGlobePayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver( BigGlobePayload.ID , INSTANCE);
-		LOGGER.debug("Done initializing common network.");
-	}
-
-	public static void initClient() {
-		LOGGER.debug("Initializing client network...");
-		ClientPlayNetworking.registerGlobalReceiver( BigGlobePayload.ID , INSTANCE);
-		LOGGER.debug("Done initializing client network.");
+	public static void init(IEventBus modBus) {
+		modBus.addListener((RegisterPayloadHandlersEvent event) -> {
+			event.registrar("1").playBidirectional(BigGlobePayload.ID, BigGlobePayload.CODEC, INSTANCE);
+		});
 	}
 }

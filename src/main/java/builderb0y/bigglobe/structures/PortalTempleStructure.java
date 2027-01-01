@@ -1,5 +1,12 @@
 package builderb0y.bigglobe.structures;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NumericTag;
+import net.minecraft.nbt.Tag;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
