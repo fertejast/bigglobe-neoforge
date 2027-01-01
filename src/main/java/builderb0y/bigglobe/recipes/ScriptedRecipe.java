@@ -43,7 +43,7 @@ public class ScriptedRecipe extends CustomRecipe {
 	}
 
 	@Override
-	public NonNullList<ItemStack> getRemainder(CraftingInput inventory) {
+	public NonNullList<ItemStack> getRemainingItems(CraftingInput inventory) {
 		if (this.value.remainder() != null) {
 			CraftingGrid input = new CraftingGrid(
 				inventory.items().stream(),
