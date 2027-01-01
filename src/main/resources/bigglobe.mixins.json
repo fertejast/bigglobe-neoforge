@@ -38,7 +38,6 @@
 		"Heightmap_StorageAccess",
 		"HuskEntity_AllowSpawningUndergroundInBigGlobeWorlds",
 		"IglooGeneratorPiece_DontMoveInBigGlobeWorlds",
-		"ImmersivePortals_NetherPortalMatcher_PlacePortalHigherInBigGlobeWorlds",
 		"ItemStack_DynamicMaxDamage",
 		"Items_PlaceableFlint",
 		"Items_PlaceableSticks",
