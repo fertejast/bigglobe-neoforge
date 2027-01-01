@@ -1,9 +1,6 @@
 package builderb0y.bigglobe.structures.megaTree;
 
 import org.joml.Vector3d;
-
-import net.minecraft.world.Heightmap;
-
 import builderb0y.bigglobe.columns.scripted.ColumnScript.ColumnToDoubleScript;
 import builderb0y.bigglobe.columns.scripted.ColumnScript.ColumnToIntScript;
 import builderb0y.bigglobe.columns.scripted.ScriptedColumn;
@@ -13,6 +10,7 @@ import builderb0y.bigglobe.noise.Permuter;
 import builderb0y.bigglobe.structures.BigGlobeStructures;
 import builderb0y.bigglobe.structures.megaTree.MegaTreeStructure.MegaTreeContext;
 import builderb0y.bigglobe.util.Vectors;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import static builderb0y.bigglobe.math.BigGlobeMath.*;
 
@@ -78,12 +76,12 @@ public class MegaTreeBranch {
 			int surfaceY = (
 				surfaceYGetter != null
 				? surfaceYGetter.get(column)
-				: context.structureContext.chunkGenerator().getHeightOnGround(
+				: context.structureContext.chunkGenerator().getFirstFreeHeight(
 					floorI(position.x),
 					floorI(position.z),
-					Heightmap.Type.OCEAN_FLOOR_WG,
-					context.structureContext.world(),
-					context.structureContext.noiseConfig()
+					Heightmap.Types.OCEAN_FLOOR_WG,
+					context.structureContext.heightAccessor(),
+					context.structureContext.randomState()
 				)
 			);
 			Vectors.setInSphere(scratchPos, context.permuter, 0.25D);

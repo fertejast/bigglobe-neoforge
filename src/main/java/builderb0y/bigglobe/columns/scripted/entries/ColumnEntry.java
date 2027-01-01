@@ -4,16 +4,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.function.Supplier;
-
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
 import org.jetbrains.annotations.UnknownNullability;
 import org.objectweb.asm.tree.AnnotationNode;
-
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
-
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseCoder;
 import builderb0y.bigglobe.BigGlobeMod;
@@ -122,7 +119,7 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 
 	public default void setupMemory(ColumnEntryMemory memory, DataCompileContext context) {
 		int uniqueIndex = context.mainClass.memberUniquifier++;
-		Identifier accessID = memory.getTyped(ColumnEntryMemory.ACCESSOR_ID);
+		ResourceLocation accessID = memory.getTyped(ColumnEntryMemory.ACCESSOR_ID);
 		String internalName = DataCompileContext.internalName(accessID, uniqueIndex);
 		memory.putTyped(ColumnEntryMemory.INTERNAL_NAME, internalName);
 
@@ -182,9 +179,9 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 		boolean useColumn,
 		@Nullable InsnTree loadY,
 		MutableDependencyView dependencies,
-		@Nullable Identifier callerPrefix
+		@Nullable ResourceLocation callerPrefix
 	) {
-		Identifier selfID = memory.getTyped(ColumnEntryMemory.ACCESSOR_ID);
+		ResourceLocation selfID = memory.getTyped(ColumnEntryMemory.ACCESSOR_ID);
 		this.implSetupInternalEnvironment(environment, memory, context, useColumn, loadY, dependencies, selfID.toString());
 		if (callerPrefix != null && callerPrefix.getNamespace().equals(selfID.getNamespace())) {
 			int start = relativize(selfID.getPath(), callerPrefix.getPath());
@@ -233,7 +230,7 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 		String name
 	) {
 		MethodInfo getter = memory.getTyped(ColumnEntryMemory.GETTER).info;
-		RegistryEntry<ColumnEntry> self = memory.getTyped(ColumnEntryMemory.REGISTRY_ENTRY);
+		Holder<ColumnEntry> self = memory.getTyped(ColumnEntryMemory.REGISTRY_ENTRY);
 		InsnTree loadHolder = useColumn ? context.loadColumn() : context.loadSelf();
 		if (getter.paramTypes.length > 0) {
 			environment.addFunction(name, new FunctionHandler.Named("functionInvoke: " + getter + " for receiver " + loadHolder.describe(), (ExpressionParser parser, String name1, InsnTree... arguments) -> {
@@ -273,7 +270,7 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 	}
 
 	public default void setupExternalEnvironment(MutableScriptEnvironment environment, ColumnEntryMemory memory, ColumnCompileContext context, ExternalEnvironmentParams params) {
-		RegistryEntry<ColumnEntry> entry = memory.getTyped(ColumnEntryMemory.REGISTRY_ENTRY);
+		Holder<ColumnEntry> entry = memory.getTyped(ColumnEntryMemory.REGISTRY_ENTRY);
 		String exposedName = memory.getTyped(ColumnEntryMemory.ACCESSOR_ID).toString();
 		MethodInfo getter = memory.getTyped(ColumnEntryMemory.GETTER).info;
 		MethodInfo setter = memory.getTyped(ColumnEntryMemory.ENTRY).isSettable() ? memory.getTyped(ColumnEntryMemory.SETTER).info : null;
@@ -315,7 +312,7 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 		public InsnTree loadColumn, loadLookup, loadX, loadY, loadZ, offsetY;
 		public boolean mutable;
 		public @Nullable MutableDependencyView dependencies;
-		public @Nullable Identifier caller;
+		public @Nullable ResourceLocation caller;
 
 		public ExternalEnvironmentParams withColumn(InsnTree loadColumn) { this.loadColumn = loadColumn; return this; }
 		public ExternalEnvironmentParams withLookup(InsnTree loadLookup) { this.loadLookup = loadLookup; return this; }
@@ -325,7 +322,7 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 		public ExternalEnvironmentParams mutable   (boolean  mutable   ) { this.mutable    = mutable   ; return this; }
 		public ExternalEnvironmentParams mutable   (                   ) { this.mutable    = true      ; return this; }
 		public ExternalEnvironmentParams trackDependencies(MutableDependencyView dependencies) { this.dependencies = dependencies; return this; }
-		public ExternalEnvironmentParams withCaller(Identifier caller  ) { this.caller     = caller    ; return this; }
+		public ExternalEnvironmentParams withCaller(ResourceLocation caller  ) { this.caller     = caller    ; return this; }
 
 		public boolean requiresNoArguments(boolean is3D) {
 			return (!is3D || this.loadY != null) && (this.loadColumn != null || (this.loadX != null && this.loadZ != null));
@@ -455,16 +452,16 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 	/**
 	a quick-and-dirty way of transferring information between
 	{@link #emitFieldGetterAndSetter(ColumnEntryMemory, DataCompileContext)},
-	{@link #setupInternalEnvironment(MutableScriptEnvironment, ColumnEntryMemory, DataCompileContext, boolean, InsnTree, MutableDependencyView, Identifier)},
+	{@link #setupInternalEnvironment(MutableScriptEnvironment, ColumnEntryMemory, DataCompileContext, boolean, InsnTree, MutableDependencyView, ResourceLocation)},
 	and {@link #emitComputer(ColumnEntryMemory, DataCompileContext)}.
 	*/
 	public static class ColumnEntryMemory extends HashMap<ColumnEntryMemory.Key<?>, Object> {
 
-		public static final Key<RegistryEntry<ColumnEntry>>
+		public static final Key<Holder<ColumnEntry>>
 			REGISTRY_ENTRY = new Key<>("registryEntry");
 		public static final Key<ColumnEntry>
 			ENTRY = new Key<>("entry");
-		public static final Key<Identifier>
+		public static final Key<ResourceLocation>
 			ACCESSOR_ID = new Key<>("accessorID");
 		public static final Key<Integer>
 			FLAGS_INDEX = new Key<>("flagsIndex");
@@ -484,7 +481,7 @@ public interface ColumnEntry extends CoderRegistryTyped<ColumnEntry>, Dependency
 		public static final Key<AccessContext>
 			ACCESS_CONTEXT = new Key<>("accessContext");
 
-		public ColumnEntryMemory(RegistryEntry<ColumnEntry> entry) {
+		public ColumnEntryMemory(Holder<ColumnEntry> entry) {
 			this.putTyped(REGISTRY_ENTRY, entry);
 			this.putTyped(ACCESSOR_ID, UnregisteredObjectException.getID(entry));
 			this.putTyped(ENTRY, entry.value());

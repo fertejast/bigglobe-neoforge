@@ -1,15 +1,11 @@
 package builderb0y.bigglobe.codecs.registries;
 
 import java.util.List;
-
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
-
 import builderb0y.autocodec.annotations.SingletonArray;
 import builderb0y.autocodec.coders.AutoCoder;
 import builderb0y.autocodec.coders.AutoCoder.NamedCoder;
@@ -27,9 +23,9 @@ import builderb0y.bigglobe.util.DelayedEntryList;
 
 public class DelayedEntryListCoder<T> extends NamedCoder<DelayedEntryList<T>> {
 
-	public final RegistryKey<Registry<T>> registryKey;
+	public final ResourceKey<Registry<T>> registryKey;
 
-	public DelayedEntryListCoder(@NotNull ReifiedType<DelayedEntryList<T>> handledType, RegistryKey<Registry<T>> registryKey) {
+	public DelayedEntryListCoder(@NotNull ReifiedType<DelayedEntryList<T>> handledType, ResourceKey<Registry<T>> registryKey) {
 		super(handledType);
 		this.registryKey = registryKey;
 	}

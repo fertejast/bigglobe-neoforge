@@ -1,7 +1,5 @@
 package builderb0y.bigglobe.columns.scripted2;
 
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.data.Data;
 import builderb0y.bigglobe.columns.scripted.classes.ClassHierarchy;
@@ -10,6 +8,7 @@ import builderb0y.bigglobe.columns.scripted.classes.ElementSpec;
 import builderb0y.bigglobe.columns.scripted.classes.TypeSpec;
 import builderb0y.scripting.bytecode.tree.InsnTree;
 import builderb0y.scripting.parsing.input.ScriptUsage;
+import net.minecraft.core.Holder;
 
 public record Valid(
 	@VerifyNullable ScriptUsage where,
@@ -35,7 +34,7 @@ public record Valid(
 		}
 	}
 
-	public InsnTree getFallback(ClassHierarchy hierarchy, RegistryEntry<ElementSpec> type, InsnTree loadColumn) {
+	public InsnTree getFallback(ClassHierarchy hierarchy, Holder<ElementSpec> type, InsnTree loadColumn) {
 		return this.getFallback(hierarchy, ElementSpec.asType(type), loadColumn);
 	}
 }

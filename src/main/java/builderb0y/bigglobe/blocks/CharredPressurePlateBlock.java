@@ -1,10 +1,8 @@
 package builderb0y.bigglobe.blocks;
 
 import com.mojang.serialization.MapCodec;
-
-import net.minecraft.block.BlockSetType;
-import net.minecraft.block.PressurePlateBlock;
-
+import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import builderb0y.autocodec.annotations.AddPseudoField;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
@@ -15,20 +13,20 @@ public class CharredPressurePlateBlock extends PressurePlateBlock {
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
-		public MapCodec getCodec() {
+		public MapCodec codec() {
 			return CODEC;
 		}
 
-		public CharredPressurePlateBlock(BlockSetType type, Settings settings) {
+		public CharredPressurePlateBlock(BlockSetType type, Properties settings) {
 			super(type, settings);
 		}
 
 		public BlockSetType type() {
-			return this.blockSetType;
+			return this.type;
 		}
 
 	@Override
-	public int getTickRate() {
+	public int getPressedTime() {
 		return 10;
 	}
 }

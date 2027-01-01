@@ -1,10 +1,8 @@
 package builderb0y.bigglobe.features;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.world.chunk.Chunk;
-
 import builderb0y.autocodec.annotations.DefaultBoolean;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
@@ -31,7 +29,7 @@ public abstract class AbstractOreFeature<T_Config extends AbstractOreFeature.Con
 	public void replaceRocks(
 		BigGlobeScriptedChunkGenerator generator,
 		WorldWrapper worldWrapper,
-		Chunk chunk,
+		ChunkAccess chunk,
 		int minSection,
 		int maxSection,
 		T_Config config
@@ -39,7 +37,7 @@ public abstract class AbstractOreFeature<T_Config extends AbstractOreFeature.Con
 		Async.loop(BigGlobeThreadPool.autoExecutor(), minSection, maxSection, 1, (int sectionCoord) -> {
 			SectionGenerationContext context = SectionGenerationContext.forSectionCoord(
 				chunk,
-				chunk.getSection(chunk.sectionCoordToIndex(sectionCoord)),
+				chunk.getSection(chunk.getSectionIndexFromSectionY(sectionCoord)),
 				sectionCoord
 			);
 			OreBlockReplacer replacer = this.getReplacer(context, config);

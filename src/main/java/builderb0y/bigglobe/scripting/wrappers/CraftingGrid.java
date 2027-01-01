@@ -2,8 +2,7 @@ package builderb0y.bigglobe.scripting.wrappers;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
-
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public class CraftingGrid extends ArrayWrapper<ItemStack> {
 

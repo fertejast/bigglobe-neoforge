@@ -1,17 +1,13 @@
 package builderb0y.bigglobe.blocks;
 
 import com.mojang.serialization.MapCodec;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.block.SaplingBlock;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.state.BlockState;
 import builderb0y.bigglobe.versions.BlockStateVersions;
-
-	import net.minecraft.block.SaplingGenerator;
-
-	import builderb0y.autocodec.annotations.AddPseudoField;
+import builderb0y.autocodec.annotations.AddPseudoField;
 	import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 
 @AddPseudoField("generator")
@@ -21,21 +17,21 @@ public class CharredSaplingBlock extends SaplingBlock {
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
-		public MapCodec getCodec() {
+		public MapCodec codec() {
 			return CODEC;
 		}
 
-		public SaplingGenerator generator() {
-			return this.generator;
+		public TreeGrower generator() {
+			return this.treeGrower;
 		}
 
-	public CharredSaplingBlock(SaplingGenerator generator, Settings settings) {
+	public CharredSaplingBlock(TreeGrower generator, Properties settings) {
 		super(generator, settings);
 	}
 
 
 	@Override
-	public boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
+	public boolean mayPlaceOn(BlockState floor, BlockGetter world, BlockPos pos) {
 		return BlockStateVersions.isOpaqueFullCube(floor, world, pos);
 	}
 }

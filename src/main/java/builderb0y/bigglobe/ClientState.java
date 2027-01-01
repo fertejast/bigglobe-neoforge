@@ -15,23 +15,27 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.color.world.BiomeColors;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.core.Holder;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.registry.*;
-import net.minecraft.registry.RegistryOps.RegistryInfo;
-import net.minecraft.registry.RegistryOps.RegistryInfoGetter;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.ColorResolver;
-
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.RegistryOps.RegistryInfo;
+import net.minecraft.resources.RegistryOps.RegistryInfoLookup;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.Level;
 import builderb0y.autocodec.annotations.Hidden;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.annotations.Wrapper;
@@ -86,12 +90,9 @@ import builderb0y.scripting.util.InfoHolder;
 
 import static builderb0y.scripting.bytecode.InsnTrees.*;
 
-	import net.minecraft.world.biome.FoliageColors;
-	import net.minecraft.world.biome.GrassColors;
-
 public class ClientState {
 
-	public static final Map<RegistryKey<World>, ClientState> INSTANCES = new HashMap<>();
+	public static final Map<ResourceKey<Level>, ClientState> INSTANCES = new HashMap<>();
 	public static final ReentrantReadWriteLock INSTANCE_LOCK = new ReentrantReadWriteLock();
 
 	public ClientGeneratorParams generatorParams;
@@ -104,7 +105,7 @@ public class ClientState {
 		}
 	}
 
-	public static @Nullable ClientState get(RegistryKey<World> key) {
+	public static @Nullable ClientState get(ResourceKey<Level> key) {
 		INSTANCE_LOCK.readLock().lock();
 		try {
 			return INSTANCES.get(key);
@@ -114,16 +115,16 @@ public class ClientState {
 		}
 	}
 
-	public static @Nullable ClientState get(BlockView world) {
+	public static @Nullable ClientState get(BlockGetter world) {
 		return world != null ? get(((DimensionalBlockView)(world)).bigglobe_getDimension()) : null;
 	}
 
 	@Environment(EnvType.CLIENT)
 	public static @Nullable ClientState get() {
-		return get(MinecraftClient.getInstance().world);
+		return get(Minecraft.getInstance().level);
 	}
 
-	public static @NotNull ClientState getOrCreate(RegistryKey<World> key) {
+	public static @NotNull ClientState getOrCreate(ResourceKey<Level> key) {
 		INSTANCE_LOCK.readLock().lock();
 		try {
 			return INSTANCES.computeIfAbsent(key, key_ -> new ClientState());
@@ -133,8 +134,8 @@ public class ClientState {
 		}
 	}
 
-	public static @NotNull ClientState getOrCreate(@NotNull World world) {
-		return getOrCreate(world.getRegistryKey());
+	public static @NotNull ClientState getOrCreate(@NotNull Level world) {
+		return getOrCreate(world.dimension());
 	}
 
 	public static void reset() {
@@ -147,11 +148,11 @@ public class ClientState {
 		}
 	}
 
-	public static void retain(Set<RegistryKey<World>> worlds) {
+	public static void retain(Set<ResourceKey<Level>> worlds) {
 		INSTANCE_LOCK.writeLock().lock();
 		try {
 			INSTANCES.keySet().retainAll(worlds);
-			for (RegistryKey<World> world : worlds) {
+			for (ResourceKey<Level> world : worlds) {
 				INSTANCES.putIfAbsent(world, new ClientState());
 			}
 		}
@@ -171,7 +172,7 @@ public class ClientState {
 	}
 
 	/** called by the server to sync overworld settings to the client. */
-	public static void sync(ServerWorld world, ServerPlayerEntity player) {
+	public static void sync(ServerLevel world, ServerPlayer player) {
 		BigGlobeNetwork.LOGGER.debug("Syncing ClientState to " + player);
 		SettingsSyncS2CPacketHandler.INSTANCE.send(world, player);
 		TimeSpeedS2CPacketHandler.INSTANCE.send(player);
@@ -179,7 +180,7 @@ public class ClientState {
 		syncWaypoints(world, player);
 	}
 
-	public static void syncWaypoints(ServerWorld world, ServerPlayerEntity player) {
+	public static void syncWaypoints(ServerLevel world, ServerPlayer player) {
 		if (PlayerWaypointManager.get(player) instanceof ServerPlayerWaypointManager manager) {
 			manager.updateOnWorldChange(world);
 		}
@@ -187,7 +188,7 @@ public class ClientState {
 
 	@Environment(EnvType.CLIENT)
 	public static void initClient() {
-		ClientWorldEvents.WORLD_CHANGED.register((ClientWorld oldWorld, ClientWorld newWorld) -> {
+		ClientWorldEvents.WORLD_CHANGED.register((ClientLevel oldWorld, ClientLevel newWorld) -> {
 			if (newWorld == null) {
 				BigGlobeMod.LOGGER.info("Resetting ClientState on disconnect.");
 				reset();
@@ -195,27 +196,27 @@ public class ClientState {
 		});
 	}
 
-	public static void overrideColor(BlockView world, int x, int y, int z, ColorResolver colorResolver, CallbackInfoReturnable<Integer> callback) {
+	public static void overrideColor(BlockGetter world, int x, int y, int z, ColorResolver colorResolver, CallbackInfoReturnable<Integer> callback) {
 		//don't intercept for my own drawing code,
 		//since it contains intentionally incorrect coordinates.
 		if (LodGenerator.RENDERING_LODS.get()) return;
-		RegistryKey<World> dimension = ((DimensionalBlockView)(world)).bigglobe_getDimension();
+		ResourceKey<Level> dimension = ((DimensionalBlockView)(world)).bigglobe_getDimension();
 		if (dimension == null) return;
 		ClientState state = get(dimension);
 		if (state == null) return;
 		ClientGeneratorParams params = state.generatorParams;
 		if (params != null) {
-			if (colorResolver == BiomeColors.GRASS_COLOR) {
+			if (colorResolver == BiomeColors.GRASS_COLOR_RESOLVER) {
 				if (params.grassColor != null) {
 					callback.setReturnValue(params.grassColor.getColor(params.getColumn(x, z), y));
 				}
 			}
-			else if (colorResolver == BiomeColors.FOLIAGE_COLOR) {
+			else if (colorResolver == BiomeColors.FOLIAGE_COLOR_RESOLVER) {
 				if (params.foliageColor != null) {
 					callback.setReturnValue(params.foliageColor.getColor(params.getColumn(x, z), y));
 				}
 			}
-			else if (colorResolver == BiomeColors.WATER_COLOR) {
+			else if (colorResolver == BiomeColors.WATER_COLOR_RESOLVER) {
 				if (params.waterColor != null) {
 					callback.setReturnValue(params.waterColor.getColor(params.getColumn(x, z), y));
 				}
@@ -228,24 +229,24 @@ public class ClientState {
 		public static final AutoCoder<Syncing> CODER = BigGlobeAutoCodec.AUTO_CODEC.createCoder(Syncing.class);
 
 		public boolean containsLayers;
-		public Map<Identifier, String> includes;
-		public Map<Identifier, NbtElement> templates, columnEntries, voronoiSettings, decisionTrees, worldTraits, layers;
-		public transient SimpleRegistry<ScriptTemplate> templateRegistry = new SimpleRegistry<>(BigGlobeDynamicRegistries.SCRIPT_TEMPLATE_REGISTRY_KEY, Lifecycle.experimental());
-		public transient SimpleRegistry<ColumnEntry> columnEntryRegistry = new SimpleRegistry<>(BigGlobeDynamicRegistries.COLUMN_ENTRY_REGISTRY_KEY, Lifecycle.experimental());
-		public transient SimpleRegistry<VoronoiSettings> voronoiSettingsRegistry = new SimpleRegistry<>(BigGlobeDynamicRegistries.VORONOI_SETTINGS_REGISTRY_KEY, Lifecycle.experimental());
-		public transient SimpleRegistry<DecisionTreeSettings> decisionTreeRegistry = new SimpleRegistry<>(BigGlobeDynamicRegistries.DECISION_TREE_SETTINGS_REGISTRY_KEY, Lifecycle.experimental());
-		public transient SimpleRegistry<WorldTrait> worldTraitRegistry = new SimpleRegistry<>(BigGlobeDynamicRegistries.WORLD_TRAIT_REGISTRY_KEY, Lifecycle.experimental());
-		public transient SimpleRegistry<Layer> layerRegistry = new SimpleRegistry<>(BigGlobeDynamicRegistries.LAYER_REGISTRY_KEY, Lifecycle.experimental());
+		public Map<ResourceLocation, String> includes;
+		public Map<ResourceLocation, Tag> templates, columnEntries, voronoiSettings, decisionTrees, worldTraits, layers;
+		public transient MappedRegistry<ScriptTemplate> templateRegistry = new MappedRegistry<>(BigGlobeDynamicRegistries.SCRIPT_TEMPLATE_REGISTRY_KEY, Lifecycle.experimental());
+		public transient MappedRegistry<ColumnEntry> columnEntryRegistry = new MappedRegistry<>(BigGlobeDynamicRegistries.COLUMN_ENTRY_REGISTRY_KEY, Lifecycle.experimental());
+		public transient MappedRegistry<VoronoiSettings> voronoiSettingsRegistry = new MappedRegistry<>(BigGlobeDynamicRegistries.VORONOI_SETTINGS_REGISTRY_KEY, Lifecycle.experimental());
+		public transient MappedRegistry<DecisionTreeSettings> decisionTreeRegistry = new MappedRegistry<>(BigGlobeDynamicRegistries.DECISION_TREE_SETTINGS_REGISTRY_KEY, Lifecycle.experimental());
+		public transient MappedRegistry<WorldTrait> worldTraitRegistry = new MappedRegistry<>(BigGlobeDynamicRegistries.WORLD_TRAIT_REGISTRY_KEY, Lifecycle.experimental());
+		public transient MappedRegistry<Layer> layerRegistry = new MappedRegistry<>(BigGlobeDynamicRegistries.LAYER_REGISTRY_KEY, Lifecycle.experimental());
 
 		public Syncing(
 			boolean                     containsLayers,
-			Map<Identifier, String>     includes,
-			Map<Identifier, NbtElement> templates,
-			Map<Identifier, NbtElement> columnEntries,
-			Map<Identifier, NbtElement> voronoiSettings,
-			Map<Identifier, NbtElement> decisionTrees,
-			Map<Identifier, NbtElement> worldTraits,
-			Map<Identifier, NbtElement> layers
+			Map<ResourceLocation, String>     includes,
+			Map<ResourceLocation, Tag> templates,
+			Map<ResourceLocation, Tag> columnEntries,
+			Map<ResourceLocation, Tag> voronoiSettings,
+			Map<ResourceLocation, Tag> decisionTrees,
+			Map<ResourceLocation, Tag> worldTraits,
+			Map<ResourceLocation, Tag> layers
 		) {
 			this.containsLayers  = containsLayers;
 			this.includes        = includes;
@@ -273,9 +274,9 @@ public class ClientState {
 				.registries
 				.getRegistry(BigGlobeDynamicRegistries.VORONOI_SETTINGS_REGISTRY_KEY)
 				.streamEntries()
-				.filter((RegistryEntry<VoronoiSettings> entry) -> collector.contains(entry.value().owner()))
+				.filter((Holder<VoronoiSettings> entry) -> collector.contains(entry.value().owner()))
 				.forEach(collector);
-				for (RegistryEntry<? extends DependencyView> entry : collector) {
+				for (Holder<? extends DependencyView> entry : collector) {
 					if (entry.value() instanceof ResolvedInclude include) {
 						this.includes.put(include.id(), include.source());
 					}
@@ -304,24 +305,24 @@ public class ClientState {
 						throw new IllegalStateException("Unhandled dependency view type: " + entry.value());
 					}
 				}
-				RegistryOps<NbtElement> ops = this.createOps(NbtOps.INSTANCE, false);
-				for (Map.Entry<RegistryKey<ScriptTemplate>, ScriptTemplate> entry : this.templateRegistry.getEntrySet()) {
-					this.templates.put(entry.getKey().getValue(), BigGlobeAutoCodec.AUTO_CODEC.encode(ScriptTemplate.CODER, entry.getValue(), ops));
+				RegistryOps<Tag> ops = this.createOps(NbtOps.INSTANCE, false);
+				for (Map.Entry<ResourceKey<ScriptTemplate>, ScriptTemplate> entry : this.templateRegistry.entrySet()) {
+					this.templates.put(entry.getKey().location(), BigGlobeAutoCodec.AUTO_CODEC.encode(ScriptTemplate.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<RegistryKey<ColumnEntry>, ColumnEntry> entry : this.columnEntryRegistry.getEntrySet()) {
-					this.columnEntries.put(entry.getKey().getValue(), BigGlobeAutoCodec.AUTO_CODEC.encode(ColumnEntry.REGISTRY, entry.getValue(), ops));
+				for (Map.Entry<ResourceKey<ColumnEntry>, ColumnEntry> entry : this.columnEntryRegistry.entrySet()) {
+					this.columnEntries.put(entry.getKey().location(), BigGlobeAutoCodec.AUTO_CODEC.encode(ColumnEntry.REGISTRY, entry.getValue(), ops));
 				}
-				for (Map.Entry<RegistryKey<VoronoiSettings>, VoronoiSettings> entry : this.voronoiSettingsRegistry.getEntrySet()) {
-					this.voronoiSettings.put(entry.getKey().getValue(), BigGlobeAutoCodec.AUTO_CODEC.encode(VoronoiSettings.CODER, entry.getValue(), ops));
+				for (Map.Entry<ResourceKey<VoronoiSettings>, VoronoiSettings> entry : this.voronoiSettingsRegistry.entrySet()) {
+					this.voronoiSettings.put(entry.getKey().location(), BigGlobeAutoCodec.AUTO_CODEC.encode(VoronoiSettings.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<RegistryKey<DecisionTreeSettings>, DecisionTreeSettings> entry : this.decisionTreeRegistry.getEntrySet()) {
-					this.decisionTrees.put(entry.getKey().getValue(), BigGlobeAutoCodec.AUTO_CODEC.encode(DecisionTreeSettings.CODER, entry.getValue(), ops));
+				for (Map.Entry<ResourceKey<DecisionTreeSettings>, DecisionTreeSettings> entry : this.decisionTreeRegistry.entrySet()) {
+					this.decisionTrees.put(entry.getKey().location(), BigGlobeAutoCodec.AUTO_CODEC.encode(DecisionTreeSettings.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<RegistryKey<WorldTrait>, WorldTrait> entry : this.worldTraitRegistry.getEntrySet()) {
-					this.worldTraits.put(entry.getKey().getValue(), BigGlobeAutoCodec.AUTO_CODEC.encode(WorldTrait.CODER, entry.getValue(), ops));
+				for (Map.Entry<ResourceKey<WorldTrait>, WorldTrait> entry : this.worldTraitRegistry.entrySet()) {
+					this.worldTraits.put(entry.getKey().location(), BigGlobeAutoCodec.AUTO_CODEC.encode(WorldTrait.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<RegistryKey<Layer>, Layer> entry : this.layerRegistry.getEntrySet()) {
-					this.layers.put(entry.getKey().getValue(), BigGlobeAutoCodec.AUTO_CODEC.encode(Layer.REGISTRY, entry.getValue(), ops));
+				for (Map.Entry<ResourceKey<Layer>, Layer> entry : this.layerRegistry.entrySet()) {
+					this.layers.put(entry.getKey().location(), BigGlobeAutoCodec.AUTO_CODEC.encode(Layer.REGISTRY, entry.getValue(), ops));
 				}
 			}
 		}
@@ -329,23 +330,23 @@ public class ClientState {
 		public void parse() throws DecodeException {
 			try {
 				ScriptFileResolver.OVERRIDES.set(this.includes);
-				RegistryOps<NbtElement> ops = this.createOps(NbtOps.INSTANCE, true);
-				for (Map.Entry<Identifier, NbtElement> entry : this.templates.entrySet()) {
+				RegistryOps<Tag> ops = this.createOps(NbtOps.INSTANCE, true);
+				for (Map.Entry<ResourceLocation, Tag> entry : this.templates.entrySet()) {
 					Registry.register(this.templateRegistry, entry.getKey(), BigGlobeAutoCodec.AUTO_CODEC.decode(ScriptTemplate.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<Identifier, NbtElement> entry : this.columnEntries.entrySet()) {
+				for (Map.Entry<ResourceLocation, Tag> entry : this.columnEntries.entrySet()) {
 					Registry.register(this.columnEntryRegistry, entry.getKey(), BigGlobeAutoCodec.AUTO_CODEC.decode(ColumnEntry.REGISTRY, entry.getValue(), ops));
 				}
-				for (Map.Entry<Identifier, NbtElement> entry : this.voronoiSettings.entrySet()) {
+				for (Map.Entry<ResourceLocation, Tag> entry : this.voronoiSettings.entrySet()) {
 					Registry.register(this.voronoiSettingsRegistry, entry.getKey(), BigGlobeAutoCodec.AUTO_CODEC.decode(VoronoiSettings.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<Identifier, NbtElement> entry : this.decisionTrees.entrySet()) {
+				for (Map.Entry<ResourceLocation, Tag> entry : this.decisionTrees.entrySet()) {
 					Registry.register(this.decisionTreeRegistry, entry.getKey(), BigGlobeAutoCodec.AUTO_CODEC.decode(DecisionTreeSettings.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<Identifier, NbtElement> entry : this.worldTraits.entrySet()) {
+				for (Map.Entry<ResourceLocation, Tag> entry : this.worldTraits.entrySet()) {
 					Registry.register(this.worldTraitRegistry, entry.getKey(), BigGlobeAutoCodec.AUTO_CODEC.decode(WorldTrait.CODER, entry.getValue(), ops));
 				}
-				for (Map.Entry<Identifier, NbtElement> entry : this.layers.entrySet()) {
+				for (Map.Entry<ResourceLocation, Tag> entry : this.layers.entrySet()) {
 					Registry.register(this.layerRegistry, entry.getKey(), BigGlobeAutoCodec.AUTO_CODEC.decode(Layer.REGISTRY, entry.getValue(), ops));
 				}
 				this.templateRegistry.freeze();
@@ -361,9 +362,9 @@ public class ClientState {
 		}
 
 		@SuppressWarnings("unchecked")
-		public <T_Element> @Nullable SimpleRegistry<T_Element> getRegistry(RegistryKey<? extends Registry<? extends T_Element>> key) {
-			RegistryKey<?> wildcard = key;
-			SimpleRegistry<?> registry;
+		public <T_Element> @Nullable MappedRegistry<T_Element> getRegistry(ResourceKey<? extends Registry<? extends T_Element>> key) {
+			ResourceKey<?> wildcard = key;
+			MappedRegistry<?> registry;
 			if      (wildcard == BigGlobeDynamicRegistries.       SCRIPT_TEMPLATE_REGISTRY_KEY) registry = this.       templateRegistry;
 			else if (wildcard == BigGlobeDynamicRegistries.          COLUMN_ENTRY_REGISTRY_KEY) registry = this.    columnEntryRegistry;
 			else if (wildcard == BigGlobeDynamicRegistries.      VORONOI_SETTINGS_REGISTRY_KEY) registry = this.voronoiSettingsRegistry;
@@ -371,19 +372,19 @@ public class ClientState {
 			else if (wildcard == BigGlobeDynamicRegistries.           WORLD_TRAIT_REGISTRY_KEY) registry = this.     worldTraitRegistry;
 			else if (wildcard == BigGlobeDynamicRegistries.                 LAYER_REGISTRY_KEY) registry = this.          layerRegistry;
 			else registry = null;
-			return (SimpleRegistry<T_Element>)(registry);
+			return (MappedRegistry<T_Element>)(registry);
 		}
 
 		public <T_Encoded> RegistryOps<T_Encoded> createOps(DynamicOps<T_Encoded> delegate, boolean mutable) {
-			return RegistryOps.of(
+			return RegistryOps.create(
 				delegate,
-				new RegistryInfoGetter() {
+				new RegistryInfoLookup() {
 
 					@Override
-					public <T_Registry> Optional<RegistryInfo<T_Registry>> getRegistryInfo(RegistryKey<? extends Registry<? extends T_Registry>> key) {
-						SimpleRegistry<T_Registry> registry = Syncing.this.getRegistry(key);
+					public <T_Registry> Optional<RegistryInfo<T_Registry>> lookup(ResourceKey<? extends Registry<? extends T_Registry>> key) {
+						MappedRegistry<T_Registry> registry = Syncing.this.getRegistry(key);
 						if (registry == null) {
-							if (BigGlobeMod.getClientRegistry(key) instanceof BetterHardCodedRegistry<T_Registry> better && better.registry instanceof SimpleRegistry<T_Registry> simple) {
+							if (BigGlobeMod.getClientRegistry(key) instanceof BetterHardCodedRegistry<T_Registry> better && better.registry instanceof MappedRegistry<T_Registry> simple) {
 								registry = simple;
 							}
 							else {
@@ -392,10 +393,10 @@ public class ClientState {
 						}
 						return Optional.of(
 							new RegistryInfo<>(
-									registry.getEntryOwner(),
+									registry.holderOwner(),
 									mutable
-									? registry.createMutableEntryLookup()
-									: registry.getReadOnlyWrapper(),
+									? registry.createRegistrationLookup()
+									: registry.asLookup(),
 								Lifecycle.experimental()
 							)
 						);
@@ -408,7 +409,7 @@ public class ClientState {
 			return new BetterRegistry.Lookup() {
 
 				@Override
-				public <T> BetterRegistry<T> getRegistry(RegistryKey<Registry<T>> key) {
+				public <T> BetterRegistry<T> getRegistry(ResourceKey<Registry<T>> key) {
 					Registry<T> registry = Syncing.this.getRegistry(key);
 					if (registry != null) return new BetterHardCodedRegistry<>(registry);
 					else return BigGlobeMod.getClientRegistry(key);
@@ -428,8 +429,8 @@ public class ClientState {
 		public final ColorScript.@VerifyNullable Holder foliageColor;
 		public final ColorScript.@VerifyNullable Holder waterColor;
 		public final LodOverrides generatorLodOverrides;
-		public final Map<RegistryEntry<WorldTrait>, WorldTraitProvider> worldTraits;
-		public final @VerifyNullable RegistryEntry<Layer> layer;
+		public final Map<Holder<WorldTrait>, WorldTraitProvider> worldTraits;
+		public final @VerifyNullable Holder<Layer> layer;
 		public transient ColumnEntryRegistry columnEntryRegistry;
 		public transient WorldTraits compiledWorldTraits;
 		public final transient ThreadLocal<ScriptedColumn> column;
@@ -443,8 +444,8 @@ public class ClientState {
 			ColorScript.@VerifyNullable Holder foliageColor,
 			ColorScript.@VerifyNullable Holder waterColor,
 			LodOverrides generatorLodOverrides,
-			Map<RegistryEntry<WorldTrait>, WorldTraitProvider> worldTraits,
-			@VerifyNullable RegistryEntry<Layer> layer
+			Map<Holder<WorldTrait>, WorldTraitProvider> worldTraits,
+			@VerifyNullable Holder<Layer> layer
 		) {
 			this.minY                  = minY;
 			this.maxY                  = maxY;
@@ -471,7 +472,7 @@ public class ClientState {
 			this.generatorLodOverrides = generator.lod_overrides;
 			this.worldTraits           = new HashMap<>(generator.world_traits != null ? generator.loadedWorldTraits.size() : 0);
 			if (generator.world_traits != null) {
-				for (Map.Entry<RegistryEntry<WorldTrait>, WorldTraitProvider> entry : generator.loadedWorldTraits.entrySet()) {
+				for (Map.Entry<Holder<WorldTrait>, WorldTraitProvider> entry : generator.loadedWorldTraits.entrySet()) {
 					if (syncing.worldTraits.containsKey(UnregisteredObjectException.getID(entry.getKey()))) {
 						this.worldTraits.put(entry.getKey(), entry.getValue());
 					}
@@ -522,14 +523,14 @@ public class ClientState {
 		public abstract int getColor(ScriptedColumn column, int y);
 
 		public static int getDefaultGrassColor(double temperature, double foliage) {
-			return GrassColors.getColor(
+			return GrassColor.get(
 				Interpolator.clamp(0.0D, 1.0D, temperature),
 				Interpolator.clamp(0.0D, 1.0D, foliage)
 			);
 		}
 
 		public static int getDefaultFoliageColor(double temperature, double foliage) {
-			return FoliageColors.getColor(
+			return FoliageColor.get(
 				Interpolator.clamp(0.0D, 1.0D, temperature),
 				Interpolator.clamp(0.0D, 1.0D, foliage)
 			);

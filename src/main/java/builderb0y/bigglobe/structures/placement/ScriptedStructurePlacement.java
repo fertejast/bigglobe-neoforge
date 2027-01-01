@@ -2,13 +2,11 @@ package builderb0y.bigglobe.structures.placement;
 
 import java.util.Optional;
 import java.util.stream.Stream;
-
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.gen.chunk.placement.StructurePlacement;
-import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
-import net.minecraft.world.gen.chunk.placement.StructurePlacementType;
-
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import builderb0y.autocodec.annotations.Wrapper;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 import builderb0y.bigglobe.columns.scripted.ColumnEntryRegistry;
@@ -22,7 +20,6 @@ import builderb0y.bigglobe.compat.DistantHorizonsCompat;
 import builderb0y.bigglobe.noise.NumberArray;
 import builderb0y.bigglobe.scripting.ScriptHolder;
 import builderb0y.bigglobe.scripting.environments.*;
-import builderb0y.bigglobe.scripting.environments.ColorScriptEnvironment;
 import builderb0y.scripting.bytecode.tree.instructions.LoadInsnTree;
 import builderb0y.scripting.environments.Handlers;
 import builderb0y.scripting.environments.JavaUtilScriptEnvironment;
@@ -49,7 +46,7 @@ public class ScriptedStructurePlacement extends StructurePlacement implements St
 	@Override
 	public Stream<ChunkPos> bigglobe_getNearbyStartChunks(
 		BigGlobeScriptedChunkGenerator generator,
-		StructurePlacementCalculator calculator,
+		ChunkGeneratorStructureState calculator,
 		int centerChunkX,
 		int centerChunkZ,
 		int chunkRange
@@ -81,17 +78,17 @@ public class ScriptedStructurePlacement extends StructurePlacement implements St
 	}
 
 	@Override
-	public boolean shouldGenerate(StructurePlacementCalculator calculator, int chunkX, int chunkZ) {
+	public boolean isStructureChunk(ChunkGeneratorStructureState calculator, int chunkX, int chunkZ) {
 		return false;
 	}
 
 	@Override
-	public boolean isStartChunk(StructurePlacementCalculator calculator, int chunkX, int chunkZ) {
+	public boolean isPlacementChunk(ChunkGeneratorStructureState calculator, int chunkX, int chunkZ) {
 		return false;
 	}
 
 	@Override
-	public StructurePlacementType<?> getType() {
+	public StructurePlacementType<?> type() {
 		return BigGlobeStructurePlacementTypes.SCRIPTED;
 	}
 

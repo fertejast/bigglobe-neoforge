@@ -1,9 +1,7 @@
 package builderb0y.bigglobe.overriders;
 
 import java.util.random.RandomGenerator;
-
-import net.minecraft.structure.StructurePiece;
-
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import builderb0y.autocodec.annotations.Wrapper;
 import builderb0y.bigglobe.columns.scripted.ColumnEntryRegistry;
 import builderb0y.bigglobe.columns.scripted.ColumnScript;
@@ -44,7 +42,7 @@ public interface StructureOverrider extends ColumnScript {
 		start.box().move(0, yOffset, 0);
 		start.start().getBoundingBox().move(0, yOffset, 0);
 		for (StructurePiece piece : start.pieces()) {
-			piece.translate(0, yOffset, 0);
+			piece.move(0, yOffset, 0);
 		}
 	}
 

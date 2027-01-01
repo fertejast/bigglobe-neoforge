@@ -2,9 +2,7 @@ package builderb0y.bigglobe.columns.scripted;
 
 import java.util.Locale;
 import java.util.function.Consumer;
-
-import net.minecraft.world.HeightLimitView;
-
+import net.minecraft.world.level.LevelHeightAccessor;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 import builderb0y.bigglobe.columns.scripted.traits.WorldTraits;
 import builderb0y.bigglobe.columns.scripted2.ConstructorInfo;
@@ -147,7 +145,7 @@ public abstract class ScriptedColumn implements ColumnValueHolder {
 		WorldTraits worldTraits
 	) {
 
-		public Params(long seed, int x, int z, HeightLimitView world, Hints hints, WorldTraits traits) {
+		public Params(long seed, int x, int z, LevelHeightAccessor world, Hints hints, WorldTraits traits) {
 			this(seed, x, z, HeightLimitViewVersions.getMinY(world), HeightLimitViewVersions.getMaxY(world), hints, traits);
 		}
 
@@ -167,7 +165,7 @@ public abstract class ScriptedColumn implements ColumnValueHolder {
 			return this.minY == minY && this.maxY == maxY ? this : new Params(this.seed, this.x, this.z, minY, maxY, this.hints, this.worldTraits);
 		}
 
-		public Params heightRange(HeightLimitView world) {
+		public Params heightRange(LevelHeightAccessor world) {
 			return this.heightRange(HeightLimitViewVersions.getMinY(world), HeightLimitViewVersions.getMaxY(world));
 		}
 

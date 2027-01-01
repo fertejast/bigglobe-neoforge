@@ -2,9 +2,7 @@ package builderb0y.bigglobe.rendering.lods;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.util.math.ColorHelper;
-
+import net.minecraft.util.FastColor;
 import builderb0y.bigglobe.rendering.NativeMemory;
 
 @Environment(EnvType.CLIENT)
@@ -40,7 +38,7 @@ public class CompactVertexConsumer extends VersionedVertexConsumer {
 
 	@Override
 	public void handleColor(int argb) {
-			this.handleColor(ColorHelper.Argb.getRed(argb), ColorHelper.Argb.getGreen(argb), ColorHelper.Argb.getBlue(argb), ColorHelper.Argb.getAlpha(argb));
+			this.handleColor(FastColor.ARGB32.red(argb), FastColor.ARGB32.green(argb), FastColor.ARGB32.blue(argb), FastColor.ARGB32.alpha(argb));
 	}
 
 	@Override

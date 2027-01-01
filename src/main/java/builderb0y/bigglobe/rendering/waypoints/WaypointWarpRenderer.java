@@ -4,12 +4,8 @@ import java.util.TreeSet;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.entity.Entity;
-
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.entities.WaypointEntity;
@@ -18,6 +14,7 @@ import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.rendering.*;
 import builderb0y.bigglobe.util.SafeCloseable;
 import builderb0y.bigglobe.versions.RenderVersions;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 
 import static org.lwjgl.opengl.GL32C.*;
 
@@ -104,10 +101,10 @@ public class WaypointWarpRenderer implements SafeCloseable {
 
 	public void doDraw() {
 		this.glState.capture();
-		Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-		this.framebuffer.ensureSize(framebuffer.textureWidth, framebuffer.textureHeight);
+		RenderTarget framebuffer = Minecraft.getInstance().getMainRenderTarget();
+		this.framebuffer.ensureSize(framebuffer.width, framebuffer.height);
 		this.glState.setFramebuffer(this.framebuffer.fbo);
-		this.glState.setViewport(0, 0, framebuffer.textureWidth, framebuffer.textureHeight);
+		this.glState.setViewport(0, 0, framebuffer.width, framebuffer.height);
 		this.glState.setVao(this.vertices.vao);
 		this.glState.setCullFace(false);
 		this.glState.setDepthRead(false);

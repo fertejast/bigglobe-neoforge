@@ -5,17 +5,15 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.EndPortalBlock;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-
-import net.minecraft.block.EndPortalBlock;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.chunk.Chunk;
-
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 import builderb0y.bigglobe.versions.BlockStateVersions;
 
@@ -23,35 +21,35 @@ import builderb0y.bigglobe.versions.BlockStateVersions;
 @Mixin(EndPortalBlock.class)
 public class EndPortalBlock_SpawnAtPreferredLocationInTheEnd {
 
-	@WrapWithCondition(method = "createTeleportTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/gen/feature/EndPlatformFeature;generate(Lnet/minecraft/world/ServerWorldAccess;Lnet/minecraft/util/math/BlockPos;Z)V"))
-	private boolean bigglobe_skipPlatformWhenRequested(ServerWorldAccess world, BlockPos pos, boolean breakBlocks) {
+	@WrapWithCondition(method = "getPortalDestination", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/feature/EndPlatformFeature;createEndPlatform(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Z)V"))
+	private boolean bigglobe_skipPlatformWhenRequested(ServerLevelAccessor world, BlockPos pos, boolean breakBlocks) {
 		return (
-			!(((ServerWorld)(world)).getChunkManager().getChunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator) ||
+			!(((ServerLevel)(world)).getChunkSource().getGenerator() instanceof BigGlobeScriptedChunkGenerator generator) ||
 			generator.end_overrides == null ||
 			generator.end_overrides.spawning().obsidian_platform()
 		);
 	}
 
-	@ModifyExpressionValue(method = "createTeleportTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/BlockPos;down()Lnet/minecraft/util/math/BlockPos;"))
-	private BlockPos bigglobe_generatePlatformAtRequestedPosition(BlockPos original, @Local(ordinal = 1) ServerWorld destination, @Share("bigglobe_platformPosition") LocalRef<BlockPos> platformPosition) {
+	@ModifyExpressionValue(method = "getPortalDestination", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;below()Lnet/minecraft/core/BlockPos;"))
+	private BlockPos bigglobe_generatePlatformAtRequestedPosition(BlockPos original, @Local(ordinal = 1) ServerLevel destination, @Share("bigglobe_platformPosition") LocalRef<BlockPos> platformPosition) {
 		int[] position;
 		BlockPos result;
-		if (destination.getChunkManager().getChunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator && generator.end_overrides != null) {
+		if (destination.getChunkSource().getGenerator() instanceof BigGlobeScriptedChunkGenerator generator && generator.end_overrides != null) {
 			position = generator.end_overrides.spawning().location();
-			BlockPos.Mutable pos = new BlockPos.Mutable(position[0], position[1], position[2]);
-			Chunk chunk = destination.getChunk(pos);
+			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(position[0], position[1], position[2]);
+			ChunkAccess chunk = destination.getChunk(pos);
 			while (BlockStateVersions.isReplaceable(chunk.getBlockState(pos))) {
 				pos.setY(pos.getY() - 1);
-				if (pos.getY() < destination.getBottomY()) {
+				if (pos.getY() < destination.getMinBuildHeight()) {
 					platformPosition.set(result = new BlockPos(position[0], position[1], position[2]));
 					return result;
 				}
 			}
-			while (chunk.getBlockState(pos).isOpaqueFullCube(destination, pos)) {
+			while (chunk.getBlockState(pos).isSolidRender(destination, pos)) {
 				pos.setY(pos.getY() + 1);
 			}
 			pos.setY(pos.getY() + 1);
-			platformPosition.set(result = pos.toImmutable());
+			platformPosition.set(result = pos.immutable());
 			return result;
 		}
 		else {
@@ -59,11 +57,11 @@ public class EndPortalBlock_SpawnAtPreferredLocationInTheEnd {
 		}
 	}
 
-	@ModifyVariable(method = "createTeleportTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Direction;asRotation()F"))
-	private Vec3d bigglobe_placePlayerAtRequestedPosition(Vec3d original, @Share("bigglobe_platformPosition") LocalRef<BlockPos> platformPosition) {
+	@ModifyVariable(method = "getPortalDestination", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Direction;toYRot()F"))
+	private Vec3 bigglobe_placePlayerAtRequestedPosition(Vec3 original, @Share("bigglobe_platformPosition") LocalRef<BlockPos> platformPosition) {
 		BlockPos pos = platformPosition.get();
 		if (pos != null) {
-			return pos.toBottomCenterPos();
+			return pos.getBottomCenter();
 		}
 		else {
 			return original;

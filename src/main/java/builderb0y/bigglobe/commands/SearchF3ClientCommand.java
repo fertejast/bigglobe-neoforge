@@ -6,9 +6,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-
-import net.minecraft.client.MinecraftClient;
-
+import net.minecraft.client.Minecraft;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.mixinInterfaces.SearchableDebugHud;
 import builderb0y.bigglobe.mixins.InGameHud_DebugHudGetter;
@@ -24,7 +22,7 @@ public class SearchF3ClientCommand {
 					(SearchableDebugHud)(
 						(
 							(InGameHud_DebugHudGetter)(
-								MinecraftClient.getInstance().inGameHud
+								Minecraft.getInstance().gui
 							)
 						)
 						.bigglobe_getDebugHud()
@@ -42,7 +40,7 @@ public class SearchF3ClientCommand {
 						(SearchableDebugHud)(
 							(
 								(InGameHud_DebugHudGetter)(
-									MinecraftClient.getInstance().inGameHud
+									Minecraft.getInstance().gui
 								)
 							)
 							.bigglobe_getDebugHud()

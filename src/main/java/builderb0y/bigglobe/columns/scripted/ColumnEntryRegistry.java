@@ -11,13 +11,11 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.TagGroupLoader.TrackedEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.tags.TagLoader.EntryWithSource;
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseVerifier;
 import builderb0y.autocodec.util.AutoCodecUtil;
@@ -75,9 +73,9 @@ public class ColumnEntryRegistry {
 		this.traitManager   = new TraitManager(this);
 
 		BetterRegistry<ColumnEntry> entries = registries.getRegistry(BigGlobeDynamicRegistries.COLUMN_ENTRY_REGISTRY_KEY);
-		Map<RegistryEntry<ColumnEntry>, Exception> exceptions = new HashMap<>(0);
+		Map<Holder<ColumnEntry>, Exception> exceptions = new HashMap<>(0);
 
-		entries.streamEntries().forEach((RegistryEntry<ColumnEntry> entry) -> {
+		entries.streamEntries().forEach((Holder<ColumnEntry> entry) -> {
 			try {
 				this.voronoiManager.getValidOn(entry.value()).forEach((DataCompileContext context) -> {
 					context.getMemories().put(
@@ -94,8 +92,8 @@ public class ColumnEntryRegistry {
 
 		entries
 		.streamEntries()
-		.sorted(Comparator.comparing((RegistryEntry<ColumnEntry> entry) -> entry.value() instanceof VoronoiColumnEntry)) //voronoi last.
-		.forEach((RegistryEntry<ColumnEntry> entry) -> {
+		.sorted(Comparator.comparing((Holder<ColumnEntry> entry) -> entry.value() instanceof VoronoiColumnEntry)) //voronoi last.
+		.forEach((Holder<ColumnEntry> entry) -> {
 			try {
 				this.voronoiManager.getValidOn(entry.value()).forEach((DataCompileContext context) -> {
 					entry.value().emitFieldGetterAndSetter(context.getMemories().get(entry.value()), context);
@@ -109,8 +107,8 @@ public class ColumnEntryRegistry {
 
 		entries
 		.streamEntries()
-		.sorted(Comparator.comparing((RegistryEntry<ColumnEntry> entry) -> entry.value() instanceof VoronoiColumnEntry)) //voronoi last.
-		.forEach((RegistryEntry<ColumnEntry> entry) -> {
+		.sorted(Comparator.comparing((Holder<ColumnEntry> entry) -> entry.value() instanceof VoronoiColumnEntry)) //voronoi last.
+		.forEach((Holder<ColumnEntry> entry) -> {
 			try {
 				this.voronoiManager.getValidOn(entry.value()).forEach((DataCompileContext context) -> {
 					try {
@@ -164,11 +162,11 @@ public class ColumnEntryRegistry {
 		}
 	}
 
-	public static void checkExceptions(Map<RegistryEntry<ColumnEntry>, Exception> exceptions) {
+	public static void checkExceptions(Map<Holder<ColumnEntry>, Exception> exceptions) {
 		if (!exceptions.isEmpty()) {
 			RuntimeException exception = new RuntimeException("Exception compiling column entries; see below.");
-			for (Map.Entry<RegistryEntry<ColumnEntry>, Exception> entry : exceptions.entrySet()) {
-				exception.addSuppressed(new RuntimeException("Exception compiling " + entry.getKey().getKey().map(RegistryKey::getValue).map(Identifier::toString).orElse("<unknown>"), entry.getValue()));
+			for (Map.Entry<Holder<ColumnEntry>, Exception> entry : exceptions.entrySet()) {
+				exception.addSuppressed(new RuntimeException("Exception compiling " + entry.getKey().unwrapKey().map(ResourceKey::location).map(ResourceLocation::toString).orElse("<unknown>"), entry.getValue()));
 			}
 			throw exception;
 		}
@@ -182,7 +180,7 @@ public class ColumnEntryRegistry {
 		return this.client ? AbstractConstantFactory.CLIENT : 0;
 	}
 
-	public ColumnEntryMemory createColumnEntryMemory(RegistryEntry<ColumnEntry> entry) {
+	public ColumnEntryMemory createColumnEntryMemory(Holder<ColumnEntry> entry) {
 		ColumnEntryMemory memory = new ColumnEntryMemory(entry);
 		AccessSchema accessSchema = entry.value().getAccessSchema();
 		memory.putTyped(ColumnEntryMemory.TYPE_CONTEXT, this.columnContext.getTypeContext(accessSchema.type()));
@@ -190,7 +188,7 @@ public class ColumnEntryRegistry {
 		return memory;
 	}
 
-	public void setupInternalEnvironment(MutableScriptEnvironment environment, DataCompileContext context, @Nullable InsnTree loadY, MutableDependencyView dependencies, @Nullable Identifier caller) {
+	public void setupInternalEnvironment(MutableScriptEnvironment environment, DataCompileContext context, @Nullable InsnTree loadY, MutableDependencyView dependencies, @Nullable ResourceLocation caller) {
 		VoronoiDataBase.INFO.addAll(environment, null);
 		this.traitManager.setupInternalEnvironment(environment, context.loadColumn(), loadY, dependencies);
 		for (ColumnEntryMemory memory : context.getMemories().values()) {
@@ -244,7 +242,7 @@ public class ColumnEntryRegistry {
 
 		//these have to be static because tags are actually loaded before registry entries, for some reason.
 		public static InvalidTagHandling invalidTagHandling;
-		public static Map<Identifier, List<TrackedEntry>> invalidTags;
+		public static Map<ResourceLocation, List<EntryWithSource>> invalidTags;
 
 		public Loading(BetterRegistry.Lookup betterRegistryLookup, boolean client) {
 			this.client = client;
@@ -310,7 +308,7 @@ public class ColumnEntryRegistry {
 			return this.columnEntryRegistry;
 		}
 
-		public static boolean addInvalidTag(Identifier identifier, List<TrackedEntry> entries) {
+		public static boolean addInvalidTag(ResourceLocation identifier, List<EntryWithSource> entries) {
 			return switch (invalidTagHandling) {
 				case VANILLA -> false;
 				case FORCE_LOAD -> {
@@ -318,8 +316,8 @@ public class ColumnEntryRegistry {
 					yield true;
 				}
 				case FORCE_ABORT -> {
-					invalidTags.merge(identifier, new ArrayList<>(entries), (List<TrackedEntry> list1, List<TrackedEntry> list2) -> {
-						ArrayList<TrackedEntry> result = new ArrayList<>(list1.size() + list2.size());
+					invalidTags.merge(identifier, new ArrayList<>(entries), (List<EntryWithSource> list1, List<EntryWithSource> list2) -> {
+						ArrayList<EntryWithSource> result = new ArrayList<>(list1.size() + list2.size());
 						result.addAll(list1);
 						result.addAll(list2);
 						return result;
@@ -364,20 +362,20 @@ public class ColumnEntryRegistry {
 						});
 					}
 					if (!this.client) {
-						Consumer<RegistryEntry<Overrider>> action = (
+						Consumer<Holder<Overrider>> action = (
 							BigGlobeConfig.INSTANCE.get().dataPackDebugging.rejectUnusedOverriders
-							? (RegistryEntry<Overrider> entry) -> async.submit(() -> new RuntimeException(_unusedMessage(entry)))
-							: (RegistryEntry<Overrider> entry) -> BigGlobeMod.LOGGER.warn(_unusedMessage(entry))
+							? (Holder<Overrider> entry) -> async.submit(() -> new RuntimeException(_unusedMessage(entry)))
+							: (Holder<Overrider> entry) -> BigGlobeMod.LOGGER.warn(_unusedMessage(entry))
 						);
 						this
 						.columnEntryRegistry
 						.registries
 						.getRegistry(BigGlobeDynamicRegistries.OVERRIDER_REGISTRY_KEY)
 						.streamEntries()
-						.filter((RegistryEntry<Overrider> entry) -> entry.streamTags().findAny().isEmpty())
+						.filter((Holder<Overrider> entry) -> entry.tags().findAny().isEmpty())
 						.forEach(action);
 						if (invalidTagHandling == InvalidTagHandling.FORCE_ABORT) {
-							for (Map.Entry<Identifier, List<TrackedEntry>> invalidTag : invalidTags.entrySet()) {
+							for (Map.Entry<ResourceLocation, List<EntryWithSource>> invalidTag : invalidTags.entrySet()) {
 								async.submit(() -> new RuntimeException("Tag " + Objects.toString(invalidTag.getKey(), "<unknown>") + " contains invalid entries: " + invalidTag.getValue()));
 							}
 						}
@@ -390,7 +388,7 @@ public class ColumnEntryRegistry {
 		}
 	}
 
-	public static String _unusedMessage(RegistryEntry<Overrider> entry) {
+	public static String _unusedMessage(Holder<Overrider> entry) {
 		return UnregisteredObjectException.getKey(entry) + " is not in any tags. It will not be able to function unless you add it to a tag which the chunk generator uses.";
 	}
 

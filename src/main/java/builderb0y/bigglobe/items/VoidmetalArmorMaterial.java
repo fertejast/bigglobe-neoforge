@@ -2,20 +2,18 @@ package builderb0y.bigglobe.items;
 
 import java.util.Collections;
 import java.util.EnumMap;
-
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.crafting.Ingredient;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.sounds.BigGlobeSoundEvents;
 
 public class VoidmetalArmorMaterial {
 
-	public static final RegistryEntry<ArmorMaterial> INSTANCE;
+	public static final Holder<ArmorMaterial> INSTANCE;
 	static {
 		EnumMap<ArmorItem.Type, Integer> defence = new EnumMap<>(ArmorItem.Type.class);
 		defence.put(ArmorItem.Type.BOOTS, 3);
@@ -23,14 +21,14 @@ public class VoidmetalArmorMaterial {
 		defence.put(ArmorItem.Type.CHESTPLATE, 8);
 		defence.put(ArmorItem.Type.HELMET, 3);
 		defence.put(ArmorItem.Type.BODY, 11);
-		INSTANCE = Registry.registerReference(
-			Registries.ARMOR_MATERIAL,
+		INSTANCE = Registry.registerForHolder(
+			BuiltInRegistries.ARMOR_MATERIAL,
 			BigGlobeMod.modID("voidmetal"),
 			new ArmorMaterial(
 				defence,
 				15,
 				BigGlobeSoundEvents.ITEM_ARMOR_EQUIP_VOIDMETAL,
-				() -> Ingredient.ofItems(BigGlobeItems.VOIDMETAL_INGOT),
+				() -> Ingredient.of(BigGlobeItems.VOIDMETAL_INGOT),
 				Collections.singletonList(new ArmorMaterial.Layer(BigGlobeMod.modID("voidmetal"))),
 				3.0F,
 				0.0F

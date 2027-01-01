@@ -1,58 +1,52 @@
 package builderb0y.bigglobe.blocks;
 
 import java.util.Map;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteraction.InteractionMap;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import com.google.common.base.Predicates;
 import com.mojang.serialization.MapCodec;
-
-import net.minecraft.block.AbstractCauldronBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.cauldron.CauldronBehavior;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 import builderb0y.bigglobe.items.BigGlobeItems;
 
-	import net.minecraft.block.cauldron.CauldronBehavior.CauldronBehaviorMap;
-
 public class SoulCauldronBlock extends AbstractCauldronBlock {
 
-		public static final CauldronBehaviorMap BEHAVIOR_MAP = CauldronBehavior.createMap(BigGlobeMod.MODID + ":soul_cauldron");
-	public static final CauldronBehavior
+		public static final InteractionMap BEHAVIOR_MAP = CauldronInteraction.newInteractionMap(BigGlobeMod.MODID + ":soul_cauldron");
+	public static final CauldronInteraction
 		FILL_WITH_SOUL_LAVA = (state, world, pos, player, hand, stack) -> {
-			return CauldronBehavior.fillCauldron(world, pos, player, hand, stack, BigGlobeBlocks.SOUL_CAULDRON.getDefaultState(), SoundEvents.ITEM_BUCKET_EMPTY_LAVA);
+			return CauldronInteraction.emptyBucket(world, pos, player, hand, stack, BigGlobeBlocks.SOUL_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
 		},
 		EMPTY_SOUL_LAVA_CAULDRON = (state, world, pos, player, hand, stack) -> {
-			return CauldronBehavior.emptyCauldron(state, world, pos, player, hand, stack, new ItemStack(BigGlobeItems.SOUL_LAVA_BUCKET), Predicates.alwaysTrue(), SoundEvents.ITEM_BUCKET_FILL_LAVA);
+			return CauldronInteraction.fillBucket(state, world, pos, player, hand, stack, new ItemStack(BigGlobeItems.SOUL_LAVA_BUCKET), Predicates.alwaysTrue(), SoundEvents.BUCKET_FILL_LAVA);
 		};
 
 		public static final MapCodec<SoulCauldronBlock> CODEC = BigGlobeAutoCodec.AUTO_CODEC.createDFUMapCodec(SoulCauldronBlock.class);
 
 		@Override
 		@SuppressWarnings({ "unchecked", "rawtypes" })
-		public MapCodec getCodec() {
+		public MapCodec codec() {
 			return CODEC;
 		}
 
-	public SoulCauldronBlock(Settings settings) {
+	public SoulCauldronBlock(Properties settings) {
 		super(settings, BEHAVIOR_MAP);
 	}
 
 	public static void init() {
-			CauldronBehavior.EMPTY_CAULDRON_BEHAVIOR.map().put(BigGlobeItems.SOUL_LAVA_BUCKET, FILL_WITH_SOUL_LAVA);
+			CauldronInteraction.EMPTY.map().put(BigGlobeItems.SOUL_LAVA_BUCKET, FILL_WITH_SOUL_LAVA);
 			BEHAVIOR_MAP.map().put(Items.BUCKET, EMPTY_SOUL_LAVA_CAULDRON);
 	}
 
 	@Override
-	public double getFluidHeight(BlockState state) {
+	public double getContentHeight(BlockState state) {
 		return 0.9375D;
 	}
 
@@ -64,15 +58,15 @@ public class SoulCauldronBlock extends AbstractCauldronBlock {
 
 	@Override
 	@SuppressWarnings("deprecation")
-	public void onEntityCollision(
+	public void entityInside(
 		BlockState state,
-		World world,
+		Level world,
 		BlockPos pos,
 		Entity entity
 
 
 	) {
-		super.onEntityCollision(
+		super.entityInside(
 			state,
 			world,
 			pos,
@@ -80,14 +74,14 @@ public class SoulCauldronBlock extends AbstractCauldronBlock {
 
 
 		);
-			if (this.isEntityTouchingFluid(state, pos, entity)) {
-				entity.setOnFireFromLava();
+			if (this.isEntityInsideContent(state, pos, entity)) {
+				entity.lavaHurt();
 			}
 	}
 
 	@Override
 	@SuppressWarnings("deprecation")
-	public int getComparatorOutput(BlockState state, World world, BlockPos pos ) {
+	public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos ) {
 		return 3;
 	}
 }

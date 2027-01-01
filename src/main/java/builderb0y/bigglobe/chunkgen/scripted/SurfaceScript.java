@@ -4,9 +4,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.objectweb.asm.Type;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.Wrapper;
 import builderb0y.bigglobe.columns.scripted.ColumnEntryRegistry;
 import builderb0y.bigglobe.columns.scripted.ScriptColumnEntryParser;
@@ -48,7 +45,7 @@ public interface SurfaceScript extends Script {
 	@Wrapper
 	public static class Holder extends ScriptHolder<SurfaceScript> implements SurfaceScript, SetBasedMutableDependencyView {
 
-		public final Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>();
+		public final Set<net.minecraft.core.Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 		public Holder(ScriptUsage usage) throws ScriptParsingException {
 			super(usage);
@@ -56,7 +53,7 @@ public interface SurfaceScript extends Script {
 		}
 
 		@Override
-		public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+		public Set<net.minecraft.core.Holder<? extends DependencyView>> getDependencies() {
 			return this.dependencies;
 		}
 

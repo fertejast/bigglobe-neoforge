@@ -1,26 +1,23 @@
 package builderb0y.bigglobe.mixins;
 
 import java.util.List;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.hud.DebugHud;
-
 import builderb0y.bigglobe.config.BigGlobeConfig;
 import builderb0y.bigglobe.rendering.lods.LodSystem;
 import builderb0y.bigglobe.mixinInterfaces.LodSystemHolder;
 
-@Mixin(DebugHud.class)
+@Mixin(DebugScreenOverlay.class)
 public class DebugHud_ShowLodStatus {
 
 
-		@Inject(method = "getRightText", at = @At("RETURN"))
+		@Inject(method = "getSystemInformation", at = @At("RETURN"))
 		private void bigglobe_showLodStatus(CallbackInfoReturnable<List<String>> callback) {
-			LodSystem system = LodSystemHolder.of(MinecraftClient.getInstance().worldRenderer).bigglobe_getLodSystem();
+			LodSystem system = LodSystemHolder.of(Minecraft.getInstance().levelRenderer).bigglobe_getLodSystem();
 			if (system != null) {
 				int meshedNodes = LodSystem.countMeshes(system.tree);
 				int renderingNodes = LodSystem.countRenderingNodes(system.tree);

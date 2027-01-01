@@ -2,12 +2,9 @@ package builderb0y.bigglobe.columns.scripted2.entries;
 
 import java.util.HashSet;
 import java.util.Set;
-
+import net.minecraft.core.Holder;
 import com.google.common.collect.ObjectArrays;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.DefaultBoolean;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.data.EmptyData;
@@ -44,7 +41,7 @@ public abstract class NonConstantColumnEntry extends ColumnEntry implements SetB
 
 	public final @VerifyNullable Valid valid;
 	public final @DefaultBoolean(true) boolean cache;
-	public final transient Set<RegistryEntry<? extends DependencyView>> dependencies;
+	public final transient Set<Holder<? extends DependencyView>> dependencies;
 
 	public NonConstantColumnEntry(AccessSchema params, @VerifyNullable Valid valid, boolean cache) {
 		super(params);
@@ -54,7 +51,7 @@ public abstract class NonConstantColumnEntry extends ColumnEntry implements SetB
 	}
 
 	@Override
-	public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+	public Set<Holder<? extends DependencyView>> getDependencies() {
 		return this.dependencies;
 	}
 

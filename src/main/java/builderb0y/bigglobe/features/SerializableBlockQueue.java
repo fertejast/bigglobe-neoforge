@@ -13,16 +13,14 @@ import it.unimi.dsi.fastutil.objects.*;
 import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.command.argument.BlockArgumentParser;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
-
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseCoder;
 import builderb0y.autocodec.coders.AutoCoder;
@@ -43,8 +41,6 @@ import builderb0y.bigglobe.dynamicRegistries.BetterRegistry;
 import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.util.WorldUtil;
 import builderb0y.bigglobe.versions.*;
-
-import net.minecraft.registry.RegistryWrapper;
 
 @UseCoder(name = "CODER", in = SerializableBlockQueue.class, usage = MemberUsage.FIELD_CONTAINS_HANDLER)
 public class SerializableBlockQueue extends BlockQueue {
@@ -97,15 +93,15 @@ public class SerializableBlockQueue extends BlockQueue {
 	}
 
 	public SerializableBlockQueue(int centerX, int centerY, int centerZ, boolean causeBlockUpdates) {
-		this(centerX, centerY, centerZ, causeBlockUpdates ? Block.NOTIFY_ALL : Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+		this(centerX, centerY, centerZ, causeBlockUpdates ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 	}
 
 	@Override
 	public void queueBlock(long pos, BlockState state) {
 		super.queueBlock(pos, state);
-		int x = BlockPos.unpackLongX(pos);
-		int y = BlockPos.unpackLongY(pos);
-		int z = BlockPos.unpackLongZ(pos);
+		int x = BlockPos.getX(pos);
+		int y = BlockPos.getY(pos);
+		int z = BlockPos.getZ(pos);
 		this.minX = Math.min(this.minX, x);
 		this.minY = Math.min(this.minY, y);
 		this.minZ = Math.min(this.minZ, z);
@@ -121,11 +117,11 @@ public class SerializableBlockQueue extends BlockQueue {
 	}
 
 	@Override
-	public void placeQueuedBlocks(WorldAccess world) {
+	public void placeQueuedBlocks(LevelAccessor world) {
 		BlockPos pos = new BlockPos(this.centerX, this.centerY, this.centerZ);
 		BlockState oldState = world.getBlockState(pos);
 		BlockEntity oldBlockEntity = world.getBlockEntity(pos);
-		NbtCompound oldBlockData = oldBlockEntity == null ? null : BlockEntityVersions.writeToNbt(oldBlockEntity);
+		CompoundTag oldBlockData = oldBlockEntity == null ? null : BlockEntityVersions.writeToNbt(oldBlockEntity);
 		WorldUtil.setBlockState(world, pos, BlockStates.DELAYED_GENERATION, this.flags);
 		DelayedGenerationBlockEntity blockEntity = WorldUtil.getBlockEntity(world, pos, DelayedGenerationBlockEntity.class);
 		if (blockEntity != null) {
@@ -135,12 +131,12 @@ public class SerializableBlockQueue extends BlockQueue {
 		}
 	}
 
-	public void actuallyPlaceQueuedBlocks(WorldAccess world) {
+	public void actuallyPlaceQueuedBlocks(LevelAccessor world) {
 		super.placeQueuedBlocks(world);
 	}
 
-	public boolean hasSpace(WorldAccess world) {
-		BlockPos.Mutable pos = new BlockPos.Mutable();
+	public boolean hasSpace(LevelAccessor world) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (LongIterator iterator = this.queuedBlocks.keySet().iterator(); iterator.hasNext();) {
 			long longPos = iterator.nextLong();
 			BlockState state = world.getBlockState(pos.set(longPos));
@@ -159,11 +155,11 @@ public class SerializableBlockQueue extends BlockQueue {
 	}
 
 	public static boolean canImplicitlyReplace(BlockState state) {
-		return BlockStateVersions.isReplaceable(state) || state.isIn(BigGlobeBlockTags.PLANTS);
+		return BlockStateVersions.isReplaceable(state) || state.is(BigGlobeBlockTags.PLANTS);
 	}
 
 	public static SerializableBlockQueue read(MapData data) {
-		int flags = data.get("flags").getAsIntOr(Block.NOTIFY_ALL);
+		int flags = data.get("flags").getAsIntOr(Block.UPDATE_ALL);
 		IntListData center = data.get("center").tryAsIntList();
 		if (center == null || center.size() != 3) throw new IllegalArgumentException("Malformed center");
 		int centerX = center.getInt(0);
@@ -173,7 +169,7 @@ public class SerializableBlockQueue extends BlockQueue {
 		ListData paletteData = data.get("palette").tryAsList();
 		if (paletteData == null) throw new IllegalArgumentException("Malformed palette");
 		ObjectList<BlockState> palette = new ObjectArrayList<>(paletteData.size());
-		BetterRegistry<Block> blockRegistry = BigGlobeMod.getRegistry(RegistryKeys.BLOCK);
+		BetterRegistry<Block> blockRegistry = BigGlobeMod.getRegistry(Registries.BLOCK);
 		for (Data element : paletteData) {
 			StringData string = element.tryAsString();
 			if (string != null) {
@@ -197,7 +193,7 @@ public class SerializableBlockQueue extends BlockQueue {
 					BlockPos pos = new BlockPos(x.intValue(), y.intValue(), z.intValue());
 					BlockState state = queue.queuedBlocks.get(pos.asLong());
 					if (state != null && state.hasBlockEntity()) {
-						BlockEntity blockEntity = BlockEntityVersions.createFromNbt(pos, state, (NbtCompound)(blockEntityData.convert(NbtOps.INSTANCE)));
+						BlockEntity blockEntity = BlockEntityVersions.createFromNbt(pos, state, (CompoundTag)(blockEntityData.convert(NbtOps.INSTANCE)));
 						if (blockEntity != null) queue.queueBlockEntity(pos, blockEntity);
 					}
 				}
@@ -252,7 +248,7 @@ public class SerializableBlockQueue extends BlockQueue {
 		for (BlockState state : blocks.values()) {
 			if (!palette.containsKey(state)) {
 				palette.put(state, BigGlobeMath.toUnsignedByteExact(palette.size()));
-				paletteData.value.add(new StringData(BlockArgumentParser.stringifyBlockState(state)));
+				paletteData.value.add(new StringData(BlockStateParser.serialize(state)));
 			}
 		}
 	}
@@ -261,9 +257,9 @@ public class SerializableBlockQueue extends BlockQueue {
 		ByteArrayList blocksNBT = new ByteArrayList(blocks.size() << 2);
 		for (ObjectIterator<Long2ObjectMap.Entry<BlockState>> iterator = Long2ObjectMaps.fastIterator(blocks); iterator.hasNext();) {
 			Long2ObjectMap.Entry<BlockState> entry = iterator.next();
-			byte x = BigGlobeMath.toByteExact(BlockPos.unpackLongX(entry.getLongKey()) - this.centerX);
-			byte y = BigGlobeMath.toByteExact(BlockPos.unpackLongY(entry.getLongKey()) - this.centerY);
-			byte z = BigGlobeMath.toByteExact(BlockPos.unpackLongZ(entry.getLongKey()) - this.centerZ);
+			byte x = BigGlobeMath.toByteExact(BlockPos.getX(entry.getLongKey()) - this.centerX);
+			byte y = BigGlobeMath.toByteExact(BlockPos.getY(entry.getLongKey()) - this.centerY);
+			byte z = BigGlobeMath.toByteExact(BlockPos.getZ(entry.getLongKey()) - this.centerZ);
 			byte id = palette.getByte(entry.getValue());
 			blocksNBT.add(x);
 			blocksNBT.add(y);

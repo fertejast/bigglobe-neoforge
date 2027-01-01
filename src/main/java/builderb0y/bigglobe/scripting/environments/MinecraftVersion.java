@@ -18,7 +18,7 @@ public record MinecraftVersion(int major, int minor, int bugfix) implements Comp
 		try {
 			version = of(
 				SharedConstants
-				.getGameVersion()
+				.getCurrentVersion()
 					.getName(),
 				AbstractConstantFactory.NULLABLE
 			);

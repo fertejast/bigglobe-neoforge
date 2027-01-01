@@ -1,11 +1,10 @@
 package builderb0y.bigglobe.trees.decoration;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.bigglobe.randomLists.RandomList;
 import builderb0y.bigglobe.trees.TreeGenerator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class DroopingLeafDecorator extends ScatterLeafDecorator {
 
@@ -14,7 +13,7 @@ public class DroopingLeafDecorator extends ScatterLeafDecorator {
 	}
 
 	@Override
-	public boolean placeAt(TreeGenerator generator, BlockPos.Mutable pos, int distance) {
+	public boolean placeAt(TreeGenerator generator, BlockPos.MutableBlockPos pos, int distance) {
 		int topY = pos.getY();
 		for (
 			int bits = generator.random.nextInt() | 1;

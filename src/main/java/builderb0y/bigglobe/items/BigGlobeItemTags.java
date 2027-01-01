@@ -1,12 +1,10 @@
 package builderb0y.bigglobe.items;
 
-import net.minecraft.item.Item;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.versions.IdentifierVersions;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 public class BigGlobeItemTags {
 
@@ -27,10 +25,10 @@ public class BigGlobeItemTags {
 		REPAIRS_VOIDMETAL_ARMOR = of("repairs_voidmetal_armor");
 
 	public static TagKey<Item> of(String name) {
-		return TagKey.of(RegistryKeys.ITEM, BigGlobeMod.modID(name));
+		return TagKey.create(Registries.ITEM, BigGlobeMod.modID(name));
 	}
 
 	public static TagKey<Item> common(String name) {
-		return TagKey.of(RegistryKeys.ITEM, IdentifierVersions.create("c", name));
+		return TagKey.create(Registries.ITEM, IdentifierVersions.create("c", name));
 	}
 }

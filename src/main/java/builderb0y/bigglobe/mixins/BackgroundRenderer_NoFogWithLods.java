@@ -1,7 +1,8 @@
 package builderb0y.bigglobe.mixins;
 
 import java.util.List;
-
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -14,37 +15,31 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.client.world.ClientWorld;
-
 import builderb0y.bigglobe.rendering.lods.LodSystem;
 import builderb0y.bigglobe.mixinInterfaces.LodSystemHolder;
 
-	@Mixin(net.minecraft.client.render.BackgroundRenderer.class)
+	@Mixin(net.minecraft.client.renderer.FogRenderer.class)
 public abstract class BackgroundRenderer_NoFogWithLods {
 
 
-		@Shadow private static float red;
-		@Shadow private static float green;
-		@Shadow private static float blue;
+		@Shadow private static float fogRed;
+		@Shadow private static float fogGreen;
+		@Shadow private static float fogBlue;
 
-		@Inject(method = "applyFog", at = @At("HEAD"), cancellable = true)
+		@Inject(method = "setupFog", at = @At("HEAD"), cancellable = true)
 		private static void bigglobe_disableFogWhenRenderingLODs(
 			Camera camera,
-			net.minecraft.client.render.BackgroundRenderer.FogType fogType,
+			net.minecraft.client.renderer.FogRenderer.FogMode fogType,
 			float viewDistance,
 			boolean thickFog,
 			float tickDelta,
 			CallbackInfo callback
 		) {
-			LodSystem system = LodSystemHolder.of(MinecraftClient.getInstance().worldRenderer).bigglobe_getLodSystem();
-			if (fogType == net.minecraft.client.render.BackgroundRenderer.FogType.FOG_TERRAIN && system != null && system.renderingThisFrame) {
-				system.renderState.fogR = red;
-				system.renderState.fogG = green;
-				system.renderState.fogB = blue;
+			LodSystem system = LodSystemHolder.of(Minecraft.getInstance().levelRenderer).bigglobe_getLodSystem();
+			if (fogType == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN && system != null && system.renderingThisFrame) {
+				system.renderState.fogR = fogRed;
+				system.renderState.fogG = fogGreen;
+				system.renderState.fogB = fogBlue;
 				//clearFog() works by setting the fog start to Float.MAX_VALUE,
 				//while leaving the fog end unchanged.
 				//this basically inverts the range where fog exists,

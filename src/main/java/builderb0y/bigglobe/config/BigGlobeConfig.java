@@ -18,11 +18,9 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.Tooltip;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 import org.lwjgl.opengl.*;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.MathHelper;
-
 import builderb0y.autocodec.annotations.*;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.columns.scripted.ScriptedColumn.UndergroundMode;
@@ -42,7 +40,7 @@ public class BigGlobeConfig {
 
 	public void validatePostLoad() {
 		this.threads = Math.max(Math.min(this.threads, Runtime.getRuntime().availableProcessors()), 1);
-		this.moltenRockOreificationChance = MathHelper.clamp(this.moltenRockOreificationChance, 0.0F, 1.0F);
+		this.moltenRockOreificationChance = Mth.clamp(this.moltenRockOreificationChance, 0.0F, 1.0F);
 		this.dataPackDebugging.validatePostLoad();
 		this.lodRendering.validatePostLoad();
 		this.distantHorizonsIntegration.validatePostLoad();
@@ -315,9 +313,9 @@ public class BigGlobeConfig {
 		public boolean showProgress = true;
 
 		public void validatePostLoad() {
-			this.maxQuads = MathHelper.clamp(this.maxQuads, 10_000_000, 100_000_000);
-			this.quality = MathHelper.clamp(this.quality, -2.0D, 2.0D);
-			this.maxLodForChunkLoading = MathHelper.clamp(this.maxLodForChunkLoading, 0, 5);
+			this.maxQuads = Mth.clamp(this.maxQuads, 10_000_000, 100_000_000);
+			this.quality = Mth.clamp(this.quality, -2.0D, 2.0D);
+			this.maxLodForChunkLoading = Mth.clamp(this.maxLodForChunkLoading, 0, 5);
 			this.verticalCompression = Math.max(this.verticalCompression, 0);
 			this.caveCullingDepth = Math.max(this.caveCullingDepth, -1);
 			this.minViewDistance = Math.max(this.minViewDistance, 1.0F / 256.0F);
@@ -332,8 +330,8 @@ public class BigGlobeConfig {
 
 		@Environment(EnvType.CLIENT)
 		public void maybeReloadLODs() {
-			MinecraftClient client = MinecraftClient.getInstance();
-			LodSystemHolder holder = client != null ? LodSystemHolder.of(client.worldRenderer) : null;
+			Minecraft client = Minecraft.getInstance();
+			LodSystemHolder holder = client != null ? LodSystemHolder.of(client.levelRenderer) : null;
 			if (
 				this.renderingEnabled()    != previousEnabled               ||
 				this.rendererBackend       != previousRendererBackend       ||
@@ -350,7 +348,7 @@ public class BigGlobeConfig {
 				previousMaxLodForChunkLoading = this.maxLodForChunkLoading;
 				previousVerticalCompression   = this.verticalCompression;
 				previousCaveCullingDepth      = this.caveCullingDepth;
-				if (holder != null) LodSystem.reload(holder, client.world);
+				if (holder != null) LodSystem.reload(holder, client.level);
 			}
 			else if (holder != null) {
 				LodSystem system = holder.bigglobe_getLodSystem();

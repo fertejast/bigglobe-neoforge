@@ -8,14 +8,12 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.registry.Registries;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.Property;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.Property;
 import builderb0y.bigglobe.scripting.wrappers.*;
 import builderb0y.bigglobe.scripting.wrappers.entries.*;
 import builderb0y.bigglobe.scripting.wrappers.tags.*;
@@ -171,10 +169,10 @@ public class MinecraftScriptEnvironment {
 				if (constantBlock.isConstant() && constantBlock.getTypeInfo().equals(TypeInfos.STRING)) {
 					//BlockState('a', b: ?)
 					String blockName = (String)(constantBlock.asJavaObject());
-					Identifier identifier = IdentifierVersions.create(blockName);
-					if (Registries.BLOCK.containsId(identifier)) {
-						Block block = Registries.BLOCK.get(identifier);
-						Set<String> properties = block.getStateManager().getProperties().stream().map(Property::getName).collect(Collectors.toSet());
+					ResourceLocation identifier = IdentifierVersions.create(blockName);
+					if (BuiltInRegistries.BLOCK.containsKey(identifier)) {
+						Block block = BuiltInRegistries.BLOCK.get(identifier);
+						Set<String> properties = block.getStateDefinition().getProperties().stream().map(Property::getName).collect(Collectors.toSet());
 						List<ConstantValue> constantProperties = new ArrayList<>(16);
 						constantProperties.add(constantBlock);
 						constantProperties.add(constant(AbstractConstantFactory.flags(parser, nullable)));
@@ -253,21 +251,21 @@ public class MinecraftScriptEnvironment {
 		int length = properties.length;
 		if ((length & 1) != 0) throw new IllegalArgumentException("properties array length must be even.");
 		BlockState state = BlockStateWrapper.getDefaultState(id, flags);
-		StateManager<Block, BlockState> manager = state.getBlock().getStateManager();
+		StateDefinition<Block, BlockState> manager = state.getBlock().getStateDefinition();
 		for (int index = 0; index < length; index += 2) {
 			Property<?> property = manager.getProperty((String)(properties[index]));
 			if (property == null) throw new IllegalArgumentException("Cannot set property " + properties[index] + " as it does not exist in " + state.getBlock());
 			Comparable<?> value = (Comparable<?>)(properties[index + 1]);
 			if (value instanceof String string) {
-				value = property.parse(string).orElse(null);
+				value = property.getValue(string).orElse(null);
 			}
-			else if (value instanceof Integer integer && property.getType() == Boolean.class) {
+			else if (value instanceof Integer integer && property.getValueClass() == Boolean.class) {
 				value = integer.intValue() != 0;
 			}
-			if (!property.getType().isInstance(value)) {
+			if (!property.getValueClass().isInstance(value)) {
 				throw new IllegalArgumentException("Cannot set property " + property + " to " + properties[index + 1] + " on " + state.getBlock() + ", it is not an allowed value");
 			}
-			state = state.with((Property)(property), (Comparable)(value));
+			state = state.setValue((Property)(property), (Comparable)(value));
 		}
 		return state;
 	}

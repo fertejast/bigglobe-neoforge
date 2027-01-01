@@ -1,12 +1,12 @@
 package builderb0y.bigglobe.versions;
 
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 
 public class TextVersions {
 
-	public static HoverEvent showText(Text text) {
+	public static HoverEvent showText(Component text) {
 			return new HoverEvent(HoverEvent.Action.SHOW_TEXT, text);
 	}
 

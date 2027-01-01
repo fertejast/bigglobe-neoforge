@@ -1,18 +1,18 @@
 package builderb0y.bigglobe.versions;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class IdentifierVersions {
 
-	public static Identifier create(String namespace, String path) {
-			return Identifier.of(namespace, path);
+	public static ResourceLocation create(String namespace, String path) {
+			return ResourceLocation.fromNamespaceAndPath(namespace, path);
 	}
 
-	public static Identifier create(String combined) {
-			return Identifier.of(combined);
+	public static ResourceLocation create(String combined) {
+			return ResourceLocation.parse(combined);
 	}
 
-	public static Identifier vanilla(String path) {
-			return Identifier.ofVanilla(path);
+	public static ResourceLocation vanilla(String path) {
+			return ResourceLocation.withDefaultNamespace(path);
 	}
 }

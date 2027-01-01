@@ -10,36 +10,34 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructureSet;
-import net.minecraft.structure.StructureSet.WeightedEntry;
-import net.minecraft.structure.StructureTemplateManager;
-import net.minecraft.util.collection.Pool;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.*;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.SpawnSettings.SpawnEntry;
-import net.minecraft.world.biome.source.BiomeAccess;
-import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.chunk.Blender;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.VerticalBlockSample;
-import net.minecraft.world.gen.noise.NoiseConfig;
-import net.minecraft.world.gen.structure.Structure;
-
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import builderb0y.autocodec.annotations.AddPseudoField;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.blocks.BlockStates;
@@ -47,8 +45,6 @@ import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
 import builderb0y.bigglobe.dynamicRegistries.BetterRegistry;
 import builderb0y.bigglobe.dynamicRegistries.BetterRegistry.BetterHardCodedRegistry;
 import builderb0y.bigglobe.versions.RegistryVersions;
-
-import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 
 @AddPseudoField("biome_source")
 public class EmptyChunkGenerator extends ChunkGenerator {
@@ -71,48 +67,48 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 	}
 
 	public static void init() {
-		Registry.register(Registries.CHUNK_GENERATOR, BigGlobeMod.modID("empty"), CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, BigGlobeMod.modID("empty"), CODEC);
 	}
 
 	@Override
-	public  MapCodec  <? extends ChunkGenerator> getCodec() {
+	public  MapCodec  <? extends ChunkGenerator> codec() {
 		return CODEC;
 	}
 
 	@Override
-	public void carve(
-		ChunkRegion chunkRegion,
+	public void applyCarvers(
+		WorldGenRegion chunkRegion,
 		long seed,
-		NoiseConfig noiseConfig,
-		BiomeAccess biomeAccess,
-		StructureAccessor structureAccessor,
-		Chunk chunk
- , net.minecraft.world.gen.GenerationStep.Carver carverStep 
+		RandomState noiseConfig,
+		BiomeManager biomeAccess,
+		StructureManager structureAccessor,
+		ChunkAccess chunk
+ , net.minecraft.world.level.levelgen.GenerationStep.Carving carverStep 
 	) {
 
 	}
 
 	@Override
-	public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {
+	public void buildSurface(WorldGenRegion region, StructureManager structures, RandomState noiseConfig, ChunkAccess chunk) {
 
 	}
 
 	@Override
-	public void populateEntities(ChunkRegion region) {
+	public void spawnOriginalMobs(WorldGenRegion region) {
 
 	}
 
 	@Override
-	public int getWorldHeight() {
+	public int getGenDepth() {
 		return this.height.max_y - this.height.min_y;
 	}
 
 	@Override
-	public CompletableFuture<Chunk> populateNoise(
+	public CompletableFuture<ChunkAccess> fillFromNoise(
 		Blender blender,
-		NoiseConfig noiseConfig,
-		StructureAccessor structureAccessor,
-		Chunk chunk
+		RandomState noiseConfig,
+		StructureManager structureAccessor,
+		ChunkAccess chunk
 	) {
 		return CompletableFuture.completedFuture(chunk);
 	}
@@ -123,51 +119,51 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 	}
 
 	@Override
-	public int getMinimumY() {
+	public int getMinY() {
 		return this.height.max_y;
 	}
 
 	@Override
-	public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
+	public int getBaseHeight(int x, int z, Heightmap.Types heightmap, LevelHeightAccessor world, RandomState noiseConfig) {
 		return this.height.min_y;
 	}
 
 	@Override
-	public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noiseConfig) {
+	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor world, RandomState noiseConfig) {
 		BlockState[] states = new BlockState[16];
 		Arrays.fill(states, BlockStates.AIR);
-		return new VerticalBlockSample(this.height.min_y, states);
+		return new NoiseColumn(this.height.min_y, states);
 	}
 
 	@Override
 	public void
-			getDebugHudText
-	(List<String> text, NoiseConfig noiseConfig, BlockPos pos) {
+			addDebugScreenInfo
+	(List<String> text, RandomState noiseConfig, BlockPos pos) {
 
 	}
 
 	@Nullable
 	@Override
-	public Pair<BlockPos, RegistryEntry<Structure>> locateStructure(ServerWorld world, RegistryEntryList<Structure> structures, BlockPos center, int radius, boolean skipReferencedStructures) {
+	public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(ServerLevel world, HolderSet<Structure> structures, BlockPos center, int radius, boolean skipReferencedStructures) {
 		return null;
 	}
 
 	@Override
-	public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
+	public void applyBiomeDecoration(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor) {
 
 	}
 
 	@Override
-	public Pool<SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor, SpawnGroup group, BlockPos pos) {
-		return Pool.empty();
+	public WeightedRandomList<SpawnerData> getMobsAt(Holder<Biome> biome, StructureManager accessor, MobCategory group, BlockPos pos) {
+		return WeightedRandomList.create();
 	}
 
 	@Override
-	public void setStructureStarts(
-		DynamicRegistryManager registryManager,
-		StructurePlacementCalculator placementCalculator,
-		StructureAccessor structureAccessor,
-		Chunk chunk,
+	public void createStructures(
+		RegistryAccess registryManager,
+		ChunkGeneratorStructureState placementCalculator,
+		StructureManager structureAccessor,
+		ChunkAccess chunk,
 		StructureTemplateManager structureTemplateManager
 
 	) {
@@ -175,7 +171,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 	}
 
 	@Override
-	public void addStructureReferences(StructureWorldAccess world, StructureAccessor structureAccessor, Chunk chunk) {
+	public void createReferences(WorldGenLevel world, StructureManager structureAccessor, ChunkAccess chunk) {
 
 	}
 }

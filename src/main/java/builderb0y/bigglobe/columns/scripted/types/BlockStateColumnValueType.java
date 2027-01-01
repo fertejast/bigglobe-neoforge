@@ -1,11 +1,8 @@
 package builderb0y.bigglobe.columns.scripted.types;
 
 import java.util.Set;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.state.property.Property;
-
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.state.BlockState;
 import builderb0y.autocodec.annotations.RecordLike;
 import builderb0y.autocodec.data.Data;
 import builderb0y.autocodec.data.StringData;
@@ -34,7 +31,7 @@ public class BlockStateColumnValueType extends AbstractColumnValueType {
 		return ldc(
 			BlockStateCoder
 			.decodeStateWithMissingErrors(
-				context.registry.registries.getRegistry(RegistryKeys.BLOCK),
+				context.registry.registries.getRegistry(Registries.BLOCK),
 				stringData.value
 			)
 			.unwrapEager(

@@ -2,12 +2,9 @@ package builderb0y.bigglobe.columns.scripted.classes;
 
 import java.util.Map;
 import java.util.Set;
-
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.autocodec.data.Data;
 import builderb0y.bigglobe.columns.scripted.classes.OverrideTracker.TrackedField;
@@ -33,7 +30,7 @@ public class EnumClassSpec extends BaseClassSpec {
 	public EnumClassSpec(
 		@IdentifierName String name,
 		boolean isAbstract,
-		@Nullable RegistryEntry<ElementSpec> parent,
+		@Nullable Holder<ElementSpec> parent,
 		DelayedEntryList<ElementSpec> members,
 		@Nullable DelayedEntryList<ElementSpec> values
 	) {
@@ -129,7 +126,7 @@ public class EnumClassSpec extends BaseClassSpec {
 	@Override
 	public void createMembers(ClassHierarchy hierarchy) {
 		if (this.values != null) {
-			for (RegistryEntry<ElementSpec> spec : this.values.entryList()) {
+			for (Holder<ElementSpec> spec : this.values.entryList()) {
 				asMember(spec).create(hierarchy, this);
 			}
 		}
@@ -155,7 +152,7 @@ public class EnumClassSpec extends BaseClassSpec {
 		)
 		.emitBytecode(this.primaryConstructor);
 		if (this.values != null) {
-			for (RegistryEntry<ElementSpec> spec : this.values.entryList()) {
+			for (Holder<ElementSpec> spec : this.values.entryList()) {
 				asMember(spec).compile(hierarchy, this);
 			}
 		}

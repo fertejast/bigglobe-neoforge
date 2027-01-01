@@ -4,19 +4,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.client.world.ClientWorld.Properties;
-import net.minecraft.world.World;
-
 import builderb0y.bigglobe.ClientState;
 
-@Mixin(ClientWorld.class)
+@Mixin(ClientLevel.class)
 @Environment(EnvType.CLIENT)
-public abstract class ClientWorld_CustomTimeSpeed extends World {
+public abstract class ClientWorld_CustomTimeSpeed extends Level {
 
 	@Unique
 	private double bigglobe_customTime;
@@ -25,10 +22,10 @@ public abstract class ClientWorld_CustomTimeSpeed extends World {
 			super(null, null, null, null, null, false, false, 0L, 0);
 	}
 
-		@WrapOperation(method = "tickTime", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;setTimeOfDay(J)V"))
-		private void bigglobe_tickTime(ClientWorld instance, long timeOfDay, Operation<Void> original)
+		@WrapOperation(method = "tickTime", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;setDayTime(J)V"))
+		private void bigglobe_tickTime(ClientLevel instance, long timeOfDay, Operation<Void> original)
 	{
-		ClientState state = ClientState.get(this.getRegistryKey());
+		ClientState state = ClientState.get(this.dimension());
 		if (state != null) {
 			this.bigglobe_customTime += state.timeSpeed;
 			int elapsedTicks = (int)(this.bigglobe_customTime);

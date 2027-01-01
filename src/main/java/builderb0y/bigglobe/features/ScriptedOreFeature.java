@@ -1,10 +1,8 @@
 package builderb0y.bigglobe.features;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.BlockState;
-
 import builderb0y.autocodec.annotations.Wrapper;
 import builderb0y.bigglobe.chunkgen.SectionGenerationContext;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
@@ -22,16 +20,16 @@ import builderb0y.scripting.util.TypeInfos;
 
 public class ScriptedOreFeature extends AbstractOreFeature<ScriptedOreFeature.Config> {
 
-	public ScriptedOreFeature(Codec<Config> codec) {
+	public ScriptedOreFeature(Codec<builderb0y.bigglobe.features.ScriptedOreFeature.Config> codec) {
 		super(codec);
 	}
 
 	public ScriptedOreFeature() {
-		this(BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(Config.class));
+		this(BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(builderb0y.bigglobe.features.ScriptedOreFeature.Config.class));
 	}
 
 	@Override
-	public OreBlockReplacer getReplacer(SectionGenerationContext context, Config config) {
+	public OreBlockReplacer getReplacer(SectionGenerationContext context, builderb0y.bigglobe.features.ScriptedOreFeature.Config config) {
 		return new ScriptedOreBlockReplacer(config.replacer_script);
 	}
 
@@ -58,7 +56,7 @@ public class ScriptedOreFeature extends AbstractOreFeature<ScriptedOreFeature.Co
 			double veinRadius,
 			double blockVeinFractionSquared
 		) {
-			BlockState oldState = context.palette().get(context.storage().get(index));
+			BlockState oldState = context.palette().valueFor(context.storage().get(index));
 			BlockState newState;
 			synchronized (column) {
 				newState = this.script.getReplacement(
@@ -76,7 +74,7 @@ public class ScriptedOreFeature extends AbstractOreFeature<ScriptedOreFeature.Co
 				);
 			}
 			if (newState != null && newState != oldState) {
-				int id = context.palette().index(newState );
+				int id = context.palette().idFor(newState );
 				context.storage().set(index, id);
 			}
 		}

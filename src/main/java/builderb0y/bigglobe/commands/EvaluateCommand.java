@@ -3,15 +3,13 @@ package builderb0y.bigglobe.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockBox;
-import net.minecraft.util.math.Vec3d;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
 import builderb0y.bigglobe.columns.scripted.ColumnEntryRegistry;
@@ -23,7 +21,6 @@ import builderb0y.bigglobe.noise.Permuter;
 import builderb0y.bigglobe.scripting.ScriptHolder;
 import builderb0y.bigglobe.scripting.ScriptLogger;
 import builderb0y.bigglobe.scripting.environments.*;
-import builderb0y.bigglobe.scripting.environments.ColorScriptEnvironment;
 import builderb0y.bigglobe.scripting.wrappers.WorldWrapper;
 import builderb0y.bigglobe.scripting.wrappers.WorldWrapper.Coordination;
 import builderb0y.bigglobe.util.SymmetricOffset;
@@ -43,21 +40,21 @@ import static builderb0y.scripting.bytecode.InsnTrees.*;
 
 public class EvaluateCommand {
 
-	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-			CommandManager
+			Commands
 			.literal(BigGlobeMod.MODID + ":evaluate")
-			.requires(CommandVersions.levelPredicate(4).and((ServerCommandSource source) -> getGenerator(source) != null))
+			.requires(CommandVersions.levelPredicate(4).and((CommandSourceStack source) -> getGenerator(source) != null))
 			.then(
-				CommandManager
+				Commands
 				.argument("script", StringArgumentType.greedyString())
-				.executes((CommandContext<ServerCommandSource> context) -> {
+				.executes((CommandContext<CommandSourceStack> context) -> {
 					CommandScript.Holder script = new CommandScript.Holder(context.getArgument("script", String.class));
 					if (!BigGlobeLocateCommand.compile(script, context.getSource())) return 0;
 					BigGlobeScriptedChunkGenerator generator = getGenerator(context.getSource());
-					ServerWorld actualWorld = context.getSource().getWorld();
-					Vec3d position = context.getSource().getPosition();
-					BlockBox area = new BlockBox(
+					ServerLevel actualWorld = context.getSource().getLevel();
+					Vec3 position = context.getSource().getPosition();
+					BoundingBox area = new BoundingBox(
 						-30_000_000,
 						HeightLimitViewVersions.getMinY(actualWorld),
 						-30_000_000,
@@ -79,10 +76,10 @@ public class EvaluateCommand {
 						BigGlobeMath.floorI(position.z)
 					);
 					if (result instanceof Throwable) {
-						context.getSource().sendError(Text.literal(" = " + result + "; check your logs for more info."));
+						context.getSource().sendFailure(Component.literal(" = " + result + "; check your logs for more info."));
 					}
 					else {
-						context.getSource().sendFeedback(() -> Text.literal(" = " + result), false);
+						context.getSource().sendSuccess(() -> Component.literal(" = " + result), false);
 					}
 					return result instanceof Number number ? number.intValue() : 1;
 				})
@@ -90,8 +87,8 @@ public class EvaluateCommand {
 		);
 	}
 
-	public static @Nullable BigGlobeScriptedChunkGenerator getGenerator(ServerCommandSource source) {
-		return source.getWorld().getChunkManager().getChunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator ? generator : null;
+	public static @Nullable BigGlobeScriptedChunkGenerator getGenerator(CommandSourceStack source) {
+		return source.getLevel().getChunkSource().getGenerator() instanceof BigGlobeScriptedChunkGenerator generator ? generator : null;
 	}
 
 	public static interface CommandScript extends Script {

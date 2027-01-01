@@ -1,7 +1,10 @@
 package builderb0y.bigglobe.mixins;
 
 import java.util.Map;
-
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.crafting.RecipeManager;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -9,25 +12,19 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.recipe.RecipeManager;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.profiler.Profiler;
-
 import builderb0y.bigglobe.BigGlobeMod;
 
 @Mixin(RecipeManager.class)
 public class RecipeManager_BackwardsCompatibleRecipes {
 
-	@Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/resource/ResourceManager;Lnet/minecraft/util/profiler/Profiler;)V", at = @At("HEAD"))
+	@Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("HEAD"))
 	private void bigglobe_portRecipes(
-		Map<Identifier, JsonElement> map,
+		Map<ResourceLocation, JsonElement> map,
 		ResourceManager resourceManager,
-		Profiler profiler,
+		ProfilerFiller profiler,
 		CallbackInfo callback
 	) {
-		for (Map.Entry<Identifier, JsonElement> entry : map.entrySet()) {
+		for (Map.Entry<ResourceLocation, JsonElement> entry : map.entrySet()) {
 			if (
 				entry.getKey().getNamespace().equals(BigGlobeMod.MODID) &&
 				entry.getValue() instanceof JsonObject root &&

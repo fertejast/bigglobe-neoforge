@@ -4,12 +4,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.bigglobe.columns.scripted.ColumnEntryRegistry;
 import builderb0y.bigglobe.columns.scripted.ScriptedColumn;
 import builderb0y.bigglobe.columns.scripted.compile.DataCompileContext;
@@ -43,7 +40,7 @@ public class TraitManager {
 
 	public final ColumnEntryRegistry columnEntryRegistry;
 	public final BetterRegistry<WorldTrait> traitRegistry;
-	public final Map<RegistryEntry<WorldTrait>, TraitInfo> infos;
+	public final Map<Holder<WorldTrait>, TraitInfo> infos;
 	public final ClassCompileContext baseTraitsClass;
 	public WorldTraits baseTraits;
 
@@ -59,7 +56,7 @@ public class TraitManager {
 			TypeInfo.ARRAY_FACTORY.empty()
 		);
 		this.baseTraitsClass.addNoArgConstructor(ACC_PUBLIC);
-		this.traitRegistry.streamEntries().sequential().forEach((RegistryEntry<WorldTrait> entry) -> {
+		this.traitRegistry.streamEntries().sequential().forEach((Holder<WorldTrait> entry) -> {
 			TypeInfo traitType = this.columnEntryRegistry.columnContext.getTypeContext(entry.value().schema().type()).type();
 			MethodCompileContext getter = this.baseTraitsClass.newMethod(
 				ACC_PUBLIC,
@@ -88,7 +85,7 @@ public class TraitManager {
 	}
 
 	public void compile() {
-		this.traitRegistry.streamEntries().forEach((RegistryEntry<WorldTrait> entry) -> {
+		this.traitRegistry.streamEntries().forEach((Holder<WorldTrait> entry) -> {
 			TraitInfo info = this.infos.get(entry);
 			if (entry.value().fallback() != null) {
 				info.getter.setCode(
@@ -148,7 +145,7 @@ public class TraitManager {
 		}
 	}
 
-	public WorldTraits createTraits(Map<RegistryEntry<WorldTrait>, WorldTraitProvider> implementations) {
+	public WorldTraits createTraits(Map<Holder<WorldTrait>, WorldTraitProvider> implementations) {
 		if (implementations == null || implementations.isEmpty()) {
 			return this.baseTraits;
 		}
@@ -160,8 +157,8 @@ public class TraitManager {
 			TypeInfo.ARRAY_FACTORY.empty()
 		);
 		context.addNoArgConstructor(ACC_PUBLIC);
-		Map<RegistryEntry<WorldTrait>, SetBasedMutableDependencyView> dependencyMap = new HashMap<>(this.infos);
-		for (Map.Entry<RegistryEntry<WorldTrait>, WorldTraitProvider> entry : implementations.entrySet()) {
+		Map<Holder<WorldTrait>, SetBasedMutableDependencyView> dependencyMap = new HashMap<>(this.infos);
+		for (Map.Entry<Holder<WorldTrait>, WorldTraitProvider> entry : implementations.entrySet()) {
 			OverriddenDependencyView dependencies = new OverriddenDependencyView();
 			dependencyMap.put(entry.getKey(), dependencies);
 			TraitInfo info = this.infos.get(entry.getKey());
@@ -261,7 +258,7 @@ public class TraitManager {
 		environment
 		.addVariableConstant("world_traits", this.baseTraitsClass.info)
 		.addFieldInvoke(ScriptedColumn.INFO.worldTraits);
-		this.traitRegistry.streamEntries().forEach((RegistryEntry<? extends WorldTrait> entry) -> {
+		this.traitRegistry.streamEntries().forEach((Holder<? extends WorldTrait> entry) -> {
 			String name = UnregisteredObjectException.getID(entry).toString();
 			TraitInfo info = this.infos.get(entry);
 			MethodInfo getter = info.getter.info;
@@ -297,7 +294,7 @@ public class TraitManager {
 	public static class TraitInfo implements SetBasedMutableDependencyView {
 
 		public final MethodCompileContext getter, setter;
-		public final Set<RegistryEntry<? extends DependencyView>> dependencies;
+		public final Set<Holder<? extends DependencyView>> dependencies;
 
 		public TraitInfo(MethodCompileContext getter, MethodCompileContext setter) {
 			this.getter = getter;
@@ -306,17 +303,17 @@ public class TraitManager {
 		}
 
 		@Override
-		public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+		public Set<Holder<? extends DependencyView>> getDependencies() {
 			return this.dependencies;
 		}
 	}
 
 	public static class OverriddenDependencyView implements SetBasedMutableDependencyView {
 
-		public final Set<RegistryEntry<? extends DependencyView>> dependencies = new HashSet<>();
+		public final Set<Holder<? extends DependencyView>> dependencies = new HashSet<>();
 
 		@Override
-		public Set<RegistryEntry<? extends DependencyView>> getDependencies() {
+		public Set<Holder<? extends DependencyView>> getDependencies() {
 			return this.dependencies;
 		}
 	}

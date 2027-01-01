@@ -1,10 +1,9 @@
 package builderb0y.bigglobe.structures;
 
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.world.gen.structure.StructureType;
-
 import builderb0y.bigglobe.BigGlobeMod;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 
 public class BigGlobeStructureTypeTags {
 
@@ -16,6 +15,6 @@ public class BigGlobeStructureTypeTags {
 	UNDERGROUND             = of("underground");
 
 	public static TagKey<StructureType<?>> of(String name) {
-		return TagKey.of(RegistryKeys.STRUCTURE_TYPE, BigGlobeMod.modID(name));
+		return TagKey.create(Registries.STRUCTURE_TYPE, BigGlobeMod.modID(name));
 	}
 }

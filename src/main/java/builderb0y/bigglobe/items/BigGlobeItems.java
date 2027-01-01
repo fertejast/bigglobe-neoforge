@@ -15,23 +15,39 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.item.*;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.LootTables;
-import net.minecraft.loot.condition.RandomChanceLootCondition;
-import net.minecraft.loot.entry.ItemEntry;
-import net.minecraft.loot.entry.TagEntry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.registry.*;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.text.Text;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.*;
-
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.TagEntry;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.blocks.BigGlobeBlockTags;
 import builderb0y.bigglobe.blocks.BigGlobeBlocks;
@@ -40,11 +56,7 @@ import builderb0y.bigglobe.config.BigGlobeConfig;
 import builderb0y.bigglobe.fluids.BigGlobeFluids;
 import builderb0y.bigglobe.versions.ItemStackVersions;
 import builderb0y.bigglobe.versions.RegistryVersions;
-
-	import net.minecraft.client.item.ModelPredicateProviderRegistry;
-
-	import net.minecraft.world.biome.GrassColors;
-	import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 	import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 
 
@@ -101,7 +113,7 @@ public class BigGlobeItems {
 		CHARRED_SIGN             = register(
 			"charred_sign",
 			new ColoredSignItem(
-				settings(BigGlobeBlocks.CHARRED_SIGN).maxCount(16),
+				settings(BigGlobeBlocks.CHARRED_SIGN).stacksTo(16),
 				BigGlobeBlocks.CHARRED_SIGN,
 				BigGlobeBlocks.CHARRED_WALL_SIGN,
 				DyeColor.LIGHT_GRAY
@@ -110,7 +122,7 @@ public class BigGlobeItems {
 		CHARRED_HANGING_SIGN     = register(
 			"charred_hanging_sign",
 			new ColoredHangingSignItem(
-				settings(BigGlobeBlocks.CHARRED_HANGING_SIGN).maxCount(16),
+				settings(BigGlobeBlocks.CHARRED_HANGING_SIGN).stacksTo(16),
 				BigGlobeBlocks.CHARRED_HANGING_SIGN,
 				BigGlobeBlocks.CHARRED_WALL_HANGING_SIGN,
 				DyeColor.LIGHT_GRAY
@@ -125,7 +137,7 @@ public class BigGlobeItems {
 		CHARRED_FENCE            = registerPlacer(BigGlobeBlocks.CHARRED_FENCE),
 		CHARRED_DOOR             = register(
 			"charred_door",
-			new TallBlockItem(
+			new DoubleHighBlockItem(
 				BigGlobeBlocks.CHARRED_DOOR,
 				settings(BigGlobeBlocks.CHARRED_DOOR)
 			)
@@ -171,20 +183,20 @@ public class BigGlobeItems {
 			new PercussiveHammerItem(
 				2.0F,
 				-2.8F,
-					ToolMaterials.IRON
+					Tiers.IRON
 ,
 				BigGlobeBlockTags.MINEABLE_PERCUSSIVE_HAMMER,
 				settings("percussive_hammer")
-				.maxDamage(166) //2/3'rds of the iron pickaxe durability, rounded down.
+				.durability(166) //2/3'rds of the iron pickaxe durability, rounded down.
 			)
 	);
 	public static final SlingshotItem SLINGSHOT = register(
 		"slingshot",
-		new SlingshotItem(settings("slingshot").maxDamage(192))
+		new SlingshotItem(settings("slingshot").durability(192))
 	);
 	public static final BallOfStringItem BALL_OF_STRING = register(
 		"ball_of_string",
-		new BallOfStringItem(settings("ball_of_string").maxCount(1))
+		new BallOfStringItem(settings("ball_of_string").stacksTo(1))
 	);
 	public static final Item ASH = register("ash", new Item(settings("ash")));
 	public static final Item SULFUR = register("sulfur", new Item(settings("sulfur")));
@@ -193,8 +205,8 @@ public class BigGlobeItems {
 		new BucketItem(
 			BigGlobeFluids.SOUL_LAVA,
 			settings("soul_lava_bucket")
-			.recipeRemainder(Items.BUCKET)
-			.maxCount(1)
+			.craftRemainder(Items.BUCKET)
+			.stacksTo(1)
 		)
 	);
 	public static final Item CHORUS_SPORE = register("chorus_spore", new Item(settings("chorus_spore")));
@@ -213,11 +225,11 @@ public class BigGlobeItems {
 	public static final SmithingTemplateItem VOIDMETAL_UPGRADE = register(
 		"voidmetal_upgrade",
 		new SmithingTemplateItem(
-			Text.translatable("item.bigglobe.voidmetal_upgrade.applies_to").formatted(Formatting.BLUE),
-			Text.translatable("item.bigglobe.voidmetal_upgrade.ingredients").formatted(Formatting.BLUE),
-				Text.translatable("upgrade.bigglobe.voidmetal_upgrade").formatted(Formatting.GRAY),
-			Text.translatable("item.bigglobe.voidmetal_upgrade.base_slot_description"),
-			Text.translatable("item.bigglobe.voidmetal_upgrade.additions_slot_description"),
+			Component.translatable("item.bigglobe.voidmetal_upgrade.applies_to").withStyle(ChatFormatting.BLUE),
+			Component.translatable("item.bigglobe.voidmetal_upgrade.ingredients").withStyle(ChatFormatting.BLUE),
+				Component.translatable("upgrade.bigglobe.voidmetal_upgrade").withStyle(ChatFormatting.GRAY),
+			Component.translatable("item.bigglobe.voidmetal_upgrade.base_slot_description"),
+			Component.translatable("item.bigglobe.voidmetal_upgrade.additions_slot_description"),
 			Arrays.asList(
 				BigGlobeMod.mcID("item/empty_armor_slot_helmet"),
 				BigGlobeMod.mcID("item/empty_armor_slot_chestplate"),
@@ -232,42 +244,42 @@ public class BigGlobeItems {
 
 
 		public static final ArmorItem
-			VOIDMETAL_HELMET     = register("voidmetal_helmet",     new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.HELMET,     settings("voidmetal_helmet"    ).maxDamage(ArmorItem.Type.HELMET    .getMaxDamage(37)))),
-			VOIDMETAL_CHESTPLATE = register("voidmetal_chestplate", new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.CHESTPLATE, settings("voidmetal_chestplate").maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(37)))),
-			VOIDMETAL_LEGGINGS   = register("voidmetal_leggings",   new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.LEGGINGS,   settings("voidmetal_leggings"  ).maxDamage(ArmorItem.Type.LEGGINGS  .getMaxDamage(37)))),
-			VOIDMETAL_BOOTS      = register("voidmetal_boots",      new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.BOOTS,      settings("voidmetal_boots"     ).maxDamage(ArmorItem.Type.BOOTS     .getMaxDamage(37))));
+			VOIDMETAL_HELMET     = register("voidmetal_helmet",     new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.HELMET,     settings("voidmetal_helmet"    ).durability(ArmorItem.Type.HELMET    .getDurability(37)))),
+			VOIDMETAL_CHESTPLATE = register("voidmetal_chestplate", new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.CHESTPLATE, settings("voidmetal_chestplate").durability(ArmorItem.Type.CHESTPLATE.getDurability(37)))),
+			VOIDMETAL_LEGGINGS   = register("voidmetal_leggings",   new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.LEGGINGS,   settings("voidmetal_leggings"  ).durability(ArmorItem.Type.LEGGINGS  .getDurability(37)))),
+			VOIDMETAL_BOOTS      = register("voidmetal_boots",      new ArmorItem(VoidmetalArmorMaterial.INSTANCE, ArmorItem.Type.BOOTS,      settings("voidmetal_boots"     ).durability(ArmorItem.Type.BOOTS     .getDurability(37))));
 
 
 	static { BigGlobeMod.LOGGER.debug("Done registering items."); }
 
 
-	public static RegistryKey<Item> key(String name) {
-		return RegistryKey.of(RegistryKeys.ITEM, BigGlobeMod.modID(name));
+	public static ResourceKey<Item> key(String name) {
+		return ResourceKey.create(Registries.ITEM, BigGlobeMod.modID(name));
 	}
 
-	public static Item.Settings settings(String name) {
-			return new Item.Settings();
+	public static Item.Properties settings(String name) {
+			return new Item.Properties();
 	}
 
-	public static Item.Settings settings(Block block) {
-		Identifier id = Registries.BLOCK.getId(block);
-		Item.Settings settings = new Item.Settings();
+	public static Item.Properties settings(Block block) {
+		ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+		Item.Properties settings = new Item.Properties();
 		return settings;
 	}
 
 	public static BlockItem registerPlacer(Block block) {
-		Identifier id = Registries.BLOCK.getId(block);
-		Item.Settings settings = new Item.Settings();
+		ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+		Item.Properties settings = new Item.Properties();
 		return Registry.register(
-			Registries.ITEM,
+			BuiltInRegistries.ITEM,
 			id,
 			new BlockItem(block, settings)
 		);
 	}
 
 	public static <I extends Item> I register(String name, I item) {
-		Identifier id = BigGlobeMod.modID(name);
-		return Registry.register(Registries.ITEM, id, item);
+		ResourceLocation id = BigGlobeMod.modID(name);
+		return Registry.register(BuiltInRegistries.ITEM, id, item);
 	}
 
 	public static void init() {
@@ -277,28 +289,28 @@ public class BigGlobeItems {
 
 		LootTableEvents.MODIFY.register(
 			(
-					RegistryKey<LootTable> id,
+					ResourceKey<LootTable> id,
 				LootTable.Builder tableBuilder,
 				LootTableSource source
-				, RegistryWrapper.WrapperLookup registries
+				, HolderLookup.Provider registries
 			)
 			-> {
-				if (source.isBuiltin() && LootTables.END_CITY_TREASURE_CHEST.equals(id)) {
-					tableBuilder.pool(
-						LootPool.builder().with(
+				if (source.isBuiltin() && BuiltInLootTables.END_CITY_TREASURE.equals(id)) {
+					tableBuilder.withPool(
+						LootPool.lootPool().add(
 							TagEntry
-							.expandBuilder(BigGlobeItemTags.AURA_BOTTLES)
-							.weight(100)
-							.quality(1)
+							.expandTag(BigGlobeItemTags.AURA_BOTTLES)
+							.setWeight(100)
+							.setQuality(1)
 						)
 					)
-					.pool(
-						LootPool.builder().with(
-							ItemEntry
-							.builder(VOIDMETAL_UPGRADE)
-							.weight(100)
-							.conditionally(
-								RandomChanceLootCondition.builder(0.25F)
+					.withPool(
+						LootPool.lootPool().add(
+							LootItem
+							.lootTableItem(VOIDMETAL_UPGRADE)
+							.setWeight(100)
+							.when(
+								LootItemRandomChanceCondition.randomChance(0.25F)
 							)
 						)
 					);
@@ -322,21 +334,21 @@ public class BigGlobeItems {
 	@SuppressWarnings("UnstableApiUsage")
 	public static void initClient() {
 			ColorProviderRegistry.ITEM.register(
-				(ItemStack stack, int tintIndex) -> GrassColors.getColor(0.5D, 1.0D),
+				(ItemStack stack, int tintIndex) -> GrassColor.get(0.5D, 1.0D),
 				OVERGROWN_PODZOL,
 				SHORT_GRASS
 			);
-			ModelPredicateProviderRegistry.register(SLINGSHOT, BigGlobeMod.modID("loaded"), (ItemStack stack, ClientWorld world, LivingEntity entity, int seed) -> {
-				if (entity == null || entity.getActiveItem() != stack) return 0.0F;
-				return ((float)(stack.getMaxUseTime( entity ) - entity.getItemUseTimeLeft())) / 20.0F;
+			ItemProperties.register(SLINGSHOT, BigGlobeMod.modID("loaded"), (ItemStack stack, ClientLevel world, LivingEntity entity, int seed) -> {
+				if (entity == null || entity.getUseItem() != stack) return 0.0F;
+				return ((float)(stack.getUseDuration( entity ) - entity.getUseItemRemainingTicks())) / 20.0F;
 			});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.WARPED_BUTTON, CHARRED_LOG, CHARRED_WOOD, STRIPPED_CHARRED_LOG, STRIPPED_CHARRED_WOOD, CHARRED_PLANKS, CHARRED_STAIRS, CHARRED_SLAB, CHARRED_FENCE, CHARRED_FENCE_GATE, CHARRED_DOOR, CHARRED_TRAPDOOR, CHARRED_PRESSURE_PLATE, CHARRED_BUTTON);
 			entries.addAfter(Items.DARK_PRISMARINE_SLAB, SLATED_PRISMARINE, SLATED_PRISMARINE_STAIRS, SLATED_PRISMARINE_SLAB);
 			entries.addBefore(Items.COAL_BLOCK, SULFUR_BLOCK);
 			entries.addAfter(Items.NETHERITE_BLOCK, VOIDMETAL_BLOCK);
 		});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.GRASS_BLOCK, OVERGROWN_PODZOL);
 			entries.addBefore(Items.SAND, OVERGROWN_SAND);
 			entries.addAfter(Items.PRISMARINE, CRYSTALLINE_PRISMARINE, SLATED_PRISMARINE);
@@ -358,18 +370,18 @@ public class BigGlobeItems {
 			entries.addAfter(Items.END_STONE, OVERGROWN_END_STONE, CHORUS_NYLIUM);
 			entries.addAfter(Items.NETHER_WART, CHORUS_SPORE);
 			entries.addBefore(Items.CHORUS_PLANT, SHORT_CHORUS_SPORES, MEDIUM_CHORUS_SPORES, TALL_CHORUS_SPORES);
-			CLOUDS.values().stream().map(BlockItem::getDefaultStack).forEachOrdered(entries::add);
-			VOID_CLOUDS.values().stream().map(BlockItem::getDefaultStack).forEachOrdered(entries::add);
+			CLOUDS.values().stream().map(BlockItem::getDefaultInstance).forEachOrdered(entries::accept);
+			VOID_CLOUDS.values().stream().map(BlockItem::getDefaultInstance).forEachOrdered(entries::accept);
 		});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter( Items.CHAIN , ROPE_ANCHOR, SPELUNKING_ROPE);
 			entries.addAfter(Items.MAGMA_BLOCK, SOUL_MAGMA);
 			entries.addAfter(Items.WARPED_HANGING_SIGN, CHARRED_SIGN, CHARRED_HANGING_SIGN);
 		});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.REDSTONE_ORE, ANCIENT_AUTOMATA, AUTOMATA);
 		});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register((FabricItemGroupEntries entries) -> {
 			entries.addBefore(Items.BUCKET, PERCUSSIVE_HAMMER);
 			entries.addAfter(Items.LAVA_BUCKET, SOUL_LAVA_BUCKET);
 			entries.addAfter(Items.FISHING_ROD, ROPE_ANCHOR, SPELUNKING_ROPE, TORCH_ARROW);
@@ -377,12 +389,12 @@ public class BigGlobeItems {
 			if (PRIVATE_WAYPOINT != null) entries.addAfter(Items.ENDER_EYE, PRIVATE_WAYPOINT);
 			if (PUBLIC_WAYPOINT  != null) entries.addAfter(Items.ENDER_EYE, PUBLIC_WAYPOINT );
 		});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.SPECTRAL_ARROW, TORCH_ARROW);
 			entries.addAfter(Items.NETHERITE_BOOTS, VOIDMETAL_HELMET, VOIDMETAL_CHESTPLATE, VOIDMETAL_LEGGINGS, VOIDMETAL_BOOTS);
 			entries.addAfter(Items.CROSSBOW, SLINGSHOT);
 		});
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register((FabricItemGroupEntries entries) -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register((FabricItemGroupEntries entries) -> {
 			entries.addAfter(Items.CHARCOAL, SULFUR);
 			entries.addAfter(Items.GUNPOWDER, ASH);
 			entries.addAfter(Items.FLINT, ROCK);

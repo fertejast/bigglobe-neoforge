@@ -6,11 +6,8 @@ import java.lang.invoke.MethodType;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.function.Consumer;
-
+import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.bigglobe.columns.scripted.ScriptColumnEntryParser;
 import builderb0y.bigglobe.columns.scripted.ScriptedColumn;
 import builderb0y.bigglobe.columns.scripted.dependencies.DependencyView.MutableDependencyView;
@@ -43,7 +40,7 @@ public class ColumnEntryRegistry {
 	public final transient ClassHierarchy classHierarchy;
 	public final transient TraitManager traitManager;
 	public final transient ColumnCompileContext columnCompileContext;
-	public final transient Map<ColumnEntry, RegistryEntry<ColumnEntry>> columnEntryLookup;
+	public final transient Map<ColumnEntry, Holder<ColumnEntry>> columnEntryLookup;
 	public final transient ScriptClassLoader loader;
 	public final transient Class<? extends ScriptedColumn> columnClass;
 	public final transient MethodHandles.Lookup columnLookup;
@@ -110,7 +107,7 @@ public class ColumnEntryRegistry {
 		this.traitManager.compile();
 	}
 
-	public RegistryEntry<ColumnEntry> entryOf(ColumnEntry entry) {
+	public Holder<ColumnEntry> entryOf(ColumnEntry entry) {
 		return this.columnEntryLookup.get(entry);
 	}
 

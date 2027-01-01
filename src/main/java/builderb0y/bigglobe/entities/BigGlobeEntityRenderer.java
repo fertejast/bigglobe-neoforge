@@ -1,18 +1,18 @@
 package builderb0y.bigglobe.entities;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.Vec3d;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 public abstract class BigGlobeEntityRenderer<E extends Entity, S extends BigGlobeEntityRenderer.State> extends EntityRenderer<E > {
 
-	public BigGlobeEntityRenderer(EntityRendererFactory.Context context) {
+	public BigGlobeEntityRenderer(EntityRendererProvider.Context context) {
 		super(context);
 	}
 
@@ -20,21 +20,21 @@ public abstract class BigGlobeEntityRenderer<E extends Entity, S extends BigGlob
 
 	public abstract void updateState(E entity, S state, float partialTicks);
 
-	public abstract void doRender(S state, MatrixStack.Entry matrices, VertexConsumer vertexConsumerProvider, Vec3d cameraPosition, int light);
+	public abstract void doRender(S state, PoseStack.Pose matrices, VertexConsumer vertexConsumerProvider, Vec3 cameraPosition, int light);
 
-	public abstract RenderLayer getRenderLayer();
+	public abstract RenderType getRenderLayer();
 
 
 		public final S state = this.createState();
 
 		@Override
-		public void render(E entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+		public void render(E entity, float yaw, float tickDelta, PoseStack matrices, MultiBufferSource vertexConsumers, int light) {
 			this.state.x = entity.getX();
 			this.state.y = entity.getY();
 			this.state.z = entity.getZ();
 			this.updateState(entity, this.state, tickDelta);
 			super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
-			this.doRender(this.state, matrices.peek(), vertexConsumers.getBuffer(this.getRenderLayer()), MinecraftClient.getInstance().gameRenderer.getCamera().getPos(), light);
+			this.doRender(this.state, matrices.last(), vertexConsumers.getBuffer(this.getRenderLayer()), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), light);
 		}
 
 		public static class State {

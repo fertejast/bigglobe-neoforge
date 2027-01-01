@@ -5,10 +5,7 @@ import java.util.List;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Framebuffer;
-
+import net.minecraft.client.Minecraft;
 import builderb0y.autocodec.util.AutoCodecUtil;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.ClientState;
@@ -21,6 +18,7 @@ import builderb0y.bigglobe.rendering.lods.ScratchDepthBuffer.FakeScratchDepthBuf
 import builderb0y.bigglobe.rendering.lods.ScratchDepthBuffer.RealScratchDepthBuffer;
 import builderb0y.bigglobe.versions.HeightLimitViewVersions;
 import builderb0y.bigglobe.versions.RenderVersions;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 
 import static org.lwjgl.opengl.GL32C.*;
 
@@ -79,11 +77,11 @@ public abstract class AbstractLodRenderer implements LodRenderer {
 	}
 
 	public void setupOpaqueState(LodGlState state) {
-		Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
+		RenderTarget framebuffer = Minecraft.getInstance().getMainRenderTarget();
 		int framebufferID = RenderVersions.glID(framebuffer);
 		state.setFramebuffer(framebufferID);
-		this.depthBuffer.copyFrom(framebufferID, framebuffer.textureWidth, framebuffer.textureHeight);
-		state.setViewport(0, 0, framebuffer.textureWidth, framebuffer.textureHeight);
+		this.depthBuffer.copyFrom(framebufferID, framebuffer.width, framebuffer.height);
+		state.setViewport(0, 0, framebuffer.width, framebuffer.height);
 		state.setCullFace(true);
 		state.setCullFaceMode(GL_BACK);
 		state.setDepthRead(true);

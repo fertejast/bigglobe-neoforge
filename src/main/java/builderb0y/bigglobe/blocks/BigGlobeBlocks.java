@@ -15,30 +15,61 @@ import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.fabricmc.fabric.api.registry.TillableBlockRegistry;
 
 import net.minecraft.block.*;
-import net.minecraft.block.AbstractBlock.OffsetType;
-import net.minecraft.block.BlockSetType.ActivationRule;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.enums.NoteBlockInstrument;
-import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.client.color.world.BiomeColors;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.pathing.PathNodeType;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.item.HoeItem;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.intprovider.UniformIntProvider;
-import net.minecraft.world.BlockRenderView;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.biome.GrassColors;
-
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.block.AmethystBlock;
+import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.MagmaBlock;
+import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.BlockSetType.PressurePlateSensitivity;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathType;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.brewing.BigGlobeBrewing;
 import builderb0y.bigglobe.fluids.BigGlobeFluids;
@@ -51,69 +82,69 @@ public class BigGlobeBlocks {
 
 	static { BigGlobeMod.LOGGER.debug("Registering blocks..."); }
 
-	public static final BlockSetType CHARRED_BLOCK_SET_TYPE = new BlockSetTypeBuilder().pressurePlateActivationRule(ActivationRule.EVERYTHING).register(BigGlobeMod.modID("charred"));
+	public static final BlockSetType CHARRED_BLOCK_SET_TYPE = new BlockSetTypeBuilder().pressurePlateActivationRule(PressurePlateSensitivity.EVERYTHING).register(BigGlobeMod.modID("charred"));
 	public static final WoodType CHARRED_WOOD_TYPE = new WoodTypeBuilder().register(BigGlobeMod.modID("charred"), CHARRED_BLOCK_SET_TYPE);
 
 	public static final OvergrownSandBlock OVERGROWN_SAND = register(
 		"overgrown_sand",
 		new OvergrownSandBlock(
-			AbstractBlock
-			.Settings
-			.copy(Blocks.SAND)
-			.ticksRandomly()
+			BlockBehaviour
+			.Properties
+			.ofFullCopy(Blocks.SAND)
+			.randomTicks()
 		)
 	);
-	public static final SnowyBlock OVERGROWN_PODZOL = register(
+	public static final SnowyDirtBlock OVERGROWN_PODZOL = register(
 		"overgrown_podzol",
-		new SnowyBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DARK_GREEN)
+		new SnowyDirtBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.PLANT)
 			.strength(0.5F)
-			.sounds(BlockSoundGroup.GRAVEL)
+			.sound(SoundType.GRAVEL)
 		)
 	);
 	public static final FlowerBlock ROSE = register(
 		"rose",
 		new FlowerBlock(
-			StatusEffects.LUCK,
+			MobEffects.LUCK,
 			5,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.RED)
-			.noCollision()
-			.breakInstantly()
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_RED)
+			.noCollission()
+			.instabreak()
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final FlowerPotBlock POTTED_ROSE = register("potted_rose", newPottedPlant(ROSE));
 	public static final ShortGrassBlock SHORT_GRASS = register(
 		"short_grass",
 		new ShortGrassBlock(
-			AbstractBlock
-			.Settings
-			.copy(Blocks.SHORT_GRASS)
-			.offset(OffsetType.XZ)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.ofFullCopy(Blocks.SHORT_GRASS)
+			.offsetType(OffsetType.XZ)
+			.pushReaction(PushReaction.DESTROY)
 			.replaceable()
 		)
 	);
 	public static final MushroomSporesBlock MUSHROOM_SPORES = register(
 		"mushroom_spores",
 		new MushroomSporesBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PURPLE)
-			.noCollision()
-			.breakInstantly()
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_PURPLE)
+			.noCollission()
+			.instabreak()
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.pushReaction(PushReaction.DESTROY)
 			.replaceable()
 		)
 	);
@@ -130,89 +161,89 @@ public class BigGlobeBlocks {
 
 		public static final SurfaceMaterialDecorationBlock
 			STICK = new StickBlock(
-				AbstractBlock
-				.Settings
-				.create()
-				.mapColor(MapColor.BROWN)
-				.breakInstantly()
-				.noCollision()
-				.offset(OffsetType.XZ)
-				.sounds(BlockSoundGroup.WOOD)
-				.pistonBehavior(PistonBehavior.DESTROY)
+				BlockBehaviour
+				.Properties
+				.of()
+				.mapColor(MapColor.COLOR_BROWN)
+				.instabreak()
+				.noCollission()
+				.offsetType(OffsetType.XZ)
+				.sound(SoundType.WOOD)
+				.pushReaction(PushReaction.DESTROY)
 			),
 			FLINT = new FlintBlock(
-				AbstractBlock
-				.Settings
-				.create()
-				.mapColor(MapColor.IRON_GRAY)
-				.breakInstantly()
-				.noCollision()
-				.offset(OffsetType.XZ)
-				.sounds(BlockSoundGroup.STONE)
-				.pistonBehavior(PistonBehavior.DESTROY)
+				BlockBehaviour
+				.Properties
+				.of()
+				.mapColor(MapColor.METAL)
+				.instabreak()
+				.noCollission()
+				.offsetType(OffsetType.XZ)
+				.sound(SoundType.STONE)
+				.pushReaction(PushReaction.DESTROY)
 			);
 	}
 	public static final RockBlock ROCK = register(
 		"rock",
 		new RockBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.IRON_GRAY)
-			.breakInstantly()
-			.noCollision()
-			.offset(OffsetType.XZ)
-			.sounds(BlockSoundGroup.STONE)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.METAL)
+			.instabreak()
+			.noCollission()
+			.offsetType(OffsetType.XZ)
+			.sound(SoundType.STONE)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final SpelunkingRopeBlock SPELUNKING_ROPE = register(
 		"spelunking_rope",
 		new SpelunkingRopeBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.OAK_TAN)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.WOOD)
 			.strength(0.8f)
-			.sounds(BlockSoundGroup.WOOL)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.sound(SoundType.WOOL)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final RopeAnchorBlock ROPE_ANCHOR = register(
 		"rope_anchor",
 		new RopeAnchorBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.IRON_GRAY)
-			.requiresTool()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.METAL)
+			.requiresCorrectToolForDrops()
 			.strength(5.0F)
-			.sounds(BlockSoundGroup.DEEPSLATE_BRICKS)
-			.pistonBehavior(PistonBehavior.BLOCK)
+			.sound(SoundType.DEEPSLATE_BRICKS)
+			.pushReaction(PushReaction.BLOCK)
 		)
 	);
 	public static final Block CRYSTALLINE_PRISMARINE = register(
 		"crystalline_prismarine",
 		new Block(
-			AbstractBlock
-			.Settings
-			.copy(Blocks.PRISMARINE)
-			.luminance(state -> 4)
+			BlockBehaviour
+			.Properties
+			.ofFullCopy(Blocks.PRISMARINE)
+			.lightLevel(state -> 4)
 		)
 	);
 	public static final Block SLATED_PRISMARINE = register(
 		"slated_prismarine",
-		new Block(AbstractBlock.Settings.copy(Blocks.DARK_PRISMARINE))
+		new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_PRISMARINE))
 	);
 	public static final SlabBlock SLATED_PRISMARINE_SLAB = register(
 		"slated_prismarine_slab",
-		new SlabBlock(AbstractBlock.Settings.copy(SLATED_PRISMARINE))
+		new SlabBlock(BlockBehaviour.Properties.ofFullCopy(SLATED_PRISMARINE))
 	);
-	public static final StairsBlock SLATED_PRISMARINE_STAIRS = register(
+	public static final StairBlock SLATED_PRISMARINE_STAIRS = register(
 		"slated_prismarine_stairs",
-		new StairsBlock(
-			SLATED_PRISMARINE.getDefaultState(),
-			AbstractBlock.Settings.copy(SLATED_PRISMARINE)
+		new StairBlock(
+			SLATED_PRISMARINE.defaultBlockState(),
+			BlockBehaviour.Properties.ofFullCopy(SLATED_PRISMARINE)
 		)
 	);
 	public static final EnumMap<CloudColor, CloudBlock> CLOUDS = new EnumMap<>(CloudColor.class);
@@ -221,18 +252,18 @@ public class BigGlobeBlocks {
 			CLOUDS.put(color, register(
 				color.normalName,
 				new CloudBlock(
-					AbstractBlock
-					.Settings
-					.create()
-					.mapColor(MapColor.WHITE)
+					BlockBehaviour
+					.Properties
+					.of()
+					.mapColor(MapColor.SNOW)
 					.strength(0.2F)
-					.sounds(BlockSoundGroup.WOOL)
-					.luminance(
+					.sound(SoundType.WOOL)
+					.lightLevel(
 						color == CloudColor.BLANK
 						? (BlockState state) -> 0
 						: (BlockState state) -> 5
 					)
-					.allowsSpawning(Blocks::never),
+					.isValidSpawn(Blocks::never),
 					color,
 					false
 				)
@@ -242,8 +273,8 @@ public class BigGlobeBlocks {
 	public static final RiverWaterBlock RIVER_WATER = register(
 		"river_water",
 		new RiverWaterBlock(
-			Fluids.WATER.getRegistryEntry(),
-			AbstractBlock.Settings.copy(Blocks.WATER)
+			Fluids.WATER.builtInRegistryHolder(),
+			BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
 		)
 	);
 	public static final MoltenRockBlock[] MOLTEN_ROCKS = new MoltenRockBlock[8];
@@ -254,14 +285,14 @@ public class BigGlobeBlocks {
 			MOLTEN_ROCKS[heat - 1] = register(
 				"molten_rock_" + ((char)(heat + '0')),
 				new MoltenRockBlock(
-					AbstractBlock
-					.Settings
-					.create()
-					.mapColor(heat > 4 ? MapColor.ORANGE : MapColor.STONE_GRAY)
-					.requiresTool()
-					.luminance((BlockState state) -> lightLevel)
+					BlockBehaviour
+					.Properties
+					.of()
+					.mapColor(heat > 4 ? MapColor.COLOR_ORANGE : MapColor.STONE)
+					.requiresCorrectToolForDrops()
+					.lightLevel((BlockState state) -> lightLevel)
 					.strength(1.5F - heat / 10.0F, 6.0F - heat * (4.0F / 10.0F))
-					.allowsSpawning((BlockState state, BlockView world, BlockPos pos, EntityType<?> entityType) -> entityType.isFireImmune()),
+					.isValidSpawn((BlockState state, BlockGetter world, BlockPos pos, EntityType<?> entityType) -> entityType.fireImmune()),
 					heat
 				)
 			);
@@ -270,11 +301,11 @@ public class BigGlobeBlocks {
 	public static final AutomataBlock ANCIENT_AUTOMATA = register(
 		"ancient_automata",
 		new AutomataBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.requiresTool()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.requiresCorrectToolForDrops()
 			.strength(1.5F, 6.0F),
 			true
 		)
@@ -282,63 +313,63 @@ public class BigGlobeBlocks {
 	public static final AutomataBlock AUTOMATA = register(
 		"automata",
 		new AutomataBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.requiresTool()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.requiresCorrectToolForDrops()
 			.strength(1.5F, 6.0F),
 			false
 		)
 	);
-	public static final FlowerbedBlock RED_WILDFLOWERS = register(
+	public static final PinkPetalsBlock RED_WILDFLOWERS = register(
 		"red_wildflowers",
-		new FlowerbedBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DARK_GREEN)
-			.noCollision()
-			.sounds(BlockSoundGroup.PINK_PETALS)
-			.pistonBehavior(PistonBehavior.DESTROY)
+		new PinkPetalsBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.PLANT)
+			.noCollission()
+			.sound(SoundType.PINK_PETALS)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
-	public static final FlowerbedBlock BLUEBONNETS = register(
+	public static final PinkPetalsBlock BLUEBONNETS = register(
 		"bluebonnets",
-		new FlowerbedBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DARK_GREEN)
-			.noCollision()
-			.sounds(BlockSoundGroup.PINK_PETALS)
-			.pistonBehavior(PistonBehavior.DESTROY)
+		new PinkPetalsBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.PLANT)
+			.noCollission()
+			.sound(SoundType.PINK_PETALS)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
-	public static final FlowerbedBlock VIOLETS = register(
+	public static final PinkPetalsBlock VIOLETS = register(
 		"violets",
-		new FlowerbedBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DARK_GREEN)
-			.noCollision()
-			.sounds(BlockSoundGroup.PINK_PETALS)
-			.pistonBehavior(PistonBehavior.DESTROY)
+		new PinkPetalsBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.PLANT)
+			.noCollission()
+			.sound(SoundType.PINK_PETALS)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final DelayedGenerationBlock DELAYED_GENERATION = register(
 		"delayed_generation",
 		new DelayedGenerationBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.CLEAR)
-			.breakInstantly()
-			.noCollision()
-			.nonOpaque()
-			.dropsNothing()
-			.pistonBehavior(PistonBehavior.BLOCK)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.NONE)
+			.instabreak()
+			.noCollission()
+			.noOcclusion()
+			.noLootTable()
+			.pushReaction(PushReaction.BLOCK)
 		)
 	);
 
@@ -347,87 +378,87 @@ public class BigGlobeBlocks {
 	public static final AshenNetherrackBlock ASHEN_NETHERRACK = register(
 		"ashen_netherrack",
 		new AshenNetherrackBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.requiresTool()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.requiresCorrectToolForDrops()
 			.strength(0.4F)
-			.sounds(BlockSoundGroup.NETHERRACK)
+			.sound(SoundType.NETHERRACK)
 		)
 	);
 	public static final Block SULFUR_ORE = register(
 		"sulfur_ore",
-		new ExperienceDroppingBlock(
-			UniformIntProvider.create(0, 2),
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DARK_RED)
+		new DropExperienceBlock(
+			UniformInt.of(0, 2),
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.NETHER)
 			.strength(3.0F)
-			.requiresTool()
-			.sounds(BlockSoundGroup.NETHER_ORE)
+			.requiresCorrectToolForDrops()
+			.sound(SoundType.NETHER_ORE)
 		)
 	);
 	public static final Block SULFUR_BLOCK = register(
 		"sulfur_block",
 		new Block(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.YELLOW)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_YELLOW)
 			.strength(5.0F, 6.0F)
-			.requiresTool()
+			.requiresCorrectToolForDrops()
 		)
 	);
 	public static final NetherGrassBlock WART_WEED = register(
 		"wart_weed",
 		new NetherGrassBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.RED)
-			.nonOpaque()
-			.noCollision()
-			.breakInstantly()
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_RED)
+			.noOcclusion()
+			.noCollission()
+			.instabreak()
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.pushReaction(PushReaction.DESTROY)
 			.replaceable()
 		)
 	);
 	public static final NetherGrassBlock CHARRED_GRASS = register(
 		"charred_grass",
 		new NetherGrassBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.nonOpaque()
-			.noCollision()
-			.breakInstantly()
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.noOcclusion()
+			.noCollission()
+			.instabreak()
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.pushReaction(PushReaction.DESTROY)
 			.replaceable()
 		)
 	);
 	public static final BlazingBlossomBlock BLAZING_BLOSSOM = register(
 		"blazing_blossom",
 		new BlazingBlossomBlock(
-			StatusEffects.FIRE_RESISTANCE,
+			MobEffects.FIRE_RESISTANCE,
 			8,
 			BlazingBlossomBlock.particleEntry(ParticleTypes.FLAME),
-			AbstractBlock
-			.Settings
-			.create()
+			BlockBehaviour
+			.Properties
+			.of()
 			.mapColor(MapColor.TERRACOTTA_ORANGE)
-			.breakInstantly()
-			.nonOpaque()
-			.noCollision()
-			.sounds(BlockSoundGroup.GRASS)
-			.luminance((BlockState state) -> 7)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.instabreak()
+			.noOcclusion()
+			.noCollission()
+			.sound(SoundType.GRASS)
+			.lightLevel((BlockState state) -> 7)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final BlazingBlossomBlock SOUL_SILVERPETAL = register(
@@ -436,33 +467,33 @@ public class BigGlobeBlocks {
 			BigGlobeBrewing.SOUL_SIPHON,
 			8,
 			BlazingBlossomBlock.particleEntry(ParticleTypes.SOUL_FIRE_FLAME),
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DIAMOND_BLUE)
-			.breakInstantly()
-			.nonOpaque()
-			.noCollision()
-			.sounds(BlockSoundGroup.GRASS)
-			.luminance((BlockState state) -> 5)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.DIAMOND)
+			.instabreak()
+			.noOcclusion()
+			.noCollission()
+			.sound(SoundType.GRASS)
+			.lightLevel((BlockState state) -> 5)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final NetherFlowerBlock GLOWING_GOLDENROD = register(
 		"glowing_goldenrod",
 		new NetherFlowerBlock(
-			StatusEffects.GLOWING,
+			MobEffects.GLOWING,
 			8,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PALE_YELLOW)
-			.breakInstantly()
-			.nonOpaque()
-			.noCollision()
-			.sounds(BlockSoundGroup.GRASS)
-			.luminance((BlockState state) -> 11)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.SAND)
+			.instabreak()
+			.noOcclusion()
+			.noCollission()
+			.sound(SoundType.GRASS)
+			.lightLevel((BlockState state) -> 11)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final FlowerPotBlock POTTED_BLAZING_BLOSSOM = register("potted_blazing_blossom", newPottedPlant(BLAZING_BLOSSOM));
@@ -470,184 +501,184 @@ public class BigGlobeBlocks {
 	public static final SoulLavaBlock SOUL_LAVA = register(
 		"soul_lava",
 		new SoulLavaBlock(
-			BigGlobeFluids.SOUL_LAVA.getRegistryEntry(),
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.DIAMOND_BLUE)
-			.noCollision()
-			.ticksRandomly()
+			BigGlobeFluids.SOUL_LAVA.builtInRegistryHolder(),
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.DIAMOND)
+			.noCollission()
+			.randomTicks()
 			.strength(100.0F)
-			.luminance(state -> 15)
-			.dropsNothing()
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.lightLevel(state -> 15)
+			.noLootTable()
+			.pushReaction(PushReaction.DESTROY)
 			.replaceable()
 		)
 	);
 	public static final MagmaBlock SOUl_MAGMA = register(
 		"soul_magma",
 		new MagmaBlock(
-			AbstractBlock.Settings.copy(Blocks.MAGMA_BLOCK)
-			.mapColor(MapColor.LAPIS_BLUE)
-			.allowsSpawning((state, world, pos, type) -> type.isFireImmune()) //not copied by copy().
+			BlockBehaviour.Properties.ofFullCopy(Blocks.MAGMA_BLOCK)
+			.mapColor(MapColor.LAPIS)
+			.isValidSpawn((state, world, pos, type) -> type.fireImmune()) //not copied by copy().
 		)
 	);
 	public static final SoulCauldronBlock SOUL_CAULDRON = register(
 		"soul_cauldron",
 		new SoulCauldronBlock(
-			AbstractBlock.Settings.copy(Blocks.LAVA_CAULDRON)
+			BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA_CAULDRON)
 		)
 	);
 	public static final Block CHARRED_PLANKS = register(
 		"charred_planks",
 		new Block(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(2.0F, 3.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
 	public static final SaplingBlock CHARRED_SAPLING = register(
 		"charred_sapling",
 		new CharredSaplingBlock(
-			new SaplingGenerator(
+			new TreeGrower(
 				"bigglobe:charred",
 				Optional.empty(),
-				Optional.of(RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, BigGlobeMod.modID("charred_tree_vanilla"))),
+				Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, BigGlobeMod.modID("charred_tree_vanilla"))),
 				Optional.empty()
 			),
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.noCollision()
-			.nonOpaque()
-			.ticksRandomly()
-			.breakInstantly()
-			.sounds(BlockSoundGroup.GRASS)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.noCollission()
+			.noOcclusion()
+			.randomTicks()
+			.instabreak()
+			.sound(SoundType.GRASS)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final Block CHARRED_LOG = register(
 		"charred_log",
-		new PillarBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+		new RotatedPillarBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(2.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
 	public static final Block STRIPPED_CHARRED_LOG = register(
 		"stripped_charred_log",
-		new PillarBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+		new RotatedPillarBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(2.0F)
-			.sounds(BlockSoundGroup.WOOD))
+			.sound(SoundType.WOOD))
 	);
 	public static final Block CHARRED_WOOD = register(
 		"charred_wood",
-		new PillarBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+		new RotatedPillarBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(2.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
 	public static final Block STRIPPED_CHARRED_WOOD = register(
 		"stripped_charred_wood",
-		new PillarBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+		new RotatedPillarBlock(
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(2.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
 	//copy-paste of Blocks.createLeavesBlock(), but with MapColor.BLACK added.
 	public static final LeavesBlock CHARRED_LEAVES = register(
 		"charred_leaves",
 		new LeavesBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(0.2F)
-			.ticksRandomly()
-			.sounds(BlockSoundGroup.GRASS)
-			.nonOpaque()
-			.allowsSpawning((state, world, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT)
-			.suffocates((state, world, pos) -> false)
-			.blockVision((state, world, pos) -> false)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.randomTicks()
+			.sound(SoundType.GRASS)
+			.noOcclusion()
+			.isValidSpawn((state, world, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT)
+			.isSuffocating((state, world, pos) -> false)
+			.isViewBlocking((state, world, pos) -> false)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
-	public static final SignBlock CHARRED_SIGN = register(
+	public static final StandingSignBlock CHARRED_SIGN = register(
 		"charred_sign",
-		new SignBlock(
+		new StandingSignBlock(
 			CHARRED_WOOD_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.noCollision()
-			.nonOpaque()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.noCollission()
+			.noOcclusion()
 			.strength(1.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
 	public static final WallSignBlock CHARRED_WALL_SIGN = register(
 		"charred_wall_sign",
 		new WallSignBlock(
 			CHARRED_WOOD_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.noCollision()
-			.nonOpaque()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.noCollission()
+			.noOcclusion()
 			.strength(1.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 			.dropsLike(CHARRED_SIGN)
 		)
 	);
-	public static final HangingSignBlock CHARRED_HANGING_SIGN = register(
+	public static final CeilingHangingSignBlock CHARRED_HANGING_SIGN = register(
 		"charred_hanging_sign",
-		new HangingSignBlock(
+		new CeilingHangingSignBlock(
 			CHARRED_WOOD_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.solid()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.forceSolidOn()
 			.instrument(NoteBlockInstrument.BASS)
-			.noCollision()
+			.noCollission()
 			.strength(1.0F)
-			.burnable()
+			.ignitedByLava()
 		)
 	);
 	public static final WallHangingSignBlock CHARRED_WALL_HANGING_SIGN = register(
 		"charred_wall_hanging_sign",
 		new WallHangingSignBlock(
 			CHARRED_WOOD_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.solid()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.forceSolidOn()
 			.instrument(NoteBlockInstrument.BASS)
-			.noCollision()
+			.noCollission()
 			.strength(1.0F)
-			.burnable()
+			.ignitedByLava()
 			.dropsLike(CHARRED_HANGING_SIGN)
 		)
 	);
@@ -655,34 +686,34 @@ public class BigGlobeBlocks {
 		"charred_pressure_plate",
 		new CharredPressurePlateBlock(
 			CHARRED_BLOCK_SET_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.noCollision()
-			.nonOpaque()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.noCollission()
+			.noOcclusion()
 			.strength(0.5F)
-			.sounds(BlockSoundGroup.WOOD)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.sound(SoundType.WOOD)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
-	public static final TrapdoorBlock CHARRED_TRAPDOOR = register(
+	public static final TrapDoorBlock CHARRED_TRAPDOOR = register(
 		"charred_trapdoor",
-		new TrapdoorBlock(
+		new TrapDoorBlock(
 			CHARRED_BLOCK_SET_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(3.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
-	public static final StairsBlock CHARRED_STAIRS = register(
+	public static final StairBlock CHARRED_STAIRS = register(
 		"charred_stairs",
-		new StairsBlock(
-			CHARRED_PLANKS.getDefaultState(),
-			AbstractBlock.Settings.copy(CHARRED_PLANKS)
+		new StairBlock(
+			CHARRED_PLANKS.defaultBlockState(),
+			BlockBehaviour.Properties.ofFullCopy(CHARRED_PLANKS)
 		)
 	);
 	public static final FlowerPotBlock POTTED_CHARRED_SAPLING = register(
@@ -694,138 +725,138 @@ public class BigGlobeBlocks {
 		new ButtonBlock(
 			CHARRED_BLOCK_SET_TYPE,
 			10,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
-			.noCollision()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
+			.noCollission()
 			.strength(0.5F)
-			.sounds(BlockSoundGroup.WOOD)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.sound(SoundType.WOOD)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final SlabBlock CHARRED_SLAB = register(
 		"charred_slab",
 		new SlabBlock(
-			AbstractBlock.Settings.copy(CHARRED_PLANKS)
+			BlockBehaviour.Properties.ofFullCopy(CHARRED_PLANKS)
 		)
 	);
 	public static final Block CHARRED_FENCE = register(
 		"charred_fence",
 		new FenceBlock(
-			AbstractBlock.Settings.copy(CHARRED_PLANKS)
+			BlockBehaviour.Properties.ofFullCopy(CHARRED_PLANKS)
 		)
 	);
 	public static final FenceGateBlock CHARRED_FENCE_GATE = register(
 		"charred_fence_gate",
 		new FenceGateBlock(
 			CHARRED_WOOD_TYPE,
-			AbstractBlock.Settings.copy(CHARRED_PLANKS)
+			BlockBehaviour.Properties.ofFullCopy(CHARRED_PLANKS)
 		)
 	);
 	public static final Block CHARRED_DOOR = register(
 		"charred_door",
 		new DoorBlock(
 			CHARRED_BLOCK_SET_TYPE,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(3.0F)
-			.sounds(BlockSoundGroup.WOOD)
+			.sound(SoundType.WOOD)
 		)
 	);
 	public static final HiddenLavaBlock HIDDEN_LAVA = register(
 		"hidden_lava",
 		new HiddenLavaBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BRIGHT_RED)
-			.dropsNothing()
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.FIRE)
+			.noLootTable()
+			.pushReaction(PushReaction.DESTROY)
 			.replaceable()
 		)
 	);
 	public static final Block ROUGH_QUARTZ = register(
 		"rough_quartz",
 		new AmethystBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.OFF_WHITE)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.QUARTZ)
 			.strength(1.5F)
-			.sounds(BlockSoundGroup.AMETHYST_BLOCK)
-			.requiresTool()
+			.sound(SoundType.AMETHYST)
+			.requiresCorrectToolForDrops()
 		)
 	);
 	public static final Block BUDDING_QUARTZ = register(
 		"budding_quartz",
 		new BuddingQuartzBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.OFF_WHITE)
-			.ticksRandomly()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.QUARTZ)
+			.randomTicks()
 			.strength(1.5F)
-			.sounds(BlockSoundGroup.AMETHYST_BLOCK)
-			.requiresTool()
+			.sound(SoundType.AMETHYST)
+			.requiresCorrectToolForDrops()
 		)
 	);
 	public static final Block QUARTZ_CLUSTER = register(
 		"quartz_cluster",
 		new AmethystClusterBlock(7, 3,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.OFF_WHITE)
-			.nonOpaque()
-			.ticksRandomly()
-			.sounds(BlockSoundGroup.AMETHYST_CLUSTER)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.QUARTZ)
+			.noOcclusion()
+			.randomTicks()
+			.sound(SoundType.AMETHYST_CLUSTER)
 			.strength(1.5F)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final Block LARGE_QUARTZ_BUD = register(
 		"large_quartz_bud",
 		new AmethystClusterBlock(5, 3,
-			AbstractBlock
-			.Settings
-			.copy(QUARTZ_CLUSTER)
-			.sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.ofFullCopy(QUARTZ_CLUSTER)
+			.sound(SoundType.MEDIUM_AMETHYST_BUD)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final Block MEDIUM_QUARTZ_BUD = register(
 		"medium_quartz_bud",
 		new AmethystClusterBlock(4, 3,
-			AbstractBlock
-			.Settings
-			.copy(QUARTZ_CLUSTER)
-			.sounds(BlockSoundGroup.LARGE_AMETHYST_BUD)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.ofFullCopy(QUARTZ_CLUSTER)
+			.sound(SoundType.LARGE_AMETHYST_BUD)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final Block SMALL_QUARTZ_BUD = register(
 		"small_quartz_bud",
 		new AmethystClusterBlock(3, 4,
-			AbstractBlock
-			.Settings
-			.copy(QUARTZ_CLUSTER)
-			.sounds(BlockSoundGroup.SMALL_AMETHYST_BUD)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.ofFullCopy(QUARTZ_CLUSTER)
+			.sound(SoundType.SMALL_AMETHYST_BUD)
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final Block PALE_NETHERRACK = register(
 		"pale_netherrack",
 		new Block(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.LIGHT_GRAY)
-			.requiresTool()
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_LIGHT_GRAY)
+			.requiresCorrectToolForDrops()
 			.strength(0.4F)
-			.sounds(BlockSoundGroup.NETHERRACK)
+			.sound(SoundType.NETHERRACK)
 		)
 	);
 
@@ -834,74 +865,74 @@ public class BigGlobeBlocks {
 	public static final Block CHORUS_NYLIUM = register(
 		"chorus_nylium",
 		new ChorusNyliumBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PURPLE)
-			.sounds(BlockSoundGroup.STONE)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_PURPLE)
+			.sound(SoundType.STONE)
 			.strength(3.0F, 9.0F)
-			.requiresTool()
+			.requiresCorrectToolForDrops()
 		)
 	);
 	public static final Block OVERGROWN_END_STONE = register(
 		"overgrown_end_stone",
 		new OvergrownEndStoneBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PALE_PURPLE)
-			.sounds(BlockSoundGroup.STONE)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.ICE)
+			.sound(SoundType.STONE)
 			.strength(3.0F, 9.0F)
-			.requiresTool()
+			.requiresCorrectToolForDrops()
 		)
 	);
-	public static final TallPlantBlock TALL_CHORUS_SPORES = register(
+	public static final DoublePlantBlock TALL_CHORUS_SPORES = register(
 		"tall_chorus_spores",
 		new TallChorusSporeBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PURPLE)
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.noCollision()
-			.nonOpaque()
-			.breakInstantly()
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_PURPLE)
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.noCollission()
+			.noOcclusion()
+			.instabreak()
+			.pushReaction(PushReaction.DESTROY)
 		)
 	);
 	public static final ChorusSporeBlock MEDIUM_CHORUS_SPORES = register(
 		"medium_chorus_spores",
 		new MediumChorusSporeBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PURPLE)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_PURPLE)
 			.replaceable()
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.noCollision()
-			.nonOpaque()
-			.breakInstantly()
-			.pistonBehavior(PistonBehavior.DESTROY),
-			TALL_CHORUS_SPORES.getRegistryEntry()
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.noCollission()
+			.noOcclusion()
+			.instabreak()
+			.pushReaction(PushReaction.DESTROY),
+			TALL_CHORUS_SPORES.builtInRegistryHolder()
 		)
 	);
 	public static final ChorusSporeBlock SHORT_CHORUS_SPORES = register(
 		"short_chorus_spores",
 		new ShortChorusSporeBlock(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.PURPLE)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_PURPLE)
 			.replaceable()
-			.sounds(BlockSoundGroup.GRASS)
-			.offset(OffsetType.XZ)
-			.noCollision()
-			.nonOpaque()
-			.breakInstantly()
-			.pistonBehavior(PistonBehavior.DESTROY),
-			MEDIUM_CHORUS_SPORES.getRegistryEntry()
+			.sound(SoundType.GRASS)
+			.offsetType(OffsetType.XZ)
+			.noCollission()
+			.noOcclusion()
+			.instabreak()
+			.pushReaction(PushReaction.DESTROY),
+			MEDIUM_CHORUS_SPORES.builtInRegistryHolder()
 		)
 	);
 	public static final EnumMap<CloudColor, CloudBlock> VOID_CLOUDS = new EnumMap<>(CloudColor.class);
@@ -910,18 +941,18 @@ public class BigGlobeBlocks {
 			VOID_CLOUDS.put(color, register(
 				color.voidName,
 				new CloudBlock(
-					AbstractBlock
-					.Settings
-					.create()
-					.mapColor(MapColor.BLACK)
+					BlockBehaviour
+					.Properties
+					.of()
+					.mapColor(MapColor.COLOR_BLACK)
 					.strength(0.2F)
-					.sounds(BlockSoundGroup.WOOL)
-					.luminance(
+					.sound(SoundType.WOOL)
+					.lightLevel(
 						color == CloudColor.BLANK
 						? (BlockState state) -> 0
 						: (BlockState state) -> 5
 					)
-					.allowsSpawning(Blocks::never),
+					.isValidSpawn(Blocks::never),
 					color,
 					true
 				)
@@ -931,13 +962,13 @@ public class BigGlobeBlocks {
 	public static final Block VOIDMETAL_BLOCK = register(
 		"voidmetal_block",
 		new Block(
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(MapColor.BLACK)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(MapColor.COLOR_BLACK)
 			.strength(5.0F, 6.0F)
-			.requiresTool()
-			.sounds(BlockSoundGroup.METAL)
+			.requiresCorrectToolForDrops()
+			.sound(SoundType.METAL)
 		)
 	);
 
@@ -946,35 +977,35 @@ public class BigGlobeBlocks {
 	static { BigGlobeMod.LOGGER.debug("Done registering blocks."); }
 
 	public static FlowerPotBlock newPottedPlant(Block plant) {
-		int lightLevel = plant.getDefaultState().getLuminance();
+		int lightLevel = plant.defaultBlockState().getLightEmission();
 		return new FlowerPotBlock(
 			plant,
-			AbstractBlock
-			.Settings
-			.create()
-			.mapColor(plant.getDefaultMapColor())
-			.breakInstantly()
-			.nonOpaque()
-			.luminance((BlockState state) -> lightLevel)
-			.pistonBehavior(PistonBehavior.DESTROY)
+			BlockBehaviour
+			.Properties
+			.of()
+			.mapColor(plant.defaultMapColor())
+			.instabreak()
+			.noOcclusion()
+			.lightLevel((BlockState state) -> lightLevel)
+			.pushReaction(PushReaction.DESTROY)
 		);
 	}
 
 	public static <B extends Block> B register(String name, B block) {
-		return Registry.register(Registries.BLOCK, BigGlobeMod.modID(name), block);
+		return Registry.register(BuiltInRegistries.BLOCK, BigGlobeMod.modID(name), block);
 	}
 
 	public static void init() {
 		register("stick", VanillaBlocks.STICK);
 		register("flint", VanillaBlocks.FLINT);
-		FlattenableBlockRegistry.register(OVERGROWN_PODZOL, Blocks.DIRT_PATH.getDefaultState());
-		TillableBlockRegistry.register(OVERGROWN_PODZOL, HoeItem::canTillFarmland, Blocks.FARMLAND.getDefaultState());
+		FlattenableBlockRegistry.register(OVERGROWN_PODZOL, Blocks.DIRT_PATH.defaultBlockState());
+		TillableBlockRegistry.register(OVERGROWN_PODZOL, HoeItem::onlyIfAirAbove, Blocks.FARMLAND.defaultBlockState());
 		StrippableBlockRegistry.register(CHARRED_LOG, STRIPPED_CHARRED_LOG);
 		StrippableBlockRegistry.register(CHARRED_WOOD, STRIPPED_CHARRED_WOOD);
-		LandPathNodeTypesRegistry.register(BLAZING_BLOSSOM, PathNodeType.DAMAGE_FIRE, PathNodeType.DANGER_FIRE);
-		LandPathNodeTypesRegistry.register(SOUl_MAGMA, PathNodeType.DAMAGE_FIRE, PathNodeType.DANGER_FIRE);
+		LandPathNodeTypesRegistry.register(BLAZING_BLOSSOM, PathType.DAMAGE_FIRE, PathType.DANGER_FIRE);
+		LandPathNodeTypesRegistry.register(SOUl_MAGMA, PathType.DAMAGE_FIRE, PathType.DANGER_FIRE);
 		for (MoltenRockBlock block : MOLTEN_ROCKS) {
-			LandPathNodeTypesRegistry.register(block, PathNodeType.DAMAGE_FIRE, PathNodeType.DANGER_FIRE);
+			LandPathNodeTypesRegistry.register(block, PathType.DAMAGE_FIRE, PathType.DANGER_FIRE);
 		}
 		((MutableBlockEntityType)(BlockEntityType.SIGN)).bigglobe_addValidBlock(CHARRED_SIGN);
 		((MutableBlockEntityType)(BlockEntityType.SIGN)).bigglobe_addValidBlock(CHARRED_WALL_SIGN);
@@ -985,11 +1016,11 @@ public class BigGlobeBlocks {
 	@Environment(EnvType.CLIENT)
 	public static void initClient() {
 		BlockRenderLayerMap.INSTANCE.putBlocks(
-			RenderLayer.getCutoutMipped(),
+			RenderType.cutoutMipped(),
 			OVERGROWN_PODZOL
 		);
 		BlockRenderLayerMap.INSTANCE.putBlocks(
-			RenderLayer.getCutout(),
+			RenderType.cutout(),
 			ROSE,
 			POTTED_ROSE,
 			SHORT_GRASS,
@@ -1017,24 +1048,24 @@ public class BigGlobeBlocks {
 		);
 
 		ColorProviderRegistry.BLOCK.register(
-			(BlockState state, BlockRenderView world, BlockPos pos, int tintIndex) -> (
+			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> (
 				world != null && pos != null
-				? BiomeColors.getGrassColor(world, pos)
-				: GrassColors.getDefaultColor()
+				? BiomeColors.getAverageGrassColor(world, pos)
+				: GrassColor.getDefaultColor()
 			),
 			OVERGROWN_PODZOL,
 			SHORT_GRASS
 		);
 		ColorProviderRegistry.BLOCK.register(
-			(BlockState state, BlockRenderView world, BlockPos pos, int tintIndex) -> {
-				return world != null && pos != null ? BiomeColors.getWaterColor(world, pos) : -1;
+			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> {
+				return world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1;
 			},
 			RIVER_WATER
 		);
 		ColorProviderRegistry.BLOCK.register(
-			(BlockState state, BlockRenderView world, BlockPos pos, int tintIndex) -> {
+			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> {
 				if (tintIndex != 0) {
-					return world != null && pos != null ? BiomeColors.getGrassColor(world, pos) : GrassColors.getDefaultColor();
+					return world != null && pos != null ? BiomeColors.getAverageGrassColor(world, pos) : GrassColor.getDefaultColor();
 				} else {
 					return -1;
 				}

@@ -1,5 +1,13 @@
 package builderb0y.bigglobe.mixins;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NumericTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.BaseSpawner;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -8,43 +16,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.nbt.AbstractNbtNumber;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
-	import net.minecraft.block.spawner.MobSpawnerLogic;
-
-@Mixin(MobSpawnerLogic.class)
+@Mixin(BaseSpawner.class)
 public abstract class MobSpawnerLogic_SpawnLightning {
 
 	@Unique
 	public boolean bigglobe_spawnLightning;
 
 
-		@Inject(method = "readNbt", at = @At("HEAD"))
-		private void bigglobe_readLightning(World world, BlockPos pos, NbtCompound nbt, CallbackInfo callback) {
-			if (nbt.get("bigglobe_SpawnLightning") instanceof AbstractNbtNumber number) {
-				this.bigglobe_spawnLightning = number.byteValue() != 0;
+		@Inject(method = "load", at = @At("HEAD"))
+		private void bigglobe_readLightning(Level world, BlockPos pos, CompoundTag nbt, CallbackInfo callback) {
+			if (nbt.get("bigglobe_SpawnLightning") instanceof NumericTag number) {
+				this.bigglobe_spawnLightning = number.getAsByte() != 0;
 			}
 		}
 
-		@Inject(method = "writeNbt", at = @At("HEAD"))
-		private void bigglobe_writeLightning(NbtCompound nbt, CallbackInfoReturnable<NbtCompound> callback) {
+		@Inject(method = "save", at = @At("HEAD"))
+		private void bigglobe_writeLightning(CompoundTag nbt, CallbackInfoReturnable<CompoundTag> callback) {
 			nbt.putBoolean("bigglobe_SpawnLightning", this.bigglobe_spawnLightning);
 		}
 
 
 	@Inject(method = "serverTick", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILSOFT)
-	private void bigglobe_spawnLightning(ServerWorld world, BlockPos pos, CallbackInfo callback, boolean spawned) {
+	private void bigglobe_spawnLightning(ServerLevel world, BlockPos pos, CallbackInfo callback, boolean spawned) {
 		if (spawned && this.bigglobe_spawnLightning) {
-			LightningEntity lightning = new LightningEntity(EntityType.LIGHTNING_BOLT, world);
-			lightning.setPosition(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
-			lightning.setCosmetic(true);
-			world.spawnEntity(lightning);
+			LightningBolt lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, world);
+			lightning.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+			lightning.setVisualOnly(true);
+			world.addFreshEntity(lightning);
 		}
 	}
 }

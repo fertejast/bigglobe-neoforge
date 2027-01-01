@@ -1,11 +1,9 @@
 package builderb0y.bigglobe.util;
 
 import java.util.random.RandomGenerator;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import builderb0y.bigglobe.math.BigGlobeMath;
 
 /**
@@ -53,7 +51,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.rotate(BlockRotation.CLOCKWISE_90);
+			return state.rotate(Rotation.CLOCKWISE_90);
 		}
 
 		@Override
@@ -78,7 +76,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.rotate(BlockRotation.CLOCKWISE_180);
+			return state.rotate(Rotation.CLOCKWISE_180);
 		}
 
 		@Override
@@ -103,7 +101,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.rotate(BlockRotation.COUNTERCLOCKWISE_90);
+			return state.rotate(Rotation.COUNTERCLOCKWISE_90);
 		}
 
 		@Override
@@ -128,7 +126,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.mirror(BlockMirror.FRONT_BACK);
+			return state.mirror(Mirror.FRONT_BACK);
 		}
 
 		@Override
@@ -153,7 +151,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.rotate(BlockRotation.CLOCKWISE_90).mirror(BlockMirror.FRONT_BACK);
+			return state.rotate(Rotation.CLOCKWISE_90).mirror(Mirror.FRONT_BACK);
 		}
 
 		@Override
@@ -178,7 +176,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.mirror(BlockMirror.LEFT_RIGHT);
+			return state.mirror(Mirror.LEFT_RIGHT);
 		}
 
 		@Override
@@ -203,7 +201,7 @@ public enum Symmetry {
 
 		@Override
 		public BlockState apply(BlockState state) {
-			return state.rotate(BlockRotation.CLOCKWISE_90).mirror(BlockMirror.LEFT_RIGHT);
+			return state.rotate(Rotation.CLOCKWISE_90).mirror(Mirror.LEFT_RIGHT);
 		}
 
 		@Override
@@ -225,7 +223,7 @@ public enum Symmetry {
 
 	public static final Symmetry[] VALUES = values();
 
-	public static Symmetry of(BlockRotation rotation) {
+	public static Symmetry of(Rotation rotation) {
 		return switch (rotation) {
 			case NONE                -> IDENTITY;
 			case CLOCKWISE_90        -> ROTATE_90;
@@ -234,7 +232,7 @@ public enum Symmetry {
 		};
 	}
 
-	public static Symmetry of(BlockMirror mirror) {
+	public static Symmetry of(Mirror mirror) {
 		return switch (mirror) {
 			case NONE       -> IDENTITY;
 			case LEFT_RIGHT -> FLIP_90;

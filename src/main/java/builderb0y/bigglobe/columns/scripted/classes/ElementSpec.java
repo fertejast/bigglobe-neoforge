@@ -1,13 +1,12 @@
 package builderb0y.bigglobe.columns.scripted.classes;
 
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.annotations.MemberUsage;
 import builderb0y.autocodec.annotations.UseCoder;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.codecs.CoderRegistry;
 import builderb0y.bigglobe.codecs.CoderRegistryTyped;
 import builderb0y.bigglobe.util.UnregisteredObjectException;
+import net.minecraft.core.Holder;
 
 @UseCoder(name = "REGISTRY", in = ElementSpec.class, usage = MemberUsage.FIELD_CONTAINS_HANDLER)
 public abstract class ElementSpec implements Named, CoderRegistryTyped<ElementSpec> {
@@ -28,7 +27,7 @@ public abstract class ElementSpec implements Named, CoderRegistryTyped<ElementSp
 		REGISTRY.registerAuto(BigGlobeMod.modID(ElementSpecTypes.PROPERTY_ABSTRACT ), AbstractPropertySpec.class);
 	}
 
-	public static TypeSpec asType(RegistryEntry<ElementSpec> entry) {
+	public static TypeSpec asType(Holder<ElementSpec> entry) {
 		if (entry.value() instanceof TypeSpec type) {
 			return type;
 		}
@@ -37,7 +36,7 @@ public abstract class ElementSpec implements Named, CoderRegistryTyped<ElementSp
 		}
 	}
 
-	public static MemberSpec asMember(RegistryEntry<ElementSpec> entry) {
+	public static MemberSpec asMember(Holder<ElementSpec> entry) {
 		if (entry.value() instanceof MemberSpec member) {
 			return member;
 		}

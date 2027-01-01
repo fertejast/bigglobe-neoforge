@@ -2,9 +2,6 @@ package builderb0y.bigglobe.columns.scripted.classes;
 
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
 import builderb0y.autocodec.data.Data;
 import builderb0y.autocodec.data.MapData;
 import builderb0y.bigglobe.columns.scripted.ScriptedColumn;
@@ -17,6 +14,7 @@ import builderb0y.scripting.bytecode.tree.InsnTree;
 import builderb0y.scripting.parsing.ExpressionParser.IdentifierName;
 import builderb0y.scripting.parsing.ScriptParsingException;
 import builderb0y.scripting.util.TypeInfos;
+import net.minecraft.core.Holder;
 
 import static builderb0y.scripting.bytecode.InsnTrees.*;
 
@@ -25,7 +23,7 @@ public class ClassSpec extends BaseClassSpec {
 	public ClassSpec(
 		@IdentifierName String name,
 		boolean isAbstract,
-		@Nullable RegistryEntry<ElementSpec> parent,
+		@Nullable Holder<ElementSpec> parent,
 		DelayedEntryList<ElementSpec> members
 	) {
 		super(name, isAbstract, parent, members);

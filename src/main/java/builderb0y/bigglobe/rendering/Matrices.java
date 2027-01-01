@@ -2,10 +2,8 @@ package builderb0y.bigglobe.rendering;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-
-import net.minecraft.util.math.Vec3d;
-
 import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.bigglobe.versions.RenderVersions;
 
@@ -32,7 +30,7 @@ public class Matrices {
 	public static void update(
 			net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context
 	) {
-		Vec3d cameraPos = RenderVersions.getCameraPosition(context.camera());
+		Vec3 cameraPos = RenderVersions.getCameraPosition(context.camera());
 		cameraX = cameraPos.x;
 		cameraY = cameraPos.y;
 		cameraZ = cameraPos.z;
@@ -44,7 +42,7 @@ public class Matrices {
 				(
 					(float)(
 						BigGlobeMath.modulus_BP(
-							context.world().getTime(),
+							context.world().getGameTime(),
 							24000L
 						)
 					)

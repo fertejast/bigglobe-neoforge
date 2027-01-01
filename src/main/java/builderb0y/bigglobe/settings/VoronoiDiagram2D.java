@@ -1,13 +1,10 @@
 package builderb0y.bigglobe.settings;
 
 import java.util.Comparator;
-
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportSection;
-
 import builderb0y.autocodec.annotations.VerifyIntRange;
 import builderb0y.autocodec.annotations.VerifySorted;
 import builderb0y.bigglobe.math.BigGlobeMath;
@@ -485,15 +482,15 @@ public class VoronoiDiagram2D {
 			return true;
 		}
 
-		public CrashException handleError(Throwable throwable, int blockX, int blockZ) {
-			CrashReport report = CrashReport.create(throwable, "Getting distance squared to edge of voronoi cell");
-			CrashReportSection category = report.addElement("Voronoi details:");
-			category.add("Requested coordinates", blockX + ", " + blockZ);
-			category.add("Center cell", this.center);
+		public ReportedException handleError(Throwable throwable, int blockX, int blockZ) {
+			CrashReport report = CrashReport.forThrowable(throwable, "Getting distance squared to edge of voronoi cell");
+			CrashReportCategory category = report.addCategory("Voronoi details:");
+			category.setDetail("Requested coordinates", blockX + ", " + blockZ);
+			category.setDetail("Center cell", this.center);
 			for (SeedPoint adjacent : this.adjacent) {
-				category.add("Adjacent cell", adjacent);
+				category.setDetail("Adjacent cell", adjacent);
 			}
-			return new CrashException(report);
+			return new ReportedException(report);
 		}
 
 		public double progressToEdgeSquaredD(int blockX, int blockZ) {

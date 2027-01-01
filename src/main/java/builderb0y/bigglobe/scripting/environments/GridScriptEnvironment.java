@@ -2,9 +2,7 @@ package builderb0y.bigglobe.scripting.environments;
 
 import java.lang.invoke.MethodHandles;
 import java.util.function.Consumer;
-
-import net.minecraft.registry.entry.RegistryEntry;
-
+import net.minecraft.core.Holder;
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.dynamicRegistries.BigGlobeDynamicRegistries;
 import builderb0y.bigglobe.noise.*;
@@ -214,7 +212,7 @@ public class GridScriptEnvironment {
 	}
 
 	public static Grid getGrid(String id, int flags) {
-		RegistryEntry<Grid> entry = ConstantFactory.getEntryServerOnly(BigGlobeDynamicRegistries.GRID_TEMPLATE_REGISTRY_KEY, id, flags, EMPTY_GRID);
+		Holder<Grid> entry = ConstantFactory.getEntryServerOnly(BigGlobeDynamicRegistries.GRID_TEMPLATE_REGISTRY_KEY, id, flags, EMPTY_GRID);
 		return entry != null ? entry.value() : null;
 	}
 

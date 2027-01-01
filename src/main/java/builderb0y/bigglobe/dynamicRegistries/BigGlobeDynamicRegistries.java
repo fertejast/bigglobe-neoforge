@@ -2,14 +2,11 @@ package builderb0y.bigglobe.dynamicRegistries;
 
 import java.util.Arrays;
 import java.util.Set;
-
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.RegistryDataLoader;
+import net.minecraft.resources.ResourceKey;
 import com.mojang.serialization.Codec;
-
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryLoader;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.chunkgen.scripted.Layer;
 import builderb0y.bigglobe.codecs.BigGlobeAutoCodec;
@@ -27,21 +24,21 @@ import builderb0y.scripting.parsing.input.ScriptTemplate;
 
 public class BigGlobeDynamicRegistries {
 
-	public static final RegistryKey<Registry<ElementSpec>>                            ELEMENT_SPEC_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("bigglobe_custom_classes"));
-	public static final RegistryKey<Registry<ScriptTemplate>>                      SCRIPT_TEMPLATE_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("bigglobe_script_templates"));
-	public static final RegistryKey<Registry<Grid>>                                  GRID_TEMPLATE_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("bigglobe_noise_sources"));
-	public static final RegistryKey<Registry<ColumnEntry>>                            COLUMN_ENTRY_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_column_value"));
-	public static final RegistryKey<Registry<VoronoiSettings>>                    VORONOI_SETTINGS_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_voronoi_settings"));
-	public static final RegistryKey<Registry<DecisionTreeSettings>>         DECISION_TREE_SETTINGS_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_decision_tree"));
-	public static final RegistryKey<Registry<Overrider>>                                 OVERRIDER_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_overrider"));
-	public static final RegistryKey<Registry<CombinedStructureScripts>> SCRIPT_STRUCTURE_PLACEMENT_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_script_structure_placement"));
-	public static final RegistryKey<Registry<WoodPalette>>                            WOOD_PALETTE_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("bigglobe_wood_palettes"));
-	public static final RegistryKey<Registry<FeatureDispatcher>>                FEATURE_DISPATCHER_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_feature_dispatchers"));
-	public static final RegistryKey<Registry<WorldTrait>>                              WORLD_TRAIT_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_world_traits"));
-	public static final RegistryKey<Registry<Layer>>                                         LAYER_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("worldgen/bigglobe_layers"));
-	public static final RegistryKey<Registry<ExtraSpawn>>                              EXTRA_SPAWN_REGISTRY_KEY = RegistryKey.ofRegistry(BigGlobeMod.mcID("bigglobe_extra_mob_spawns"));
+	public static final ResourceKey<Registry<ElementSpec>>                            ELEMENT_SPEC_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("bigglobe_custom_classes"));
+	public static final ResourceKey<Registry<ScriptTemplate>>                      SCRIPT_TEMPLATE_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("bigglobe_script_templates"));
+	public static final ResourceKey<Registry<Grid>>                                  GRID_TEMPLATE_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("bigglobe_noise_sources"));
+	public static final ResourceKey<Registry<ColumnEntry>>                            COLUMN_ENTRY_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_column_value"));
+	public static final ResourceKey<Registry<VoronoiSettings>>                    VORONOI_SETTINGS_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_voronoi_settings"));
+	public static final ResourceKey<Registry<DecisionTreeSettings>>         DECISION_TREE_SETTINGS_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_decision_tree"));
+	public static final ResourceKey<Registry<Overrider>>                                 OVERRIDER_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_overrider"));
+	public static final ResourceKey<Registry<CombinedStructureScripts>> SCRIPT_STRUCTURE_PLACEMENT_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_script_structure_placement"));
+	public static final ResourceKey<Registry<WoodPalette>>                            WOOD_PALETTE_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("bigglobe_wood_palettes"));
+	public static final ResourceKey<Registry<FeatureDispatcher>>                FEATURE_DISPATCHER_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_feature_dispatchers"));
+	public static final ResourceKey<Registry<WorldTrait>>                              WORLD_TRAIT_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_world_traits"));
+	public static final ResourceKey<Registry<Layer>>                                         LAYER_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("worldgen/bigglobe_layers"));
+	public static final ResourceKey<Registry<ExtraSpawn>>                              EXTRA_SPAWN_REGISTRY_KEY = ResourceKey.createRegistryKey(BigGlobeMod.mcID("bigglobe_extra_mob_spawns"));
 	@SuppressWarnings({ "unchecked", "rawtypes" })
-	public static final Set<RegistryKey<Registry<?>>> KEYS = (Set)(Set.of(
+	public static final Set<ResourceKey<Registry<?>>> KEYS = (Set)(Set.of(
 		SCRIPT_TEMPLATE_REGISTRY_KEY,
 		GRID_TEMPLATE_REGISTRY_KEY,
 		COLUMN_ENTRY_REGISTRY_KEY,
@@ -57,7 +54,7 @@ public class BigGlobeDynamicRegistries {
 	));
 
 	public static void init() {
-		RegistryLoader.DYNAMIC_REGISTRIES.addAll(
+		RegistryDataLoader.WORLDGEN_REGISTRIES.addAll(
 			0,
 			Arrays.asList(
 				entry(       SCRIPT_TEMPLATE_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(ScriptTemplate      .class)),
@@ -70,30 +67,30 @@ public class BigGlobeDynamicRegistries {
 				entry(                 LAYER_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(Layer               .class))
 			)
 		);
-		addBefore(RegistryKeys.STRUCTURE,         SCRIPT_STRUCTURE_PLACEMENT_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(CombinedStructureScripts.class));
-		addBefore(RegistryKeys.CONFIGURED_CARVER,               WOOD_PALETTE_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(WoodPalette             .class));
-		addAfter (RegistryKeys.PLACED_FEATURE,            FEATURE_DISPATCHER_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(FeatureDispatcher       .class));
-		addAfter (RegistryKeys.BIOME,                            EXTRA_SPAWN_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(ExtraSpawn              .class));
+		addBefore(Registries.STRUCTURE,         SCRIPT_STRUCTURE_PLACEMENT_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(CombinedStructureScripts.class));
+		addBefore(Registries.CONFIGURED_CARVER,               WOOD_PALETTE_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(WoodPalette             .class));
+		addAfter (Registries.PLACED_FEATURE,            FEATURE_DISPATCHER_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(FeatureDispatcher       .class));
+		addAfter (Registries.BIOME,                            EXTRA_SPAWN_REGISTRY_KEY, BigGlobeAutoCodec.AUTO_CODEC.createDFUCodec(ExtraSpawn              .class));
 	}
 
-	public static <T> RegistryLoader.Entry<T> entry(RegistryKey<Registry<T>> key, Codec<T> codec) {
-		return new RegistryLoader.Entry<>(key, codec  , false );
+	public static <T> RegistryDataLoader.RegistryData<T> entry(ResourceKey<Registry<T>> key, Codec<T> codec) {
+		return new RegistryDataLoader.RegistryData<>(key, codec  , false );
 	}
 
-	public static <T> void addBefore(RegistryKey<? extends Registry<?>> after, RegistryKey<Registry<T>> registryKey, Codec<T> codec) {
-		for (int index = 0, size = RegistryLoader.DYNAMIC_REGISTRIES.size(); index < size; index++) {
-			if (RegistryLoader.DYNAMIC_REGISTRIES.get(index).key() == after) {
-				RegistryLoader.DYNAMIC_REGISTRIES.add(index, entry(registryKey, codec));
+	public static <T> void addBefore(ResourceKey<? extends Registry<?>> after, ResourceKey<Registry<T>> registryKey, Codec<T> codec) {
+		for (int index = 0, size = RegistryDataLoader.WORLDGEN_REGISTRIES.size(); index < size; index++) {
+			if (RegistryDataLoader.WORLDGEN_REGISTRIES.get(index).key() == after) {
+				RegistryDataLoader.WORLDGEN_REGISTRIES.add(index, entry(registryKey, codec));
 				return;
 			}
 		}
 		throw new IllegalStateException(after + " not in DYNAMIC_REGISTRIES");
 	}
 
-	public static <T> void addAfter(RegistryKey<? extends Registry<?>> before, RegistryKey<Registry<T>> registryKey, Codec<T> codec) {
-		for (int index = 0, size = RegistryLoader.DYNAMIC_REGISTRIES.size(); index < size; index++) {
-			if (RegistryLoader.DYNAMIC_REGISTRIES.get(index).key() == before) {
-				RegistryLoader.DYNAMIC_REGISTRIES.add(index + 1, entry(registryKey, codec));
+	public static <T> void addAfter(ResourceKey<? extends Registry<?>> before, ResourceKey<Registry<T>> registryKey, Codec<T> codec) {
+		for (int index = 0, size = RegistryDataLoader.WORLDGEN_REGISTRIES.size(); index < size; index++) {
+			if (RegistryDataLoader.WORLDGEN_REGISTRIES.get(index).key() == before) {
+				RegistryDataLoader.WORLDGEN_REGISTRIES.add(index + 1, entry(registryKey, codec));
 				return;
 			}
 		}

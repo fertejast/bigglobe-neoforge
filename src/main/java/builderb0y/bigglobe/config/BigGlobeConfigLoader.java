@@ -21,12 +21,10 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.stream.JsonReader;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import net.minecraft.nbt.NbtElement;
-
 import builderb0y.autocodec.AutoCodec;
 import builderb0y.autocodec.annotations.UseName;
 import builderb0y.autocodec.coders.AutoCoder;
@@ -117,7 +115,7 @@ public class BigGlobeConfigLoader {
 
 	/**
 	{@link AutoCoder}'s are nice and all, but neither {@link JsonElement}
-	nor {@link NbtElement} supports comments. in order to support comments,
+	nor {@link Tag} supports comments. in order to support comments,
 	I would *either* need to implement a 3rd intermediate storage,
 	or just do the serializing manually. I opted for the latter.
 	*/

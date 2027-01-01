@@ -21,7 +21,7 @@ import builderb0y.scripting.util.InfoHolder;
 @UseCoder(name = "REGISTRY", usage = MemberUsage.FIELD_CONTAINS_HANDLER)
 public interface Grid2D extends Grid, CoderRegistryTyped<Grid2D> {
 
-	public static final Info INFO = new Info();
+	public static final builderb0y.bigglobe.noise.Grid2D.Info INFO = new builderb0y.bigglobe.noise.Grid2D.Info();
 	public static class Info extends InfoHolder {
 
 		public MethodInfo getValue, getBulkX, getBulkY;

@@ -14,45 +14,48 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.item.Item;
-import net.minecraft.loot.condition.LootCondition;
-import net.minecraft.loot.condition.LootConditionTypes;
-import net.minecraft.loot.entry.LootPoolEntry;
-import net.minecraft.loot.entry.LootPoolEntryTypes;
-import net.minecraft.loot.function.LootFunction;
-import net.minecraft.loot.function.LootFunctionTypes;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.particle.ParticleType;
-import net.minecraft.potion.Potion;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.structure.StructureSet;
-import net.minecraft.structure.pool.StructurePool;
-import net.minecraft.structure.processor.StructureProcessorList;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Uuids;
-import net.minecraft.util.math.BlockBox;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.gen.WorldPreset;
-import net.minecraft.world.gen.carver.ConfiguredCarver;
-import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
-import net.minecraft.world.gen.densityfunction.DensityFunction;
-import net.minecraft.world.gen.feature.ConfiguredFeature;
-import net.minecraft.world.gen.feature.PlacedFeature;
-import net.minecraft.world.gen.structure.Structure;
-import net.minecraft.world.gen.structure.StructureType;
-
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import builderb0y.autocodec.AutoCodec;
 import builderb0y.autocodec.coders.*;
 import builderb0y.autocodec.coders.AutoCoder.CoderFactory;
@@ -100,21 +103,21 @@ public class BigGlobeAutoCodec {
 	public static final Logger LOGGER = LoggerFactory.getLogger(BigGlobeMod.MODNAME + "/Codecs");
 	public static final Printer PRINTER = createPrinter(LOGGER);
 
-	public static final AutoCoder<Identifier> IDENTIFIER_CODER = PrimitiveCoders.stringBased(
+	public static final AutoCoder<ResourceLocation> IDENTIFIER_CODER = PrimitiveCoders.stringBased(
 		"BigGlobeAutoCodec.IDENTIFIER_CODER",
 		IdentifierVersions::create,
-		Identifier::toString
+		ResourceLocation::toString
 	);
 
-	public static AutoCoder<Identifier> createNamespacedIdentifierCodec(String namespace) {
+	public static AutoCoder<ResourceLocation> createNamespacedIdentifierCodec(String namespace) {
 		return PrimitiveCoders.stringBased(
 			"Identifier with default namespace '" + namespace + '\'',
 			(String string) -> toID(string, namespace),
-			(Identifier id) -> toString(id, namespace)
+			(ResourceLocation id) -> toString(id, namespace)
 		);
 	}
 
-	public static Identifier toID(String string, String defaultNamespace) {
+	public static ResourceLocation toID(String string, String defaultNamespace) {
 		String namespace, path;
 		int colon = string.indexOf(':');
 		if (colon >= 0) {
@@ -128,31 +131,31 @@ public class BigGlobeAutoCodec {
 		return IdentifierVersions.create(namespace, path);
 	}
 
-	public static String toString(Identifier identifier, String defaultNamespace) {
+	public static String toString(ResourceLocation identifier, String defaultNamespace) {
 		return identifier.getNamespace().equals(defaultNamespace) ? identifier.getPath() : identifier.toString();
 	}
 
-	public static final RegistryCoders<Block>                                         BLOCK_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Block                                 .class), RegistryKeys.BLOCK);
-	public static final RegistryCoders<Item>                                           ITEM_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Item                                  .class), RegistryKeys.ITEM);
-	public static final RegistryCoders<Fluid>                                         FLUID_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Fluid                                 .class), RegistryKeys.FLUID);
-	public static final RegistryCoders<Potion>                                       POTION_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Potion                                .class), RegistryKeys.POTION);
-	public static final RegistryCoders<BlockEntityType<?>>                BLOCK_ENTITY_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(BlockEntityType  .class), RegistryKeys.BLOCK_ENTITY_TYPE);
-	public static final RegistryCoders<EntityType<?>>                           ENTITY_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(EntityType       .class), RegistryKeys.ENTITY_TYPE);
-	public static final RegistryCoders<StatusEffect>                          STATUS_EFFECT_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StatusEffect                          .class), RegistryKeys.STATUS_EFFECT);
-	public static final RegistryCoders<ParticleType<?>>                       PARTICLE_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ParticleType     .class), RegistryKeys.PARTICLE_TYPE);
-	public static final RegistryCoders<DimensionType>                        DIMENSION_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(DimensionType                         .class), RegistryKeys.DIMENSION_TYPE);
-	public static final RegistryCoders<ConfiguredCarver<?>>               CONFIGURED_CARVER_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ConfiguredCarver .class), RegistryKeys.CONFIGURED_CARVER);
-	public static final RegistryCoders<ConfiguredFeature<?, ?>>          CONFIGURED_FEATURE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ConfiguredFeature.class), RegistryKeys.CONFIGURED_FEATURE);
-	public static final RegistryCoders<PlacedFeature>                        PLACED_FEATURE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(PlacedFeature                         .class), RegistryKeys.PLACED_FEATURE);
-	public static final RegistryCoders<Structure>                                 STRUCTURE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Structure                             .class), RegistryKeys.STRUCTURE);
-	public static final RegistryCoders<StructureType<?>>                     STRUCTURE_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(StructureType    .class), RegistryKeys.STRUCTURE_TYPE);
-	public static final RegistryCoders<StructureSet>                          STRUCTURE_SET_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StructureSet                          .class), RegistryKeys.STRUCTURE_SET);
-	public static final RegistryCoders<StructureProcessorList>     STRUCTURE_PROCESSOR_LIST_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StructureProcessorList                .class), RegistryKeys.PROCESSOR_LIST);
-	public static final RegistryCoders<StructurePool>                        STRUCTURE_POOL_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StructurePool                         .class), RegistryKeys.TEMPLATE_POOL);
-	public static final RegistryCoders<Biome>                                         BIOME_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Biome                                 .class), RegistryKeys.BIOME);
-	public static final RegistryCoders<DensityFunction>                    DENSITY_FUNCTION_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(DensityFunction                       .class), RegistryKeys.DENSITY_FUNCTION);
-	public static final RegistryCoders<ChunkGeneratorSettings>     CHUNK_GENERATOR_SETTINGS_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(ChunkGeneratorSettings                .class), RegistryKeys.CHUNK_GENERATOR_SETTINGS);
-	public static final RegistryCoders<WorldPreset>                            WORLD_PRESET_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(WorldPreset                           .class), RegistryKeys.WORLD_PRESET);
+	public static final RegistryCoders<Block>                                         BLOCK_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Block                                 .class), Registries.BLOCK);
+	public static final RegistryCoders<Item>                                           ITEM_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Item                                  .class), Registries.ITEM);
+	public static final RegistryCoders<Fluid>                                         FLUID_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Fluid                                 .class), Registries.FLUID);
+	public static final RegistryCoders<Potion>                                       POTION_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Potion                                .class), Registries.POTION);
+	public static final RegistryCoders<BlockEntityType<?>>                BLOCK_ENTITY_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(BlockEntityType  .class), Registries.BLOCK_ENTITY_TYPE);
+	public static final RegistryCoders<EntityType<?>>                           ENTITY_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(EntityType       .class), Registries.ENTITY_TYPE);
+	public static final RegistryCoders<MobEffect>                          STATUS_EFFECT_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(MobEffect                          .class), Registries.MOB_EFFECT);
+	public static final RegistryCoders<ParticleType<?>>                       PARTICLE_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ParticleType     .class), Registries.PARTICLE_TYPE);
+	public static final RegistryCoders<DimensionType>                        DIMENSION_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(DimensionType                         .class), Registries.DIMENSION_TYPE);
+	public static final RegistryCoders<ConfiguredWorldCarver<?>>               CONFIGURED_CARVER_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ConfiguredWorldCarver .class), Registries.CONFIGURED_CARVER);
+	public static final RegistryCoders<ConfiguredFeature<?, ?>>          CONFIGURED_FEATURE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(ConfiguredFeature.class), Registries.CONFIGURED_FEATURE);
+	public static final RegistryCoders<PlacedFeature>                        PLACED_FEATURE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(PlacedFeature                         .class), Registries.PLACED_FEATURE);
+	public static final RegistryCoders<Structure>                                 STRUCTURE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Structure                             .class), Registries.STRUCTURE);
+	public static final RegistryCoders<StructureType<?>>                     STRUCTURE_TYPE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.parameterizeWithWildcards(StructureType    .class), Registries.STRUCTURE_TYPE);
+	public static final RegistryCoders<StructureSet>                          STRUCTURE_SET_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StructureSet                          .class), Registries.STRUCTURE_SET);
+	public static final RegistryCoders<StructureProcessorList>     STRUCTURE_PROCESSOR_LIST_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StructureProcessorList                .class), Registries.PROCESSOR_LIST);
+	public static final RegistryCoders<StructureTemplatePool>                        STRUCTURE_POOL_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(StructureTemplatePool                         .class), Registries.TEMPLATE_POOL);
+	public static final RegistryCoders<Biome>                                         BIOME_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Biome                                 .class), Registries.BIOME);
+	public static final RegistryCoders<DensityFunction>                    DENSITY_FUNCTION_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(DensityFunction                       .class), Registries.DENSITY_FUNCTION);
+	public static final RegistryCoders<NoiseGeneratorSettings>     CHUNK_GENERATOR_SETTINGS_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(NoiseGeneratorSettings                .class), Registries.NOISE_SETTINGS);
+	public static final RegistryCoders<WorldPreset>                            WORLD_PRESET_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(WorldPreset                           .class), Registries.WORLD_PRESET);
 	public static final RegistryCoders<WoodPalette>                            WOOD_PALETTE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(WoodPalette                           .class), BigGlobeDynamicRegistries.              WOOD_PALETTE_REGISTRY_KEY);
 	public static final RegistryCoders<ScriptTemplate>                      SCRIPT_TEMPLATE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(ScriptTemplate                        .class), BigGlobeDynamicRegistries.           SCRIPT_TEMPLATE_REGISTRY_KEY);
 	public static final RegistryCoders<Grid>                                  GRID_TEMPLATE_REGISTRY_CODERS = new RegistryCoders<>(ReifiedType.from(Grid                                  .class), BigGlobeDynamicRegistries.             GRID_TEMPLATE_REGISTRY_KEY);
@@ -239,18 +242,18 @@ public class BigGlobeAutoCodec {
 						@Override
 						public void setup() {
 							super.setup();
-							this.addRaw(NbtElement.class, new NamedCoder<>("NbtElementCoder") {
+							this.addRaw(Tag.class, new NamedCoder<>("NbtElementCoder") {
 
 								@Override
 								@OverrideOnly
-								public <T_Encoded> @Nullable NbtElement decode(@NotNull DecodeContext<T_Encoded> context) throws DecodeException {
+								public <T_Encoded> @Nullable Tag decode(@NotNull DecodeContext<T_Encoded> context) throws DecodeException {
 									if (context.isEmpty()) return null;
 									return DataOps.UNCOMPRESSED.convertTo(NbtOps.INSTANCE, context.data);
 								}
 
 								@Override
 								@OverrideOnly
-								public <T_Encoded> @NotNull Data encode(@NotNull EncodeContext<T_Encoded, NbtElement> context) throws EncodeException {
+								public <T_Encoded> @NotNull Data encode(@NotNull EncodeContext<T_Encoded, Tag> context) throws EncodeException {
 									if (context.object == null) return EmptyData.INSTANCE;
 									return NbtOps.INSTANCE.convertTo(DataOps.UNCOMPRESSED, context.object);
 								}
@@ -260,29 +263,29 @@ public class BigGlobeAutoCodec {
 								coders.addAllTo(this);
 							}
 							this.addGeneric(
-								ReifiedType.parameterize(RegistryKey.class, ReifiedType.from(World.class)),
+								ReifiedType.parameterize(ResourceKey.class, ReifiedType.from(Level.class)),
 								PrimitiveCoders.stringBased(
 									"AutoCoder<RegistryKey<World>>",
-									(String string) -> RegistryKey.of(RegistryKeys.WORLD, IdentifierVersions.create(string)),
-									(RegistryKey<World> key) -> key.getValue().toString()
+									(String string) -> ResourceKey.create(Registries.DIMENSION, IdentifierVersions.create(string)),
+									(ResourceKey<Level> key) -> key.location().toString()
 								)
 							);
 							this.addRaw(Data.class, DataCoder.INSTANCE);
 							this.addRaw(DecodeContext.class, DecoderContextCoder.INSTANCE);
-							this.addRaw(Identifier.class, IDENTIFIER_CODER);
+							this.addRaw(ResourceLocation.class, IDENTIFIER_CODER);
 							this.addRaw(BlockState.class, BlockStateCoder.INSTANCE);
 							this.addRaw(BetterRegistry.Lookup.class, BetterRegistryLookupCoder.INSTANCE);
 							this.addRaw(BiomeSource.class, autoCodec.wrapDFUCodec(BiomeSource.CODEC));
-							this.addRaw(Structure.Config.class, autoCodec.wrapDFUCodec(Structure.Config.CODEC.codec()));
-								this.addRaw(LootPoolEntry.class, autoCodec.wrapDFUCodec(LootPoolEntryTypes.CODEC));
-								this.addRaw(LootFunction.class, autoCodec.wrapDFUCodec(LootFunctionTypes.CODEC));
-								this.addRaw(LootCondition.class, autoCodec.wrapDFUCodec( LootCondition.CODEC ));
-								this.addRaw(AbstractBlock.Settings.class, autoCodec.wrapDFUCodec(AbstractBlock.Settings.CODEC));
-								this.addRaw(SaplingGenerator.class, autoCodec.wrapDFUCodec(SaplingGenerator.CODEC));
+							this.addRaw(Structure.StructureSettings.class, autoCodec.wrapDFUCodec(Structure.StructureSettings.CODEC.codec()));
+								this.addRaw(LootPoolEntryContainer.class, autoCodec.wrapDFUCodec(LootPoolEntries.CODEC));
+								this.addRaw(LootItemFunction.class, autoCodec.wrapDFUCodec(LootItemFunctions.ROOT_CODEC));
+								this.addRaw(LootItemCondition.class, autoCodec.wrapDFUCodec( LootItemCondition.DIRECT_CODEC ));
+								this.addRaw(BlockBehaviour.Properties.class, autoCodec.wrapDFUCodec(BlockBehaviour.Properties.CODEC));
+								this.addRaw(TreeGrower.class, autoCodec.wrapDFUCodec(TreeGrower.CODEC));
 								this.addRaw(BlockSetType.class, autoCodec.wrapDFUCodec(BlockSetType.CODEC));
 								this.addRaw(WoodType.class, autoCodec.wrapDFUCodec(WoodType.CODEC));
-							this.addRaw(BlockBox.class, autoCodec.wrapDFUCodec(BlockBox.CODEC));
-							this.addRaw(Text.class, TextCoding.CODER);
+							this.addRaw(BoundingBox.class, autoCodec.wrapDFUCodec(BoundingBox.CODEC));
+							this.addRaw(Component.class, TextCoding.CODER);
 						}
 					};
 				}
@@ -321,7 +324,7 @@ public class BigGlobeAutoCodec {
 
 					static {
 						try {
-							BLOCK_SETTINGS_GETTER = AbstractBlock.class.getDeclaredMethod(
+							BLOCK_SETTINGS_GETTER = BlockBehaviour.class.getDeclaredMethod(
 								FabricLoader
 								.getInstance()
 								.getMappingResolver()
@@ -404,23 +407,23 @@ public class BigGlobeAutoCodec {
 
 	public static class RegistryCoders<T> {
 
-		public final @NotNull RegistryKey<Registry<T>> registryKey;
+		public final @NotNull ResourceKey<Registry<T>> registryKey;
 
 		public final @NotNull ReifiedType<T> objectType;
 		public final @NotNull ReifiedType<Registry<T>> registryType;
 		public final @NotNull ReifiedType<BetterRegistry<T>> betterRegistryType;
-		public final @NotNull ReifiedType<RegistryEntry<T>> registryEntryType;
+		public final @NotNull ReifiedType<Holder<T>> registryEntryType;
 		public final @NotNull ReifiedType<DelayedEntryList<T>> delayedTagType;
 
 		public final @NotNull BetterRegistryCoder<T> betterRegistryCoder;
 		public final @NotNull DelayedEntryListCoder<T> delayedEntryListCoder;
 
-		public RegistryCoders(@NotNull ReifiedType<T> objectType, @NotNull RegistryKey<Registry<T>> registryKey) {
+		public RegistryCoders(@NotNull ReifiedType<T> objectType, @NotNull ResourceKey<Registry<T>> registryKey) {
 			this.          registryKey = registryKey;
 
 			this.           objectType = objectType;
 			this.         registryType = ReifiedType.parameterize(        Registry.class, objectType);
-			this.    registryEntryType = ReifiedType.parameterize(   RegistryEntry.class, objectType);
+			this.    registryEntryType = ReifiedType.parameterize(   Holder.class, objectType);
 			this.       delayedTagType = ReifiedType.parameterize(DelayedEntryList.class, objectType);
 			this.   betterRegistryType = ReifiedType.parameterize(  BetterRegistry.class, objectType);
 

@@ -21,7 +21,7 @@ import builderb0y.scripting.util.InfoHolder;
 @UseCoder(name = "REGISTRY", usage = MemberUsage.FIELD_CONTAINS_HANDLER)
 public interface Grid3D extends Grid, CoderRegistryTyped<Grid3D> {
 
-	public static final Info INFO = new Info();
+	public static final builderb0y.bigglobe.noise.Grid3D.Info INFO = new builderb0y.bigglobe.noise.Grid3D.Info();
 	public static class Info extends InfoHolder {
 
 		public MethodInfo getValue, getBulkX, getBulkY, getBulkZ;

@@ -2,19 +2,16 @@ package builderb0y.bigglobe.structures.megaTree;
 
 import java.util.ArrayDeque;
 import java.util.Optional;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
-
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.structure.StructurePiecesCollector;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.gen.structure.Structure;
-import net.minecraft.world.gen.structure.StructureType;
-
 import builderb0y.autocodec.annotations.EncodeInline;
 import builderb0y.autocodec.annotations.VerifyNullable;
 import builderb0y.bigglobe.chunkgen.BigGlobeScriptedChunkGenerator;
@@ -51,7 +48,7 @@ public class MegaTreeStructure extends BigGlobeStructure {
 
 	public final @EncodeInline Data data;
 
-	public MegaTreeStructure(Config config, ColumnToIntScript.@VerifyNullable Holder surface_y, Data data) {
+	public MegaTreeStructure(StructureSettings config, ColumnToIntScript.@VerifyNullable Holder surface_y, Data data) {
 		super(config, null, surface_y);
 		this.data = data;
 	}
@@ -62,13 +59,13 @@ public class MegaTreeStructure extends BigGlobeStructure {
 	}
 
 	@Override
-	public Optional<StructurePosition> getStructurePosition(Context context) {
+	public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
 		if (!(context.chunkGenerator() instanceof BigGlobeScriptedChunkGenerator generator)) return Optional.empty();
 		long seed = chunkSeed(context, 0x462E8B50AE715A33L);
-		double x = context.chunkPos().getStartX() + context.random().nextDouble() * 16.0D;
-		double z = context.chunkPos().getStartZ() + context.random().nextDouble() * 16.0D;
-		ScriptedColumn column = generator.newColumn(context.world(), floorI(x), floorI(z), ColumnUsage.GENERIC.maybeDhHints());
-		double y = (this.surface_y != null ? this.surface_y.get(column) : context.chunkGenerator().getHeightInGround(floorI(x), floorI(z), Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig())) + 1;
+		double x = context.chunkPos().getMinBlockX() + context.random().nextDouble() * 16.0D;
+		double z = context.chunkPos().getMinBlockZ() + context.random().nextDouble() * 16.0D;
+		ScriptedColumn column = generator.newColumn(context.heightAccessor(), floorI(x), floorI(z), ColumnUsage.GENERIC.maybeDhHints());
+		double y = (this.surface_y != null ? this.surface_y.get(column) : context.chunkGenerator().getFirstOccupiedHeight(floorI(x), floorI(z), Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState())) + 1;
 		WoodPaletteEntry palette = this.data.palette.get(column, floorI(y));
 		if (palette == null) return Optional.empty();
 		Permuter permuter = new Permuter(seed);
@@ -79,9 +76,9 @@ public class MegaTreeStructure extends BigGlobeStructure {
 		double branchSparsity = this.data.branch_sparsity.get(column, permuter, floorI(y));
 		permuter.setSeed(seed);
 		return Optional.of(
-			new StructurePosition(
-				BlockPos.ofFloored(x, y, z),
-				(StructurePiecesCollector collector) -> {
+			new GenerationStub(
+				BlockPos.containing(x, y, z),
+				(StructurePiecesBuilder collector) -> {
 					MegaTreeContext megaTreeContext = new MegaTreeContext(
 						this,
 						context,
@@ -121,10 +118,10 @@ public class MegaTreeStructure extends BigGlobeStructure {
 	public static class MegaTreeContext {
 
 		public final MegaTreeStructure structure;
-		public final Structure.Context structureContext;
+		public final Structure.GenerationContext structureContext;
 		public final Permuter permuter;
 		public final ScriptedColumn column;
-		public final RegistryEntry<WoodPalette> palette;
+		public final Holder<WoodPalette> palette;
 		public final double size, trunkRadius, branchSparsity;
 		public final MegaTreeOctree octree;
 		public final BallCollection ballCollector;
@@ -133,10 +130,10 @@ public class MegaTreeStructure extends BigGlobeStructure {
 
 		public MegaTreeContext(
 			MegaTreeStructure structure,
-			Structure.Context structureContext,
+			Structure.GenerationContext structureContext,
 			Permuter permuter,
 			ScriptedColumn column,
-			RegistryEntry<WoodPalette> palette,
+			Holder<WoodPalette> palette,
 			double size,
 			double trunkRadius,
 			double branchSparsity,
@@ -198,7 +195,7 @@ public class MegaTreeStructure extends BigGlobeStructure {
 	}
 
 	@Override
-	public StructureType<?> getType() {
+	public StructureType<?> type() {
 		return BigGlobeStructures.MEGA_TREE_TYPE;
 	}
 }

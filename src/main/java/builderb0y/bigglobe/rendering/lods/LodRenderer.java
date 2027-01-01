@@ -5,10 +5,8 @@ import java.util.List;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.profiling.ProfilerFiller;
 import org.lwjgl.opengl.*;
-
-import net.minecraft.util.profiler.Profiler;
-
 import builderb0y.bigglobe.ClientState;
 import builderb0y.bigglobe.mixinInterfaces.LodSystemHolder;
 import builderb0y.bigglobe.rendering.OutOfVramException;
@@ -38,7 +36,7 @@ public interface LodRenderer extends SafeCloseable {
 		public LodFrustum
 			frustum;
 
-			public Profiler profiler;
+			public ProfilerFiller profiler;
 
 		public LodRenderState(LodSystem system) {
 			this.frustum = new LodFrustum(system);
@@ -49,11 +47,11 @@ public interface LodRenderer extends SafeCloseable {
 		) {
 			this.lodSystemHolder = LodSystemHolder.of(context.worldRenderer());
 			this.partialTicks = RenderVersions.partialTicks(context);
-			this.rainStrength = context.world().getRainGradient(this.partialTicks);
-			this.thunderStrength = context.world().getThunderGradient(this.partialTicks);
+			this.rainStrength = context.world().getRainLevel(this.partialTicks);
+			this.thunderStrength = context.world().getThunderLevel(this.partialTicks);
 			this.worldMinY = HeightLimitViewVersions.getMinY(context.world());
 			this.worldMaxY = HeightLimitViewVersions.getMaxY(context.world());
-			this.clientState = ClientState.get(context.world().getRegistryKey());
+			this.clientState = ClientState.get(context.world().dimension());
 			this.frustum.setup(context);
 				this.profiler = context.profiler();
 		}

@@ -5,15 +5,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
-
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ColumnPos;
+import net.minecraft.world.level.ChunkPos;
 import it.unimi.dsi.fastutil.HashCommon;
 import org.jetbrains.annotations.Range;
-
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ColumnPos;
-import net.minecraft.util.math.Vec3i;
-
 import builderb0y.bigglobe.math.BigGlobeMath;
 import builderb0y.scripting.bytecode.CastingSupport;
 
@@ -60,7 +57,7 @@ public class Permuter implements RandomGenerator {
 		this.seed = seed;
 	}
 
-	public static Permuter from(net.minecraft.util.math.random.Random random) {
+	public static Permuter from(net.minecraft.util.RandomSource random) {
 		return random instanceof MojangPermuter mojangPermuter ? mojangPermuter.permuter : new Permuter(random.nextLong());
 	}
 
@@ -387,12 +384,12 @@ public class Permuter implements RandomGenerator {
 	/**
 	permutes the seed with an Identifier.
 	first, the seed is permuted with the identifier's
-	{@link Identifier#getNamespace() namespace}
+	{@link ResourceLocation#getNamespace() namespace}
 	via {@link #permute(long, CharSequence)}.
 	next, the seed is permuted with the literal
 	char value ':' via {@link #permute(long, int)}.
 	lastly, the seed is permuted with the identifier's
-	{@link Identifier#getPath() path}, again using
+	{@link ResourceLocation#getPath() path}, again using
 	{@link #permute(long, CharSequence)}.
 	the reason for permuting with ':' is to ensure that
 	permute(seed, identifier) == permute(seed, identifier.toString()).
@@ -403,7 +400,7 @@ public class Permuter implements RandomGenerator {
 	when the string does not contain a namespace,
 	as the default namespace "minecraft" is used in this case.
 	*/
-	public static long permute(long seed, Identifier identifier) {
+	public static long permute(long seed, ResourceLocation identifier) {
 		seed = permute(seed, identifier.getNamespace());
 		seed = permute(seed, ':');
 		seed = permute(seed, identifier.getPath());

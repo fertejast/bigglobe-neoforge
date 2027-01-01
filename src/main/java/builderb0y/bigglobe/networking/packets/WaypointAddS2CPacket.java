@@ -4,13 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Text;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import builderb0y.bigglobe.blocks.CloudColor;
 import builderb0y.bigglobe.hyperspace.*;
 import builderb0y.bigglobe.mixinInterfaces.WaypointTracker;
@@ -53,10 +51,10 @@ public class WaypointAddS2CPacket implements S2CPlayPacketHandler<SyncedWaypoint
 		int flags = 0;
 		if (waypoint.owned()) flags |= HAS_OWNER;
 		if (manager.entrance != null) flags |= HAS_DISPLAYED_POSITION;
-		NbtElement name = TextCoding.toNbt(waypoint.name());
+		Tag name = TextCoding.toNbt(waypoint.name());
 		if (name != null) flags |= HAS_NAME;
 
-		PacketByteBuf buffer = this.buffer();
+		FriendlyByteBuf buffer = this.buffer();
 		buffer.writeByte(flags);
 		buffer.writeVarInt(waypoint.id());
 		buffer.writeVarInt(waypoint.entityId());
@@ -70,7 +68,7 @@ public class WaypointAddS2CPacket implements S2CPlayPacketHandler<SyncedWaypoint
 
 	@Override
 	@Environment(EnvType.CLIENT)
-	public SyncedWaypointData decode(PacketByteBuf buffer) {
+	public SyncedWaypointData decode(FriendlyByteBuf buffer) {
 		int flags = buffer.readByte();
 		boolean owned = (flags & HAS_OWNER) != 0;
 		boolean hasDisplayedPosition = (flags & HAS_DISPLAYED_POSITION) != 0;
@@ -79,7 +77,7 @@ public class WaypointAddS2CPacket implements S2CPlayPacketHandler<SyncedWaypoint
 		int entityID = buffer.readVarInt();
 		PackedWorldPos destination = PackedWorldPos.read(buffer);
 		PackedWorldPos displayedPosition = hasDisplayedPosition ? PackedWorldPos.readPositionOnly(buffer, HyperspaceConstants.WORLD_KEY) : destination;
-		Text name = hasName ? TextCoding.read(buffer) : null;
+		Component name = hasName ? TextCoding.read(buffer) : null;
 		CloudColor color = CloudColor.VALUES[buffer.readUnsignedByte()];
 		return new SyncedWaypointData(id, entityID, owned, destination, displayedPosition, name, color);
 	}
@@ -87,7 +85,7 @@ public class WaypointAddS2CPacket implements S2CPlayPacketHandler<SyncedWaypoint
 	@Override
 	@Environment(EnvType.CLIENT)
 	public void process(SyncedWaypointData waypoint, PacketSender responseSender) {
-		ClientPlayerEntity player = MinecraftClient.getInstance().player;
+		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
 			PlayerWaypointManager manager = PlayerWaypointManager.get(player);
 			if (manager != null) {

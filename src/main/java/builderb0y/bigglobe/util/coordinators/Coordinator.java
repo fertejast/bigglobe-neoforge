@@ -4,26 +4,23 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.Entity;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.math.BlockBox;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.chunk.Chunk;
-
 import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.util.Symmetry;
 import builderb0y.bigglobe.util.coordinators.AbstractLimitAreaCoordinator.InBox;
@@ -46,10 +43,10 @@ public interface Coordinator {
 	creates a Coordinator which delegates all calls to the provided world,
 	without performing any pre-processing on the coordinates.
 	the setBlockFlags are used as the flags in
-	{@link StructureWorldAccess#setBlockState(BlockPos, BlockState, int)}
+	{@link WorldGenLevel#setBlock(BlockPos, BlockState, int)}
 	when calling {@link #setBlockState(int, int, int, BlockState)} and similar methods.
 	*/
-	public static Coordinator forWorld(StructureWorldAccess world, int setBlockFlags) {
+	public static Coordinator forWorld(WorldGenLevel world, int setBlockFlags) {
 		return new WorldCoordinator(world, setBlockFlags);
 	}
 
@@ -57,7 +54,7 @@ public interface Coordinator {
 	creates a Coordinator which delegates all calls to the provided chunk,
 	without performing any pre-processing on the coordinates.
 	*/
-	public static Coordinator forChunk(Chunk chunk) {
+	public static Coordinator forChunk(ChunkAccess chunk) {
 		return new ChunkCoordinator(chunk);
 	}
 
@@ -244,19 +241,19 @@ public interface Coordinator {
 	*/
 	public default Stream<BlockPos> streamCoordinates(int x, int y, int z) {
 		Stream.Builder<BlockPos> builder = Stream.builder();
-		this.getCoordinates(x, y, z, (BlockPos.Mutable pos) -> builder.accept(pos.toImmutable()));
+		this.getCoordinates(x, y, z, (BlockPos.MutableBlockPos pos) -> builder.accept(pos.immutable()));
 		return builder.build();
 	}
 
 	public default Stream<BlockPos> streamCoordinatesCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
 		Stream.Builder<BlockPos> builder = Stream.builder();
-		this.getCoordinatesCuboid(minX, minY, minZ, maxX, maxY, maxZ, (BlockPos.Mutable pos) -> builder.accept(pos.toImmutable()));
+		this.getCoordinatesCuboid(minX, minY, minZ, maxX, maxY, maxZ, (BlockPos.MutableBlockPos pos) -> builder.accept(pos.immutable()));
 		return builder.build();
 	}
 
 	public default Stream<BlockPos> streamCoordinatesLine(int x, int y, int z, int dx, int dy, int dz, int length) {
 		Stream.Builder<BlockPos> builder = Stream.builder();
-		this.getCoordinatesLine(x, y, z, dx, dy, dz, length, (BlockPos.Mutable pos) -> builder.accept(pos.toImmutable()));
+		this.getCoordinatesLine(x, y, z, dx, dy, dz, length, (BlockPos.MutableBlockPos pos) -> builder.accept(pos.immutable()));
 		return builder.build();
 	}
 
@@ -328,7 +325,7 @@ public interface Coordinator {
 	pre-processed) coordinates, invokes the action at those coordinates
 	using the {@link BlockEntity} as the extra argument for the action.
 	the generic type B is not bounded to extend BlockEntity to
-	allow it to be an interface type. for example, {@link Inventory}.
+	allow it to be an interface type. for example, {@link Container}.
 	*/
 	public default <B> void getBlockEntity(int x, int y, int z, Class<B> blockEntityType, CoordinateConsumer<B> action) {
 		this.genericPos(x, y, z, blockEntityType, action, CoordinatorBiConsumer.getBlockEntityByClass());
@@ -364,19 +361,19 @@ public interface Coordinator {
 	coordinates, using the Chunk at those
 	coordinates as the extra argument for the action.
 	*/
-	public default void getChunk(int x, int y, int z, CoordinateConsumer<Chunk> action) {
+	public default void getChunk(int x, int y, int z, CoordinateConsumer<ChunkAccess> action) {
 		this.genericPos(x, y, z, action, CoordinatorConsumer.getChunk());
 	}
 
-	public default void getChunkCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CoordinateConsumer<Chunk> action) {
+	public default void getChunkCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CoordinateConsumer<ChunkAccess> action) {
 		this.genericCuboid(minX, minY, minZ, maxX, maxY, maxZ, action, CoordinatorConsumer.getChunk());
 	}
 
-	public default void getChunkLine(int x, int y, int z, int dx, int dy, int dz, int length, CoordinateConsumer<Chunk> action) {
+	public default void getChunkLine(int x, int y, int z, int dx, int dy, int dz, int length, CoordinateConsumer<ChunkAccess> action) {
 		this.genericLine(x, y, z, dx, dy, dz, length, action, LineConsumer.getChunk());
 	}
 
-	public default void getChunkLine(int x, int y, int z, int dx, int dy, int dz, CoordinateConsumer<Chunk>... actions) {
+	public default void getChunkLine(int x, int y, int z, int dx, int dy, int dz, CoordinateConsumer<ChunkAccess>... actions) {
 		this.genericLine(x, y, z, dx, dy, dz, LineConsumer.getChunk(), actions);
 	}
 
@@ -524,15 +521,15 @@ public interface Coordinator {
 	lastly, invokes the entityAction at those coordinates using the
 	list of entities as the extra argument for the entityAction.
 	*/
-	public default <E extends Entity> void getEntities(int x, int y, int z, Class<E> entityType, CoordinateSupplier<Box> boxSupplier, CoordinateConsumer<List<E>> entityAction) {
+	public default <E extends Entity> void getEntities(int x, int y, int z, Class<E> entityType, CoordinateSupplier<AABB> boxSupplier, CoordinateConsumer<List<E>> entityAction) {
 		this.genericPos(x, y, z, entityType, boxSupplier, entityAction, CoordinatorTriConsumer.getEntities());
 	}
 
-	public default <E extends Entity> void getEntitiesCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Class<E> entityType, CoordinateSupplier<Box> boxSupplier, CoordinateConsumer<List<E>> entityAction) {
+	public default <E extends Entity> void getEntitiesCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Class<E> entityType, CoordinateSupplier<AABB> boxSupplier, CoordinateConsumer<List<E>> entityAction) {
 		this.genericCuboid(minX, minY, minZ, maxX, maxY, maxZ, entityType, boxSupplier, entityAction, CoordinatorTriConsumer.getEntities());
 	}
 
-	public default <E extends Entity> void getEntitiesLine(int x, int y, int z, int dx, int dy, int dz, int length, Class<E> entityType, CoordinateSupplier<Box> boxSupplier, CoordinateConsumer<List<E>> entityAction) {
+	public default <E extends Entity> void getEntitiesLine(int x, int y, int z, int dx, int dy, int dz, int length, Class<E> entityType, CoordinateSupplier<AABB> boxSupplier, CoordinateConsumer<List<E>> entityAction) {
 		this.genericLine(x, y, z, dx, dy, dz, length, entityType, boxSupplier, entityAction, LineTriConsumer.getEntities());
 	}
 
@@ -551,19 +548,19 @@ public interface Coordinator {
 	in other words, this method will NOT abort on
 	the first null returned by the supplier.
 	*/
-	public default void addEntity(int x, int y, int z, CoordinateFunction<ServerWorld, Entity> supplier) {
+	public default void addEntity(int x, int y, int z, CoordinateFunction<ServerLevel, Entity> supplier) {
 		this.genericPos(x, y, z, supplier, CoordinatorConsumer.addEntity());
 	}
 
-	public default void addEntityCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CoordinateFunction<ServerWorld, Entity> supplier) {
+	public default void addEntityCuboid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CoordinateFunction<ServerLevel, Entity> supplier) {
 		this.genericCuboid(minX, minY, minZ, maxX, maxY, maxZ, supplier, CoordinatorConsumer.addEntity());
 	}
 
-	public default void addEntityLine(int x, int y, int z, int dx, int dy, int dz, int length, CoordinateFunction<ServerWorld, Entity> supplier) {
+	public default void addEntityLine(int x, int y, int z, int dx, int dy, int dz, int length, CoordinateFunction<ServerLevel, Entity> supplier) {
 		this.genericLine(x, y, z, dx, dy, dz, length, supplier, LineConsumer.addEntity());
 	}
 
-	public default void addEntityLine(int x, int y, int z, int dx, int dy, int dz, CoordinateFunction<ServerWorld, Entity>... suppliers) {
+	public default void addEntityLine(int x, int y, int z, int dx, int dy, int dz, CoordinateFunction<ServerLevel, Entity>... suppliers) {
 		this.genericLine(x, y, z, dx, dy, dz, LineConsumer.addEntity(), suppliers);
 	}
 
@@ -678,9 +675,9 @@ public interface Coordinator {
 	rotates all coordinates about the origin by the provided amount before using them.
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support rotation via
-	{@link BlockState#rotate(BlockRotation)} will be rotated accordingly.
+	{@link BlockState#rotate(Rotation)} will be rotated accordingly.
 	*/
-	public default Coordinator rotate1x(BlockRotation rotation) {
+	public default Coordinator rotate1x(Rotation rotation) {
 		return this.symmetric(Symmetry.of(rotation));
 	}
 
@@ -691,7 +688,7 @@ public interface Coordinator {
 	use translate(centerOfRotation).rotate4x90().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support rotation via
-	{@link BlockState#rotate(BlockRotation)} will be rotated accordingly.
+	{@link BlockState#rotate(Rotation)} will be rotated accordingly.
 	*/
 	public default Coordinator rotate4x90() {
 		return this.symmetric(Symmetry.IDENTITY, Symmetry.ROTATE_90, Symmetry.ROTATE_180, Symmetry.ROTATE_270);
@@ -704,7 +701,7 @@ public interface Coordinator {
 	use translate(centerOfRotation).rotate2x180().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support rotation via
-	{@link BlockState#rotate(BlockRotation)} will be rotated accordingly.
+	{@link BlockState#rotate(Rotation)} will be rotated accordingly.
 	*/
 	public default Coordinator rotate2x180() {
 		return this.symmetric(Symmetry.IDENTITY, Symmetry.ROTATE_180);
@@ -716,7 +713,7 @@ public interface Coordinator {
 	use translate(centerOfFlip).flip1X().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support flipping via
-	{@link BlockState#mirror(BlockMirror)} will be flipped accordingly.
+	{@link BlockState#mirror(Mirror)} will be flipped accordingly.
 	*/
 	public default Coordinator flip1X() {
 		return this.symmetric(Symmetry.FLIP_0);
@@ -728,7 +725,7 @@ public interface Coordinator {
 	use translate(centerOfFlip).flip1Z().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support flipping via
-	{@link BlockState#mirror(BlockMirror)} will be flipped accordingly.
+	{@link BlockState#mirror(Mirror)} will be flipped accordingly.
 	*/
 	public default Coordinator flip1Z() {
 		return this.symmetric(Symmetry.FLIP_90);
@@ -742,7 +739,7 @@ public interface Coordinator {
 	use translate(centerOfFlip).flip2X().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support flipping via
-	{@link BlockState#mirror(BlockMirror)} will be flipped accordingly.
+	{@link BlockState#mirror(Mirror)} will be flipped accordingly.
 	*/
 	public default Coordinator flip2X() {
 		return this.symmetric(Symmetry.IDENTITY, Symmetry.FLIP_0);
@@ -756,7 +753,7 @@ public interface Coordinator {
 	use translate(centerOfFlip).flip2Z().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support flipping via
-	{@link BlockState#mirror(BlockMirror)} will be flipped accordingly.
+	{@link BlockState#mirror(Mirror)} will be flipped accordingly.
 	*/
 	public default Coordinator flip2Z() {
 		return this.symmetric(Symmetry.IDENTITY, Symmetry.FLIP_90);
@@ -769,7 +766,7 @@ public interface Coordinator {
 	use translate(centerOfFlip).flip4XZ().
 	when calling {@link #setBlockState(int, int, int, BlockState)}
 	or similar methods, any blocks which support flipping via
-	{@link BlockState#mirror(BlockMirror)} will be flipped accordingly.
+	{@link BlockState#mirror(Mirror)} will be flipped accordingly.
 	*/
 	public default Coordinator flip4XZ() {
 		return this.symmetric(Symmetry.IDENTITY, Symmetry.FLIP_90, Symmetry.FLIP_0, Symmetry.ROTATE_180);
@@ -819,12 +816,12 @@ public interface Coordinator {
 	and the returned Coordinator will respect these modifications.
 	the bounds of the box are INCLUSIVE!
 	*/
-	public default Coordinator inBox(BlockBox box, boolean lazy) {
+	public default Coordinator inBox(BoundingBox box, boolean lazy) {
 		if (lazy) {
 			return new LazyInBox(this, box);
 		}
 		else {
-			return this.inBox(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ());
+			return this.inBox(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
 		}
 	}
 }

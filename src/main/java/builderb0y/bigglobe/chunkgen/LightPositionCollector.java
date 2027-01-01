@@ -1,9 +1,8 @@
 package builderb0y.bigglobe.chunkgen;
 
 import java.util.*;
-
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.chunk.ProtoChunk;
 
 /**
 efficient temporary storage for 0-4096 BlockPos's inside the same ChunkSection volume.
