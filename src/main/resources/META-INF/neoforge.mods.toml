@@ -5,6 +5,8 @@ issueTrackerURL = "https://github.com/fertejast/bigglobe-neoforge/issues"
 
 [[mods]]
 modId = "bigglobe"
+logoFile = "bigglobe_fox.png"
+logoBlur = true
 version = "5.3.2-neoforge.1"
 displayName = "Big Globe (unofficial NeoForge port)"
 authors = "Builderb0y (original mod)"
