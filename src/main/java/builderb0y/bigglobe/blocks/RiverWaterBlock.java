@@ -3,15 +3,10 @@ package builderb0y.bigglobe.blocks;
 import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.Nullable;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -109,30 +104,8 @@ public class RiverWaterBlock extends LiquidBlock {
 	@Override
 	public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
 		super.animateTick(state, world, pos, random);
-		ClientState clientState;
-		if (world.isClientSide() && (clientState = ClientState.get(world)) != null && clientState.dangerousRapids) {
-			if (random.nextInt(64) == 0) {
-				world.playSound(Minecraft.getInstance().player, pos, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 4.0F, random.nextFloat() + 0.5F);
-			}
-			if (world.getBlockState(pos.above()).getBlock() != this) {
-				//world.addParticle() has an overload which takes particle velocity,
-				//but falling water particles in particular don't use the velocity parameter.
-				//so, I have to set the velocity manually.
-				Particle particle = Minecraft.getInstance().particleEngine.createParticle(
-					ParticleTypes.FALLING_WATER,
-					pos.getX() + random.nextDouble(),
-					pos.getY() + random.nextDouble(),
-					pos.getZ() + random.nextDouble(),
-					0.0D,
-					0.0D,
-					0.0D
-				);
-				if (particle != null) {
-					Vec3 velocity = world.getFluidState(pos).getFlow(world, pos);
-					particle.setParticleSpeed(velocity.x * 0.25D, (velocity.y + random.nextDouble()) * 0.25D, velocity.z * 0.25D);
-				}
-			}
-		}
+		//kept in a separate class, so that the dedicated server's bytecode verifier never sees client classes here.
+		if (world.isClientSide()) RiverWaterEffects.animate(this, world, pos, random);
 	}
 
 	@Override
