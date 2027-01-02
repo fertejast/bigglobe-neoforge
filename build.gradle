@@ -41,6 +41,6 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar') { //test fixtures used by SmokeTest.
-	exclude 'data/bigglobe/structure/empty.nbt'
+	exclude 'data/bigglobe/structure/empty.nbt', 'smoketest_pack/**'
 	from('LICENSE.txt')
 	from(new File(autoCodec, 'LICENSE.txt')) { rename { 'LICENSE-AutoCodec.txt' } } }
