@@ -16,6 +16,10 @@ jobs:
           cp=$(find ~/.gradle ~/.m2 -name 'asm-9*.jar' | grep -v sources | head -1):$(find ~/.gradle -name 'asm-tree-9*.jar' | grep -v sources | head -1)
           jars=$(find build/moddev/artifacts -name '*.jar' ! -name '*sources*' ! -name '*resources*')
           java -cp "$cp" tools/MixinCheck.java build/classes/java/main/builderb0y/bigglobe/mixins $jars
+      - name: Check for client classes in common code
+        run: |
+          cp=$(find ~/.gradle ~/.m2 -name 'asm*-9*.jar' | grep -vE 'sources|javadoc' | tr '\n' ':')
+          java -cp "$cp" tools/DistCheck.java build/classes/java/main
       - name: Smoke test (game test server)
         run: |
           timeout 600 ./gradlew runGameTestServer --no-daemon > smoke.log 2>&1 || echo "exit $?"
