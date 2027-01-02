@@ -24,7 +24,7 @@ jobs:
       - name: Download other mods to test with
         run: |
           mkdir -p run/mods
-          for slug in sodium create mekanism immersiveengineering create-industry create-tfmg; do
+          for slug in create mekanism immersiveengineering create-tfmg; do
             json=$(curl -fsSG "https://api.modrinth.com/v2/project/$slug/version" --data-urlencode 'loaders=["neoforge"]' --data-urlencode 'game_versions=["1.21.1"]') || { echo "SMOKE no project $slug"; continue; }
             url=$(echo "$json" | jq -r '.[0].files[0].url // empty')
             [ -n "$url" ] || { echo "SMOKE no version of $slug"; continue; }
@@ -49,6 +49,9 @@ jobs:
           BIGGLOBE_CLIENT_SMOKE: 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick > /dev/null
+          #client-only, so it can't be present on the server.
+          url=$(curl -fsSG https://api.modrinth.com/v2/project/sodium/version --data-urlencode 'loaders=["neoforge"]' --data-urlencode 'game_versions=["1.21.1"]' | jq -r '.[0].files[0].url')
+          curl -fsSL -o run/mods/sodium.jar "$url" && echo "SMOKE using $url"
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 ./gradlew runClient --no-daemon > client.log 2>&1 || echo "exit $?"
           echo "=== CLIENT ==="
           grep -nE "SMOKE|/(ERROR|FATAL)\]|Exception|Caused by|BUILD|Crash|OpenGL|GLFW" client.log | head -120 || true
