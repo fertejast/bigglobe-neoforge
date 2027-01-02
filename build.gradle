@@ -22,6 +22,10 @@ neoForge {
 		bigglobe { sourceSet sourceSets.main }
 	}
 	runs {
+		client {
+			type = 'client'
+			systemProperty 'bigglobe.clientSmokeTest', providers.environmentVariable('BIGGLOBE_CLIENT_SMOKE').getOrElse('false')
+		}
 		gameTestServer {
 			type = 'gameTestServer'
 			systemProperty 'bigglobe.mixinAudit', 'true'
@@ -41,6 +45,6 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar') { //test fixtures used by SmokeTest.
-	exclude 'data/bigglobe/structure/empty.nbt', 'smoketest_pack/**'
+	exclude 'data/bigglobe/structure/empty.nbt', 'smoketest_pack/**', 'builderb0y/bigglobe/*SmokeTest*'
 	from('LICENSE.txt')
 	from(new File(autoCodec, 'LICENSE.txt')) { rename { 'LICENSE-AutoCodec.txt' } } }

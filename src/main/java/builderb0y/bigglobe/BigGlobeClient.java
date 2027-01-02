@@ -46,6 +46,9 @@ public class BigGlobeClient {
 		if (ModList.get().isLoaded("cloth_config")) {
 			registerConfigScreen(container);
 		}
+		if (Boolean.getBoolean(BigGlobeMod.MODID + ".clientSmokeTest")) {
+			ClientSmokeTest.init();
+		}
 		BigGlobeMod.LOGGER.info("Done initializing client.");
 	}
 

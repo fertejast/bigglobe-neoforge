@@ -33,5 +33,22 @@ jobs:
           tail -40 smoke.log
           echo "=== STACKS ==="
           grep -E -A14 "^(java|net)[A-Za-z0-9_.$]*(Exception|Error)|Caused by" smoke.log | head -300 || true
+      - name: Client smoke test
+        env:
+          BIGGLOBE_CLIENT_SMOKE: 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 ./gradlew runClient --no-daemon > client.log 2>&1 || echo "exit $?"
+          echo "=== CLIENT ==="
+          grep -nE "SMOKE|/(ERROR|FATAL)\]|Exception|Caused by|BUILD|Crash|OpenGL|GLFW" client.log | head -120 || true
+          echo "=== CLIENTSTACKS ==="
+          grep -E -A25 "^(java|net)[A-Za-z0-9_.$]*(Exception|Error)|Caused by|Exception Details" client.log | head -200 || true
+          echo "=== CLIENTTAIL ==="
+          tail -30 client.log
+          if [ -f run/smoke.png ]; then
+            convert run/smoke.png -resize 640x -quality 70 shot.jpg
+            echo "=== SHOT ==="
+            base64 -w 1000 shot.jpg | sed 's/^/B64:/'
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: jar, path: build/libs/*.jar }
