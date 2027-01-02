@@ -1,6 +1,10 @@
 package builderb0y.bigglobe;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 import net.neoforged.bus.api.IEventBus;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -41,15 +45,25 @@ public class SmokeTest {
 			String generator = level.getChunkSource().getGenerator().getClass().getSimpleName();
 			for (int center : new int[] { 0, 1000 }) {
 				int nonEmptySections = 0;
+				Map<String, Integer> modBlocks = new TreeMap<>();
 				long start = System.currentTimeMillis();
-				for (int x = center; x < center + 3; x++) {
-					for (int z = center; z < center + 3; z++) {
+				for (int x = center; x < center + 8; x++) {
+					for (int z = center; z < center + 8; z++) {
 						ChunkAccess chunk = level.getChunk(x, z);
 						for (LevelChunkSection section : chunk.getSections()) {
-							if (!section.hasOnlyAir()) nonEmptySections++;
+							if (!section.hasOnlyAir()) {
+								nonEmptySections++;
+								section.getStates().count((state, count) -> {
+									var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+									if (!id.getNamespace().equals("minecraft") && !id.getNamespace().equals(BigGlobeMod.MODID)) {
+										modBlocks.merge(id.toString(), count, Integer::sum);
+									}
+								});
+							}
 						}
 					}
 				}
+				BigGlobeMod.LOGGER.info("SMOKE modblocks " + dimension + " " + center + ": " + modBlocks);
 				BigGlobeMod.LOGGER.info("SMOKE " + dimension + " (" + generator + ") at chunk " + center + ": " + nonEmptySections + " non-empty sections, " + (System.currentTimeMillis() - start) + " ms");
 			}
 		}

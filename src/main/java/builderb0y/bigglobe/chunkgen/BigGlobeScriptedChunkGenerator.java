@@ -521,7 +521,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 			this.seedSet = true;
 		}
 
-		return super.createState(structureSetRegistry, noiseConfig, seed);
+		return super.createState(ModFeatures.withoutReplacedStructureSets(structureSetRegistry), noiseConfig, seed);
 	}
 
 	public void initStructureManager(boolean structuresEnabled) {
@@ -978,6 +978,7 @@ public class BigGlobeScriptedChunkGenerator extends ChunkGenerator implements De
 				}
 			}
 			ScriptedColumnLookup.GLOBAL.accept(worldWrapper, this.feature_dispatcher::generateNormal);
+			ModFeatures.generate(this, world, chunk, this.columnSeed);
 		}
 		finally {
 			this.columnEntryRegistry.chunkReuseColumns.add(columns);
