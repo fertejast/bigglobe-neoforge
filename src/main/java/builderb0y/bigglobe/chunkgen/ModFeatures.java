@@ -10,6 +10,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -81,11 +82,26 @@ public class ModFeatures {
 			BuiltinStructureSets.NETHER_COMPLEXES,
 			BuiltinStructureSets.RUINED_PORTALS
 		);
-		return new HolderLookup.Delegate<>(lookup) {
+		return new HolderLookup<>() {
 
 			@Override
 			public Stream<Holder.Reference<StructureSet>> listElements() {
-				return super.listElements().filter(holder -> !replaced.contains(holder.key()));
+				return lookup.listElements().filter(holder -> !replaced.contains(holder.key()));
+			}
+
+			@Override
+			public Stream<HolderSet.Named<StructureSet>> listTags() {
+				return lookup.listTags();
+			}
+
+			@Override
+			public Optional<Holder.Reference<StructureSet>> get(ResourceKey<StructureSet> key) {
+				return lookup.get(key);
+			}
+
+			@Override
+			public Optional<HolderSet.Named<StructureSet>> get(TagKey<StructureSet> tag) {
+				return lookup.get(tag);
 			}
 		};
 	}
