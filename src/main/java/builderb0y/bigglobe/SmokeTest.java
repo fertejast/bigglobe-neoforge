@@ -55,4 +55,17 @@ public class SmokeTest {
 		}
 		helper.succeed();
 	}
+
+	@GameTest(template = "empty")
+	public static void soulLavaBurns(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(0, 1, 0);
+		helper.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE);
+		helper.setBlock(pos, builderb0y.bigglobe.blocks.BigGlobeBlocks.SOUL_LAVA);
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, pos);
+		helper.runAfterDelay(10L, () -> {
+			BigGlobeMod.LOGGER.info("SMOKE pig in soul lava: health " + pig.getHealth() + "/" + pig.getMaxHealth() + ", in lava " + pig.isInLava() + ", on fire " + pig.isOnFire());
+			helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), "soul lava did not hurt");
+			helper.succeed();
+		});
+	}
 }
