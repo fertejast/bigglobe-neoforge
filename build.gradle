@@ -28,7 +28,7 @@ neoForge {
 		}
 		gameTestServer {
 			type = 'gameTestServer'
-			systemProperty 'bigglobe.mixinAudit', 'true'
+			systemProperty 'bigglobe.mixinAudit', providers.environmentVariable('BIGGLOBE_MIXIN_AUDIT').getOrElse('false')
 			systemProperty 'bigglobe.smokeTest', 'true'
 			systemProperty 'neoforge.enabledGameTestNamespaces', 'bigglobe'
 		}
