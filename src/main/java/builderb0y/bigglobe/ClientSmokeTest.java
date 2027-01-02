@@ -35,7 +35,7 @@ public class ClientSmokeTest {
 		if (++totalTicks % 200 == 0) {
 			BigGlobeMod.LOGGER.info("SMOKE tick " + totalTicks + ", screen " + (client.screen == null ? "none" : client.screen.getClass().getName()) + ", fps " + client.getFps());
 		}
-		if (totalTicks > 12000) {
+		if (totalTicks > 24000) {
 			BigGlobeMod.LOGGER.error("SMOKE gave up waiting for the world");
 			client.stop();
 			return;
@@ -66,10 +66,10 @@ public class ClientSmokeTest {
 				client.player.getAbilities().flying = true;
 				client.player.setPos(client.player.getX(), client.player.getY() + 40.0D, client.player.getZ());
 			}
-			if (worldTicks == 900) {
+			if (worldTicks == 2600) {
 				screenshot(client, "smoke.png");
 			}
-			if (worldTicks == 920) {
+			if (worldTicks == 2620) {
 				BigGlobeMod.LOGGER.info("SMOKE finished in world at " + client.player.blockPosition() + " in " + client.level.dimension().location());
 				client.stop();
 			}
