@@ -66,10 +66,10 @@ public class ClientSmokeTest {
 				client.player.getAbilities().flying = true;
 				client.player.setPos(client.player.getX(), client.player.getY() + 40.0D, client.player.getZ());
 			}
-			if (worldTicks == 2600) {
+			if (worldTicks == 1200) {
 				screenshot(client, "smoke.png");
 			}
-			if (worldTicks == 2620) {
+			if (worldTicks == 1220) {
 				BigGlobeMod.LOGGER.info("SMOKE finished in world at " + client.player.blockPosition() + " in " + client.level.dimension().location());
 				client.stop();
 			}

@@ -1,5 +1,6 @@
 package builderb0y.bigglobe.fluids;
 
+import net.minecraft.world.level.pathfinder.PathType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -14,10 +15,24 @@ import builderb0y.bigglobe.BigGlobeMod;
 
 public class BigGlobeFluids {
 
+
 	public static final FluidType SOUL_LAVA_TYPE = Registry.register(
 		NeoForgeRegistries.FLUID_TYPES,
 		BigGlobeMod.modID("soul_lava"),
-		new FluidType(FluidType.Properties.create().lightLevel(15).density(3000).viscosity(6000).temperature(1300))
+		new SoulLavaFluidType(
+			FluidType.Properties
+			.create()
+			.lightLevel(15)
+			.density(3000)
+			.viscosity(6000)
+			.temperature(1300)
+			.canSwim(false)
+			.canDrown(false)
+			.fallDistanceModifier(0.5F)
+			.motionScale(0.0023333333333333335D)
+			.pathType(PathType.LAVA)
+			.adjacentPathType(null)
+		)
 	);
 
 	public static final FlowingFluid
