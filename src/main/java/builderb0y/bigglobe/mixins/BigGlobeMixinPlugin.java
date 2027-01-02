@@ -142,6 +142,7 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 		unconfigurable.add(mixinPackage + ".DhScriptedWorldGenerator_BackwardsCompatibility");
 		unconfigurable.add(mixinPackage + ".DispenserBlock_BehaviorsAccess");
 		unconfigurable.add(mixinPackage + ".Entity_CurrentIdGetter");
+		unconfigurable.add(mixinPackage + ".Entity_SoulLavaCountsAsLava");
 		unconfigurable.add(mixinPackage + ".FallingBlockEntity_DestroyOnLandingAccess");
 		unconfigurable.add(mixinPackage + ".Heightmap_StorageAccess");
 		unconfigurable.add(mixinPackage + ".InGameHud_DebugHudGetter");
