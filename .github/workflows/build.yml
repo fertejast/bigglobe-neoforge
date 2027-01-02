@@ -24,7 +24,7 @@ jobs:
       - name: Download other mods to test with
         run: |
           mkdir -p run/mods
-          for slug in create mekanism immersiveengineering create-tfmg; do
+          for slug in create mekanism immersiveengineering tfmg-community-edition; do
             json=$(curl -fsSG "https://api.modrinth.com/v2/project/$slug/version" --data-urlencode 'loaders=["neoforge"]' --data-urlencode 'game_versions=["1.21.1"]') || { echo "SMOKE no project $slug"; continue; }
             url=$(echo "$json" | jq -r '.[0].files[0].url // empty')
             [ -n "$url" ] || { echo "SMOKE no version of $slug"; continue; }
