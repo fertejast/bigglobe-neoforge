@@ -9,6 +9,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 import builderb0y.bigglobe.blocks.BigGlobeBlocks;
@@ -18,7 +20,7 @@ import builderb0y.bigglobe.entities.BigGlobeEntityRenderers;
 import builderb0y.bigglobe.fluids.BigGlobeFluids;
 import builderb0y.bigglobe.hyperspace.HyperspaceDimensionEffects;
 import builderb0y.bigglobe.items.BigGlobeItems;
-import builderb0y.bigglobe.particles.BigGlobeParticles;
+import builderb0y.bigglobe.particles.SporeParticles;
 import builderb0y.bigglobe.rendering.lods.LodSystem;
 import builderb0y.bigglobe.scripting.ClientPrintSink;
 import builderb0y.scripting.environments.BuiltinScriptEnvironment;
@@ -35,11 +37,12 @@ public class BigGlobeClient {
 			BigGlobeItems.initClient();
 			LodSystem.init();
 		}));
-		BigGlobeBlocks.registerColors(modBus);
-		BigGlobeItems.registerColors(modBus);
-		BigGlobeFluids.initClient(modBus);
+		//lambdas rather than method references, so that these classes are only initialized when the events fire.
+		modBus.addListener((RegisterColorHandlersEvent.Block event) -> BigGlobeBlocks.registerColors(event));
+		modBus.addListener((RegisterColorHandlersEvent.Item event) -> BigGlobeItems.registerColors(event));
+		modBus.addListener((RegisterClientExtensionsEvent event) -> BigGlobeFluids.registerClientExtensions(event));
 		BigGlobeEntityRenderers.init(modBus);
-		BigGlobeParticles.initClient(modBus);
+		SporeParticles.initClient(modBus);
 		HyperspaceDimensionEffects.init(modBus);
 		BigGlobeCommands.initClient();
 		BuiltinScriptEnvironment.PRINTER = new ClientPrintSink();

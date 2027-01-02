@@ -305,14 +305,12 @@ public class BigGlobeItems {
 		NeoForge.EVENT_BUS.addListener(SurfaceDecorationPlacement::onUseItemOnBlock);
 	}
 
-	public static void registerColors(IEventBus modBus) {
-		modBus.addListener((RegisterColorHandlersEvent.Item event) -> {
+	public static void registerColors(RegisterColorHandlersEvent.Item event) {
 			event.register(
 				(ItemStack stack, int tintIndex) -> GrassColor.get(0.5D, 1.0D),
 				OVERGROWN_PODZOL,
 				SHORT_GRASS
 			);
-		});
 	}
 
 	@SuppressWarnings("UnstableApiUsage")

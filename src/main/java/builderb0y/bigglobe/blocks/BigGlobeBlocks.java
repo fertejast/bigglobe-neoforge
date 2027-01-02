@@ -1,6 +1,5 @@
 package builderb0y.bigglobe.blocks;
 
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.neoforged.neoforge.common.NeoForge;
@@ -1055,8 +1054,7 @@ public class BigGlobeBlocks {
 		}
 	}
 
-	public static void registerColors(IEventBus modBus) {
-		modBus.addListener((RegisterColorHandlersEvent.Block event) -> {
+	public static void registerColors(RegisterColorHandlersEvent.Block event) {
 			event.register(
 			(BlockState state, BlockAndTintGetter world, BlockPos pos, int tintIndex) -> (
 				world != null && pos != null
@@ -1084,6 +1082,5 @@ public class BigGlobeBlocks {
 			BLUEBONNETS,
 			VIOLETS
 		);
-		});
 	}
 }

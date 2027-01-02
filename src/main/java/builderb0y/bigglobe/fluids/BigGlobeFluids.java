@@ -26,8 +26,7 @@ public class BigGlobeFluids {
 
 	public static void init() {}
 
-	public static void initClient(IEventBus modBus) {
-		modBus.addListener((RegisterClientExtensionsEvent event) -> {
+	public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
 			event.registerFluidType(
 				new IClientFluidTypeExtensions() {
 
@@ -43,7 +42,6 @@ public class BigGlobeFluids {
 				},
 				SOUL_LAVA_TYPE
 			);
-		});
 	}
 
 	public static <F extends Fluid> F register(String name, F fluid) {
