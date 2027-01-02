@@ -39,10 +39,11 @@ public class DistCheck {
 		protected boolean isInterface(Type type) { return false; }
 
 		@Override
-		protected Type getSuperClass(Type type) { return Type.getObjectType("java/lang/Object"); }
+		//must return null for Object, or else merging two types loops forever.
+		protected Type getSuperClass(Type type) { return type.getInternalName().equals("java/lang/Object") ? null : Type.getObjectType("java/lang/Object"); }
 
 		@Override
-		protected boolean isAssignableFrom(Type to, Type from) { return to.equals(from); }
+		protected boolean isAssignableFrom(Type to, Type from) { return to.equals(from) || to.equals(Type.getObjectType("java/lang/Object")); }
 	}
 
 	public static void main(String[] args) throws Exception {
