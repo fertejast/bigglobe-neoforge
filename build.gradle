@@ -9,9 +9,12 @@ base { archivesName = 'bigglobe-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
-	mavenLocal()
 	maven { url = 'https://maven.shedaniel.me/' }
 }
+
+//AutoCodec reflects into mod classes, so it has to be part of the mod's own module.
+def autoCodec = file('../AutoCodec')
+sourceSets.main.java.srcDir new File(autoCodec, 'src/main/java')
 
 neoForge {
 	version = project.neo_version
@@ -27,9 +30,6 @@ neoForge {
 }
 
 dependencies {
-	implementation('builderb0y:autocodec:6.0.3') { transitive = false }
-	jarJar('builderb0y:autocodec:[6.0.3,7)')
-	additionalRuntimeClasspath 'builderb0y:autocodec:6.0.3'
 	compileOnly 'me.shedaniel.cloth:cloth-config-neoforge:15.0.140'
 }
 
@@ -38,4 +38,5 @@ tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs += ['-parameters', '-Xmaxerrs', '20000']
 }
 
-tasks.named('jar') { from('LICENSE.txt') }
+tasks.named('jar') { from('LICENSE.txt')
+	from(new File(autoCodec, 'LICENSE.txt')) { rename { 'LICENSE-AutoCodec.txt' } } }

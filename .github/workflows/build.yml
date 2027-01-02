@@ -7,15 +7,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - name: AutoCodec
-        run: |
-          git clone https://github.com/Builderb0y/AutoCodec ../AutoCodec
-          cd ../AutoCodec
-          git tag --list 'V6*'
-          git checkout V6.0.3
-          ls
-          chmod +x gradlew && JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew publishToMavenLocal --no-daemon
-          find ~/.m2/repository/builderb0y
+      - name: AutoCodec sources
+        run: git clone --depth 1 --branch V6.0.3 https://github.com/Builderb0y/AutoCodec ../AutoCodec
       - name: Build
         run: ./gradlew build --no-daemon --stacktrace
       - name: Check mixin targets
