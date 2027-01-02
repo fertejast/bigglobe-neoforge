@@ -26,6 +26,9 @@ jobs:
           grep -nE "ERROR|FATAL|Exception|Caused by|Mixin|Done \(|Performing audit|Audit complete|BUILD" smoke.log | head -120 || true
           echo "=== WARNINGS ==="
           grep -E "SMOKE|/(WARN|ERROR)\]|tests? (passed|failed)|required tests" smoke.log | head -150 || true
+          echo "=== DETAILS ==="
+          grep -m2 -A40 "Script source was" smoke.log || true
+          grep -m3 -A14 "Exception Details" smoke.log || true
           echo "=== TAIL ==="
           tail -40 smoke.log
           echo "=== STACKS ==="
