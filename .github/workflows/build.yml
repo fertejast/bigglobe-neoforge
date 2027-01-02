@@ -27,7 +27,7 @@ jobs:
           echo "=== WARNINGS ==="
           grep -E "SMOKE|/(WARN|ERROR)\]|tests? (passed|failed)|required tests" smoke.log | head -150 || true
           echo "=== DETAILS ==="
-          grep -m2 -A40 "Script source was" smoke.log || true
+          grep -m2 -A60 "Exception was" smoke.log | grep -vE "^[0-9]+:\s|jdk.internal" | head -80 || true
           grep -m3 -A14 "Exception Details" smoke.log || true
           echo "=== TAIL ==="
           tail -40 smoke.log
