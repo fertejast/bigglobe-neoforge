@@ -19,6 +19,8 @@ jobs:
       - name: Smoke test (game test server)
         run: |
           timeout 600 ./gradlew runGameTestServer --no-daemon > smoke.log 2>&1 || echo "exit $?"
-          grep -nE "ERROR|FATAL|Exception|Caused by|Mixin|Done \(|Performing audit|Audit complete|BUILD" smoke.log | head -150 || true
+          grep -nE "ERROR|FATAL|Exception|Caused by|Mixin|Done \(|Performing audit|Audit complete|BUILD" smoke.log | head -80 || true
+          echo "=== STACKS ==="
+          grep -E -A14 "^(java|net)[A-Za-z0-9_.$]*(Exception|Error)|Caused by" smoke.log | head -250 || true
       - uses: actions/upload-artifact@v4
         with: { name: jar, path: build/libs/*.jar }
