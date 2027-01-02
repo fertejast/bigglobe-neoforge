@@ -91,8 +91,6 @@ public class BigGlobeMixinPlugin implements IMixinConfigPlugin {
 		defaults.put(mixinPackage + ".HuskEntity_AllowSpawningUndergroundInBigGlobeWorlds",                                      Boolean.TRUE);
 		defaults.put(mixinPackage + ".IglooGeneratorPiece_DontMoveInBigGlobeWorlds",                                             Boolean.TRUE);
 		defaults.put(mixinPackage + ".ImmersivePortals_NetherPortalMatcher_PlacePortalHigherInBigGlobeWorlds",                   Boolean.TRUE);
-		defaults.put(mixinPackage + ".Items_PlaceableFlint",                                                                     Boolean.TRUE);
-		defaults.put(mixinPackage + ".Items_PlaceableSticks",                                                                    Boolean.TRUE);
 		defaults.put(mixinPackage + ".MinecraftClient_LoadingFinishedHook",                                                      Boolean.TRUE);
 		defaults.put(mixinPackage + ".MinecraftServer_InitializeSpawnPoint",                                                     Boolean.TRUE);
 		defaults.put(mixinPackage + ".MinecraftServer_LoadSmallerSpawnArea",                                                     Boolean.FALSE);

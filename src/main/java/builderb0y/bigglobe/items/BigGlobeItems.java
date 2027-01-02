@@ -302,6 +302,7 @@ public class BigGlobeItems {
 				}
 			});
 		modBus.addListener(BigGlobeItems::addToTabs);
+		NeoForge.EVENT_BUS.addListener(SurfaceDecorationPlacement::onUseItemOnBlock);
 	}
 
 	public static void registerColors(IEventBus modBus) {

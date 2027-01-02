@@ -28,7 +28,7 @@ public class CreateWorldScreen_MakeBigGlobeTheDefaultWorldType {
 	@Mixin(targets = "net/minecraft/client/gui/screens/worldselection/CreateWorldScreen$WorldTab")
 	static class WorldTab_HandleUnknownWorldTypesSanely {
 
-		@WrapOperation(method = "method_48673", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/CycleButton;active:Z"))
+		@WrapOperation(method = "lambda$new$1", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/CycleButton;active:Z"))
 		private void bigglobe_adjustWorldPreset(CycleButton<?> instance, boolean value, Operation<Void> original) {
 			original.call(instance, true);
 		}

@@ -71,8 +71,6 @@ import builderb0y.bigglobe.BigGlobeMod;
 import builderb0y.bigglobe.brewing.BigGlobeBrewing;
 import builderb0y.bigglobe.fluids.BigGlobeFluids;
 import builderb0y.bigglobe.mixinInterfaces.MutableBlockEntityType;
-import builderb0y.bigglobe.mixins.Items_PlaceableFlint;
-import builderb0y.bigglobe.mixins.Items_PlaceableSticks;
 import builderb0y.bigglobe.versions.RegistryVersions;
 
 public class BigGlobeBlocks {
@@ -148,7 +146,7 @@ public class BigGlobeBlocks {
 	/**
 	these blocks are referenced very early during *minecraft's* initialization,
 	before mods are loaded, via mixin.
-	see {@link Items_PlaceableSticks} and {@link Items_PlaceableFlint}.
+	see SurfaceDecorationPlacement.
 	bad things happen when BigGlobeBlocks registers its blocks too early.
 	so instead we have a separate class to hold these blocks
 	which doesn't register them on class initialization.

@@ -32,4 +32,9 @@ public class FlintBlock extends SurfaceMaterialDecorationBlock {
 	public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
+
+	@Override
+	public net.minecraft.world.item.Item asItem() {
+		return net.minecraft.world.item.Items.FLINT;
+	}
 }

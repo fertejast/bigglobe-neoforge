@@ -39,8 +39,6 @@
 		"HuskEntity_AllowSpawningUndergroundInBigGlobeWorlds",
 		"IglooGeneratorPiece_DontMoveInBigGlobeWorlds",
 		"ItemStack_DynamicMaxDamage",
-		"Items_PlaceableFlint",
-		"Items_PlaceableSticks",
 		"MinecraftServer_InitializeSpawnPoint",
 		"MinecraftServer_SessionAccess",
 		"MobSpawnerLogic_GettersAndSettersForEverything",
