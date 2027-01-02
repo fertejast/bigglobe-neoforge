@@ -66,6 +66,12 @@ jobs:
             echo "=== SHOT ==="
             base64 -w 1000 shot.jpg | sed 's/^/B64:/'
           fi
+          if [ -f run/config.png ]; then
+            convert run/config.png -resize 854x -quality 75 config.jpg
+            base64 -w 1000 config.jpg | sed 's/^/C64:/'
+          fi
+          echo "=== CONFIGFILE ==="
+          head -40 run/config/bigglobe/bigglobe.json5 || true
           echo "SMOKE blit errors: $(grep -c "glBlitFramebuffer" client.log)"
           grep -q "SMOKE finished in world" client.log || { echo "CLIENT SMOKE TEST FAILED"; exit 1; }
       - uses: actions/upload-artifact@v4

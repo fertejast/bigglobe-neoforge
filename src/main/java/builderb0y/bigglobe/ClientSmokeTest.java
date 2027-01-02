@@ -1,6 +1,14 @@
 package builderb0y.bigglobe;
 
 import java.io.File;
+import java.nio.file.Files;
+
+import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.ConfigData;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import builderb0y.bigglobe.config.BigGlobeConfig;
+import builderb0y.bigglobe.config.BigGlobeConfigLoader;
 
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -70,6 +78,19 @@ public class ClientSmokeTest {
 				screenshot(client, "smoke.png");
 			}
 			if (worldTicks == 3620) {
+				//the same factory which the "Config" button in the mod list uses.
+				var container = ModList.get().getModContainerById(BigGlobeMod.MODID).orElseThrow();
+				var factory = IConfigScreenFactory.getForMod(container.getModInfo());
+				BigGlobeMod.LOGGER.info("SMOKE config screen factory present: " + factory.isPresent() + ", file exists: " + Files.exists(BigGlobeConfigLoader.CONFIG_FILE));
+				factory.ifPresent((IConfigScreenFactory present) -> client.setScreen(present.createScreen(container, null)));
+			}
+			if (worldTicks == 3660) {
+				BigGlobeMod.LOGGER.info("SMOKE config screen: " + (client.screen == null ? "none" : client.screen.getClass().getName()));
+				screenshot(client, "config.png");
+				AutoConfig.getConfigHolder(BigGlobeConfig.class.asSubclass(ConfigData.class)).save();
+				BigGlobeMod.LOGGER.info("SMOKE saved config, file exists: " + Files.exists(BigGlobeConfigLoader.CONFIG_FILE));
+			}
+			if (worldTicks == 3680) {
 				BigGlobeMod.LOGGER.info("SMOKE finished in world at " + client.player.blockPosition() + " in " + client.level.dimension().location());
 				client.stop();
 			}

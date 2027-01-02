@@ -36,7 +36,13 @@ neoForge {
 }
 
 dependencies {
-	compileOnly 'me.shedaniel.cloth:cloth-config-neoforge:15.0.140'
+	//provides the config screen. bundled so that it works without installing anything else.
+	jarJar(implementation('me.shedaniel.cloth:cloth-config-neoforge')) {
+		version {
+			strictly '[15.0,16)'
+			prefer '15.0.140'
+		}
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {
