@@ -24,6 +24,10 @@ jobs:
         run: |
           timeout 600 ./gradlew runGameTestServer --no-daemon > smoke.log 2>&1 || echo "exit $?"
           grep -nE "ERROR|FATAL|Exception|Caused by|Mixin|Done \(|Performing audit|Audit complete|BUILD" smoke.log | head -120 || true
+          echo "=== WARNINGS ==="
+          grep -E "/(WARN|ERROR)\]|tests? (passed|failed)|required tests" smoke.log | head -150 || true
+          echo "=== TAIL ==="
+          tail -40 smoke.log
           echo "=== STACKS ==="
           grep -E -A14 "^(java|net)[A-Za-z0-9_.$]*(Exception|Error)|Caused by" smoke.log | head -300 || true
       - uses: actions/upload-artifact@v4
