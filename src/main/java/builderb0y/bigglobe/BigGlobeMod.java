@@ -103,6 +103,9 @@ public class BigGlobeMod {
 				initContent(modBus);
 			}
 		});
+		if (Boolean.getBoolean(MODID + ".smokeTest")) {
+			modBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) -> event.register(SmokeTest.class));
+		}
 		if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
 			BuiltinScriptEnvironment.PRINTER = new ServerPrintSink();
 		}

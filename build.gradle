@@ -25,6 +25,8 @@ neoForge {
 		gameTestServer {
 			type = 'gameTestServer'
 			systemProperty 'bigglobe.mixinAudit', 'true'
+			systemProperty 'bigglobe.smokeTest', 'true'
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'bigglobe'
 		}
 	}
 }
@@ -38,5 +40,7 @@ tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs += ['-parameters', '-Xmaxerrs', '20000']
 }
 
-tasks.named('jar') { from('LICENSE.txt')
+tasks.named('jar') { //test fixtures used by SmokeTest.
+	exclude 'data/bigglobe/structure/empty.nbt'
+	from('LICENSE.txt')
 	from(new File(autoCodec, 'LICENSE.txt')) { rename { 'LICENSE-AutoCodec.txt' } } }
