@@ -37,6 +37,8 @@ public abstract class ScratchDepthBuffer implements SafeCloseable {
 		public int fbo;
 		public int depthTex;
 		public int width, height;
+		/** the internal format of {@link #depthTex}. blitting depth requires it to match the source. */
+		public int format;
 
 		public RealScratchDepthBuffer() {
 			try {
@@ -51,11 +53,6 @@ public abstract class ScratchDepthBuffer implements SafeCloseable {
 						glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 						GLException.check();
 						glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-						GLException.check();
-
-						glBindFramebuffer(GL_FRAMEBUFFER, this.fbo);
-						GLException.check();
-						glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, this.depthTex, 0);
 						GLException.check();
 					}
 					finally {
@@ -103,20 +100,13 @@ public abstract class ScratchDepthBuffer implements SafeCloseable {
 						glBindFramebuffer(GL_DRAW_FRAMEBUFFER, this.fbo);
 						GLException.check();
 					}
-					if (this.width != width || this.height != height) {
+					//other mods can enable the stencil buffer, which changes the format of the main framebuffer.
+					int format = getDepthFormat();
+					if (this.width != width || this.height != height || this.format != format) {
 						this.width = width;
 						this.height = height;
-						int oldTexture2D = glGetInteger(GL_TEXTURE_BINDING_2D);
-						try {
-							glBindTexture(GL_TEXTURE_2D, this.depthTex);
-							GLException.check();
-							glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, 0L);
-							GLException.check();
-						}
-						finally {
-							glBindTexture(GL_TEXTURE_2D, oldTexture2D);
-							GLException.check();
-						}
+						this.format = format;
+						this.allocate();
 					}
 					glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 					GLException.check();
@@ -128,6 +118,51 @@ public abstract class ScratchDepthBuffer implements SafeCloseable {
 			}
 			finally {
 				glBindFramebuffer(GL_READ_FRAMEBUFFER, oldReadBuffer);
+				GLException.check();
+			}
+		}
+
+		/** returns the internal format of the depth texture attached to the read framebuffer. */
+		private static int getDepthFormat() {
+			if (
+				glGetFramebufferAttachmentParameteri(GL_READ_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE) != GL_TEXTURE
+			) {
+				return GL_DEPTH_COMPONENT;
+			}
+			int texture = glGetFramebufferAttachmentParameteri(GL_READ_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
+			int oldTexture = glGetInteger(GL_TEXTURE_BINDING_2D);
+			glBindTexture(GL_TEXTURE_2D, texture);
+			int format = glGetTexLevelParameteri(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT);
+			glBindTexture(GL_TEXTURE_2D, oldTexture);
+			GLException.check();
+			return format;
+		}
+
+		/** (re)allocates {@link #depthTex} and attaches it to the currently bound draw framebuffer. */
+		private void allocate() {
+			boolean stencil = this.format == GL_DEPTH24_STENCIL8 || this.format == GL_DEPTH32F_STENCIL8;
+			int oldTexture = glGetInteger(GL_TEXTURE_BINDING_2D);
+			try {
+				glBindTexture(GL_TEXTURE_2D, this.depthTex);
+				GLException.check();
+				glTexImage2D(
+					GL_TEXTURE_2D,
+					0,
+					this.format,
+					this.width,
+					this.height,
+					0,
+					stencil ? GL_DEPTH_STENCIL : GL_DEPTH_COMPONENT,
+					this.format == GL_DEPTH24_STENCIL8 ? GL_UNSIGNED_INT_24_8 : this.format == GL_DEPTH32F_STENCIL8 ? GL_FLOAT_32_UNSIGNED_INT_24_8_REV : GL_FLOAT,
+					0L
+				);
+				GLException.check();
+				glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+				glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, stencil ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, this.depthTex, 0);
+				GLException.check();
+			}
+			finally {
+				glBindTexture(GL_TEXTURE_2D, oldTexture);
 				GLException.check();
 			}
 		}

@@ -66,6 +66,7 @@ jobs:
             echo "=== SHOT ==="
             base64 -w 1000 shot.jpg | sed 's/^/B64:/'
           fi
+          echo "SMOKE blit errors: $(grep -c "glBlitFramebuffer" client.log)"
           grep -q "SMOKE finished in world" client.log || { echo "CLIENT SMOKE TEST FAILED"; exit 1; }
       - uses: actions/upload-artifact@v4
         with: { name: jar, path: build/libs/*.jar }
