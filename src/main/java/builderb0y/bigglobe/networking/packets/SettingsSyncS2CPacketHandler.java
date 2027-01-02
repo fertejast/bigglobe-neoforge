@@ -85,30 +85,7 @@ public class SettingsSyncS2CPacketHandler implements S2CPlayPacketHandler<Settin
 
 	@Override
 	public void process(Receiving receiving) {
-		ClientLevel world = Minecraft.getInstance().level;
-		if (world != null) {
-			ClientGeneratorParams data;
-			try {
-				//receiving can be null if the player is in a non-scripted dimension.
-				data = receiving != null ? receiving.compile() : null;
-			}
-			catch (Exception exception) {
-				BigGlobeMod.LOGGER.error("Failed to compile worldgen data from server!", exception);
-				data = null;
-			}
-			ClientState state = ClientState.getOrCreate(world);
-			state.generatorParams = data;
-			if (data != null) {
-				if (data.columnEntryRegistry != null && BigGlobeConfig.INSTANCE.get().dataPackDebugging.dependencyGraphs) {
-					DependencyDepthSorter.start(
-						data.compiledWorldTraits,
-						data.columnEntryRegistry.registries.getRegistry(BigGlobeDynamicRegistries.COLUMN_ENTRY_REGISTRY_KEY),
-						"client"
-					);
-				}
-			}
-			LodSystem.reload(LodSystemHolder.of(Minecraft.getInstance().levelRenderer), world, data);
-		}
+		Client.process(receiving);
 	}
 
 	public void send(ServerLevel world, ServerPlayer player) {
@@ -134,6 +111,37 @@ public class SettingsSyncS2CPacketHandler implements S2CPlayPacketHandler<Settin
 		}
 		catch (IOException exception) {
 			throw new AssertionError("ByteBufOutputStream threw an IOException?", exception);
+		}
+	}
+
+	//separate class, so that the dedicated server's bytecode verifier never sees client classes in the packet handler.
+	private static class Client {
+
+		static void process(Receiving receiving) {
+			ClientLevel world = Minecraft.getInstance().level;
+			if (world != null) {
+				ClientGeneratorParams data;
+				try {
+					//receiving can be null if the player is in a non-scripted dimension.
+					data = receiving != null ? receiving.compile() : null;
+				}
+				catch (Exception exception) {
+					BigGlobeMod.LOGGER.error("Failed to compile worldgen data from server!", exception);
+					data = null;
+				}
+				ClientState state = ClientState.getOrCreate(world);
+				state.generatorParams = data;
+				if (data != null) {
+					if (data.columnEntryRegistry != null && BigGlobeConfig.INSTANCE.get().dataPackDebugging.dependencyGraphs) {
+						DependencyDepthSorter.start(
+							data.compiledWorldTraits,
+							data.columnEntryRegistry.registries.getRegistry(BigGlobeDynamicRegistries.COLUMN_ENTRY_REGISTRY_KEY),
+							"client"
+						);
+					}
+				}
+				LodSystem.reload(LodSystemHolder.of(Minecraft.getInstance().levelRenderer), world, data);
+			}
 		}
 	}
 }

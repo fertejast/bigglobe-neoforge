@@ -123,14 +123,22 @@ public class WaypointListS2CPacket implements S2CPlayPacketHandler<List<SyncedWa
 
 	@Override
 	public void process(List<SyncedWaypointData> waypoints) {
-		LocalPlayer player = Minecraft.getInstance().player;
-		if (player != null) {
-			EntityVersions.setPortalCooldown(player, 20);
-			PlayerWaypointManager manager = PlayerWaypointManager.get(player);
-			if (manager != null) {
-				manager.clear();
-				for (SyncedWaypointData waypoint : waypoints) {
-					manager.addWaypoint(waypoint.resolve(player), true);
+		Client.process(waypoints);
+	}
+
+	//separate class, so that the dedicated server's bytecode verifier never sees client classes in the packet handler.
+	private static class Client {
+
+		static void process(List<SyncedWaypointData> waypoints) {
+			LocalPlayer player = Minecraft.getInstance().player;
+			if (player != null) {
+				EntityVersions.setPortalCooldown(player, 20);
+				PlayerWaypointManager manager = PlayerWaypointManager.get(player);
+				if (manager != null) {
+					manager.clear();
+					for (SyncedWaypointData waypoint : waypoints) {
+						manager.addWaypoint(waypoint.resolve(player), true);
+					}
 				}
 			}
 		}

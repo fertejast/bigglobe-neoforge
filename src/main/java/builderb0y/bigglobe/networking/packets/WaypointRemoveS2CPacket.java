@@ -26,11 +26,19 @@ public class WaypointRemoveS2CPacket implements S2CPlayPacketHandler<Integer> {
 
 	@Override
 	public void process(Integer data) {
-		LocalPlayer player = Minecraft.getInstance().player;
-		if (player != null) {
-			PlayerWaypointManager manager = PlayerWaypointManager.get(player);
-			if (manager != null) {
-				manager.removeWaypoint(data, true);
+		Client.process(data);
+	}
+
+	//separate class, so that the dedicated server's bytecode verifier never sees client classes in the packet handler.
+	private static class Client {
+
+		static void process(Integer data) {
+			LocalPlayer player = Minecraft.getInstance().player;
+			if (player != null) {
+				PlayerWaypointManager manager = PlayerWaypointManager.get(player);
+				if (manager != null) {
+					manager.removeWaypoint(data, true);
+				}
 			}
 		}
 	}
